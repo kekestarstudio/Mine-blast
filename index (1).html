@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mine Blast</title>
+<meta name="color-scheme" content="dark">
+<style>
+:root{--bg-color:#1a1510;--grid-bg:#2a221b;--text-color:#f4ece1;--accent:#e59400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg-color);color:var(--text-color);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+#game-container{width:100%;max-width:450px;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:15px;box-sizing:border-box;transition:background .8s}
+.biome-dirt{background:linear-gradient(to bottom,#2b3a1f,#1f2817)}
+.biome-stone{background:linear-gradient(to bottom,#2b2e35,#1e2025)}
+.biome-magma{background:linear-gradient(to bottom,#4a1d13,#2b0c06)}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(0,0,0,.4);padding:10px 12px;border-radius:12px}
+.stat{text-align:center}
+.stat-label{font-size:.7rem;color:#a19588;text-transform:uppercase}
+.stat-value{font-size:1rem;font-weight:bold}
+#coins{color:#ffd75e}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;background:var(--grid-bg);padding:8px;border-radius:12px;aspect-ratio:1/1;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cell{background:rgba(255,255,255,.05);border-radius:4px}
+.cell.filled{box-shadow:inset 0 2px 4px rgba(255,255,255,.2)}
+
+@keyframes popIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.cell.fresh{animation:popIn .2s cubic-bezier(.175,.885,.32,1.275)}
+#tray{display:flex;justify-content:space-around;align-items:center;background:rgba(0,0,0,.4);padding:10px;border-radius:12px;height:100px}
+.shape-container{flex:1;height:100%;display:flex;justify-content:center;align-items:center;cursor:pointer;border:2px solid transparent;border-radius:10px;margin:0 4px}
+.shape-container.selected{border-color:var(--accent);background:rgba(229,148,0,.12)}
+.shape-grid{display:grid;gap:2px}
+.shape-block{width:15px;height:15px;border-radius:2px;background:var(--accent)}
+#controls{display:flex;gap:10px}
+button{flex:1;padding:12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:bold;font-size:1rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+button:active{transform:scale(.95)}
+button.off{opacity:.45}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;justify-content:center;align-items:center;z-index:10;flex-direction:column;gap:16px}
+.overlay button{flex:none;min-width:220px}
+.hidden{display:none}
+#main-menu{background:radial-gradient(circle at 50% 30%,#3b2a4a,#1b1424 70%)}
+#main-menu h1{font-size:2.6rem;margin:0 0 12px;letter-spacing:.04em;color:#ffd9a0;text-align:center}
+#pause-menu{background:rgba(0,0,0,.8)}
+.shape-container{touch-action:none}
+.shape-container.dragging{opacity:.3}
+.cell.pv{background:rgba(255,255,255,.35);outline:2px solid #fff}
+.ghost{position:fixed;z-index:15;pointer-events:none;opacity:.92;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.float{position:fixed;z-index:18;transform:translate(-50%,-50%);font-weight:800;font-size:1.05rem;color:#ffd75e;text-shadow:0 2px 6px #000;pointer-events:none;white-space:nowrap;animation:floatUp 1.3s ease-out forwards}
+.float.combo{font-size:1.5rem;color:#ff8a3d}
+.float.neg{color:#ff7b7b}
+#combo-badge{position:fixed;z-index:6;transform:translate(-50%,-50%);padding:3px 12px;border-radius:14px;background:#2a1608;border:1px solid #ff8a3d;color:#ffb066;font-weight:800;font-size:.8rem;white-space:nowrap;box-shadow:0 0 12px rgba(255,138,61,.6);animation:pulse 1.2s ease-in-out infinite;pointer-events:none}
+#combo-badge.warn{border-color:#ff5a4d;color:#ff9a90;box-shadow:0 0 14px rgba(255,90,77,.7);animation-duration:.6s}
+#board.combo{box-shadow:0 0 0 2px rgba(255,138,61,.6),0 0 20px rgba(255,138,61,.45);animation:glow 1.4s ease-in-out infinite}
+#board.combo.warn{box-shadow:0 0 0 2px rgba(255,90,77,.7),0 0 20px rgba(255,90,77,.5);animation-duration:.7s}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+#combo-badge span + span{margin-left:10px;padding-left:10px;border-left:1px solid rgba(255,176,102,.4);font-weight:600;opacity:.9}
+@keyframes glow{50%{filter:brightness(1.18)}}
+.cell.crush{animation:crushOut .34s ease-in forwards;position:relative;z-index:2}
+@keyframes crushOut{0%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.14);filter:brightness(1.7)}100%{transform:scale(.15) rotate(10deg);opacity:0;filter:brightness(1)}}
+.spark{position:fixed;z-index:17;width:7px;height:7px;border-radius:50%;opacity:.8;pointer-events:none;transform:translate(-50%,-50%);filter:blur(.8px);animation:sparkOut .65s ease-out forwards}
+.spark.coin{width:5px;height:5px;filter:none;opacity:1;box-shadow:0 0 6px #ffd75e}
+@keyframes sparkOut{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.25);opacity:0}}
+.mm-bands{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,170,80,.3),transparent 55%),linear-gradient(180deg,#1b1424 0%,#2e2036 20%,#4a2e2a 36%,#5a3a22 50%,#3a2616 64%,#2a1b12 80%,#140e0a 100%);animation:bandGlow 7s ease-in-out infinite alternate}
+@keyframes bandGlow{from{filter:brightness(.9)}to{filter:brightness(1.15)}}
+.mm-rock{position:absolute;left:0;width:100%;pointer-events:none}
+.mm-top{top:0;height:24%}
+.mm-bot{bottom:0;height:30%}
+#motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#motes i{position:absolute;bottom:-10px;border-radius:50%;background:rgba(255,214,150,.75);filter:blur(.6px);animation:moteRise linear infinite}
+@keyframes moteRise{0%{transform:translate(0,0);opacity:0}15%{opacity:.7}85%{opacity:.5}100%{transform:translate(var(--dx),-110vh);opacity:0}}
+#main-menu h1,#main-menu button{position:relative;z-index:1}
+#main-menu h1{text-shadow:0 0 24px rgba(255,170,80,.55),0 3px 8px #000}
+@media (prefers-reduced-motion:reduce){#motes i,.mm-bands{animation:none}}
+#pick-btn{display:flex;align-items:center;justify-content:center;gap:6px}
+#pick-btn svg{flex:none}
+.cn{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:#ffd75e;border:2px solid #b8860b;box-sizing:border-box;margin-left:3px;vertical-align:-.08em}
+#pick-btn .cn{margin-left:0}
+.cell.dig{position:relative;cursor:crosshair}
+.cell.dig::after{content:"";position:absolute;inset:16%;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20L13 7'/><path d='M5 9Q12 2 20 9'/></svg>") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9));animation:digWiggle .9s ease-in-out infinite}
+@keyframes digWiggle{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.swing{position:fixed;z-index:19;line-height:0;color:#f4ece1;pointer-events:none;transform-origin:25% 80%;filter:drop-shadow(0 2px 3px #000);animation:pickSwing .5s ease-in forwards}
+@keyframes pickSwing{0%{transform:translate(-50%,-50%) rotate(-65deg);opacity:0}25%{opacity:1}60%,75%{transform:translate(-50%,-50%) rotate(20deg)}100%{transform:translate(-50%,-50%) rotate(20deg);opacity:0}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+button:disabled{opacity:.45;cursor:default}
+.name-input{position:relative;z-index:1;width:220px;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #6b4a2b;background:#1f1812;color:var(--text-color);font-size:16px;text-align:center;-webkit-user-select:text;user-select:text}
+.name-input::placeholder{color:#8a7a68}
+.seg{display:flex;gap:8px}
+.seg button{min-width:0;padding:8px 12px;font-size:.85rem;opacity:.55}
+.seg button.on{opacity:1}
+#lb-note{min-height:1.2em;font-size:.8rem;color:#a19588;text-align:center}
+#lb-list{width:min(380px,92%);max-height:52vh;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 8px;box-sizing:border-box}
+.lb-row{display:grid;grid-template-columns:38px 1fr 64px 60px;gap:6px;padding:5px 2px;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.lb-row span:nth-child(n+3){text-align:right}
+.lb-row span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-row.h{color:#a19588;font-size:.7rem;text-transform:uppercase}
+.lb-row.me{color:#ffd9a0;font-weight:700}
+#result-rank{margin:0;color:#a19588}
+#lb-overlay{background:linear-gradient(180deg,#1a1510,#120d09)}
+#name-overlay{z-index:40;background:linear-gradient(180deg,#1a1510,#120d09)}
+#backup-overlay{background:rgba(0,0,0,.92)}
+.name-hint{position:relative;z-index:1;min-height:1.1em;font-size:.75rem;color:#ff9a90;text-align:center;margin-top:-8px}
+.sub{max-width:300px;text-align:center;color:#a19588;font-size:.85rem;margin:0}
+.seg.plain button{opacity:1}
+#backup-text{width:min(340px,90%);height:160px;box-sizing:border-box;background:#1f1812;color:var(--text-color);border:1px solid #6b4a2b;border-radius:8px;padding:8px;font:12px monospace;-webkit-user-select:text;user-select:text}
+#ad-overlay{z-index:30}
+.ad-box{width:min(320px,86%);background:#2a221b;border:1px solid #6b4a2b;border-radius:14px;padding:18px;box-sizing:border-box;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ad-tag{font-size:.7rem;color:#a19588;text-transform:uppercase}
+.ad-art{width:100%;height:140px;border-radius:10px;background:repeating-linear-gradient(45deg,#3b2d22,#3b2d22 12px,#46352a 12px,#46352a 24px);display:flex;align-items:center;justify-content:center;color:#a19588}
+.ad-bar{width:100%;height:6px;background:#1a1510;border-radius:3px;overflow:hidden}
+.ad-bar i{display:block;height:100%;width:0;background:var(--accent)}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 16px;border-radius:20px;font-size:.9rem;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s;max-width:85%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="game-container" class="biome-dirt">
+  <div id="hud">
+    <div class="stat"><div class="stat-label">Depth</div><div id="depth" class="stat-value">0m</div></div>
+    <div class="stat"><div class="stat-label">Score</div><div id="score" class="stat-value">0</div></div>
+    <div class="stat"><div class="stat-label">Coins</div><div id="coins" class="stat-value">0</div></div>
+    <div class="stat"><div class="stat-label">Best</div><div id="best" class="stat-value">0m</div></div>
+    <button id="menu-btn" style="flex:0;padding:8px 12px;font-size:.8rem">Menu</button>
+  </div>
+  <div id="board"></div>
+  <div id="tray">
+    <div class="shape-container" data-i="0"><div class="shape-grid" id="tray-0"></div></div>
+    <div class="shape-container" data-i="1"><div class="shape-grid" id="tray-1"></div></div>
+    <div class="shape-container" data-i="2"><div class="shape-grid" id="tray-2"></div></div>
+  </div>
+  <div id="controls">
+    <button id="rotate-btn">Rotate ⟳</button>
+    <button id="pick-btn">Pickaxe (20)</button>
+  </div>
+</div>
+
+<div id="main-menu" class="overlay">
+  <div class="mm-bands"></div>
+  <svg class="mm-rock mm-top" viewBox="0 0 400 180" preserveAspectRatio="none"><polygon fill="#0f0a08" opacity=".85" points="0,0 400,0 400,50 372,50 362,120 352,50 318,50 306,170 292,50 262,50 252,100 242,50 205,50 192,140 178,50 142,50 132,110 122,50 88,50 78,175 66,50 30,50 20,90 10,50 0,50"/></svg>
+  <svg class="mm-rock mm-bot" viewBox="0 0 400 200" preserveAspectRatio="none"><polygon fill="#2a1d14" opacity=".75" points="0,200 0,70 40,40 80,70 130,20 190,65 250,25 310,70 360,35 400,60 400,200"/><polygon fill="#120c08" points="0,200 0,130 50,110 90,140 150,105 210,145 280,115 340,150 400,120 400,200"/></svg>
+  <div id="motes"></div>
+  <h1>Mine Blast</h1>
+  <input class="name-input" maxlength="16" placeholder="Miner name" aria-label="Miner name" autocomplete="off">
+  <div class="name-hint"></div>
+  <button id="start-btn">Start Expedition</button>
+  <button id="lb-btn-main">Leaderboard</button>
+  <button id="settings-btn">Settings</button>
+</div>
+
+<div id="pause-menu" class="overlay hidden">
+  <h2>Paused</h2>
+  <button id="resume-btn">Resume</button>
+  <button id="main-btn">Back to Main Menu</button>
+  <button id="pause-settings-btn">Settings</button>
+</div>
+
+<div id="settings-overlay" class="overlay hidden">
+  <h2 id="settings-title">Settings</h2>
+  <input class="name-input" maxlength="16" placeholder="Miner name" aria-label="Miner name" autocomplete="off">
+  <div class="name-hint"></div>
+  <button id="sound-btn">Sound Effects: ON</button>
+  <button id="music-btn">Music: ON</button>
+  <button id="backup-btn" class="hidden">Backup / Restore</button>
+  <button id="reset-btn">Reset Best Score</button>
+  <button id="back-btn">Back</button>
+</div>
+
+<div id="gameover-overlay" class="overlay hidden">
+  <h2>No Moves Left</h2>
+  <p>Depth <span id="go-depth">0m</span> · Score <span id="go-score">0</span></p>
+  <button id="cont-btn">One More Chance (Watch Ad)</button>
+  <button id="end-btn">End Run</button>
+</div>
+
+<div id="result-overlay" class="overlay hidden">
+  <h2>Cave Collapsed!</h2>
+  <p>You reached <span id="final-depth">0m</span> · Score <span id="final-score">0</span></p>
+  <p id="newbest" class="hidden">New best score!</p>
+  <p id="result-rank"></p>
+  <button id="again-btn">Try Again</button>
+  <button id="lb-btn-result">Leaderboard</button>
+  <button id="main-btn2">Main Menu</button>
+</div>
+
+<div id="lb-overlay" class="overlay hidden">
+  <h2>Leaderboard</h2>
+  <div class="seg"><button id="lb-local" class="on">Local Top 100</button><button id="lb-global">Global Top 100</button></div>
+  <div id="lb-note"></div>
+  <div id="lb-list"></div>
+  <button id="lb-back">Back</button>
+</div>
+
+<div id="ad-overlay" class="overlay hidden">
+  <div class="ad-box">
+    <div class="ad-tag">Advertisement</div>
+    <div class="ad-art">Ad placeholder</div>
+    <div class="ad-bar"><i id="ad-bar"></i></div>
+    <div id="ad-info"></div>
+    <button id="ad-btn">Continue</button>
+  </div>
+</div>
+
+<div id="name-overlay" class="overlay hidden">
+  <h2>Choose your miner name</h2>
+  <p class="sub">Shown on the leaderboard. You can change it later in Settings.</p>
+  <input class="name-input" maxlength="16" placeholder="Miner name" aria-label="Miner name" autocomplete="off">
+  <div class="name-hint"></div>
+  <button id="name-ok" disabled>Confirm</button>
+</div>
+
+<div id="backup-overlay" class="overlay hidden">
+  <h2>Backup</h2>
+  <p class="sub">Copy this text to keep a backup, or paste a backup here and restore it.</p>
+  <textarea id="backup-text" spellcheck="false"></textarea>
+  <div class="seg plain"><button id="backup-copy">Copy</button><button id="backup-restore">Restore</button></div>
+  <button id="backup-close">Close</button>
+</div>
+
+<div id="combo-badge" class="hidden"></div>
+<div id="toast"></div>
+
+<script>
+const N = 8, PICK_BASE = 20, KEY = 'depthdig:best';
+let PICK_COST = PICK_BASE;
+let board, score = 0, depth = 0, coins = 0, streak = 0, movesSinceLastClear = 0, sel = null, pickaxe = false, playing = false, soundOn = true;
+let best = { depth: 0, score: 0 }, tray = [], toastT, resetArmed = false;
+const COLORS = {1:'#8B5A2B',2:'#555555',3:'#FFD700',4:'#71C9CE'};
+const SHAPES = [[[1]],[[1,1],[1,1]],[[1,1,1]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,1],[0,1,0]],[[1,1,0],[0,1,1]]];
+const $ = id => document.getElementById(id);
+
+// --- Storage (guarded) ---
+function saveBest(){ persist(); }
+function trackBest(){
+  let up = false;
+  if(depth > best.depth){ best.depth = depth; up = true; }
+  if(score > best.score){ best.score = score; up = true; }
+  if(up) saveBest();
+  return up;
+}
+
+// --- Toast ---
+function toast(msg, sticky){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  if(!sticky) toastT = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function hideToast(){ clearTimeout(toastT); $('toast').classList.remove('show'); }
+
+// --- Audio ---
+let ctx, sfxBus, musicBus;
+function audio(){
+  if(!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = .9; sfxBus.connect(comp);
+    musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(ctx.destination);
+  }
+  if(ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+// Layered procedural SFX: white/brown noise, bass thuds and sharp crackles
+function noiseBuf(kind, dur){
+  const c = ctx, n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  let last = 0;
+  for(let i = 0; i < n; i++){
+    const w = Math.random() * 2 - 1;
+    if(kind === 'brown'){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+  }
+  return buf;
+}
+function noise(t, dur, vol, kind, ftype, f0, f1, q){
+  const c = ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = noiseBuf(kind, dur); f.type = ftype; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t);
+}
+function thud(t, vol, f0, f1, dur){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + .02);
+}
+function crackles(t, count, span, vol){
+  for(let i = 0; i < count; i++){
+    const d = t + Math.random() * span, fq = 3000 + Math.random() * 5000;
+    noise(d, .02 + Math.random() * .02, vol * (.5 + Math.random() * .5), 'white', 'highpass', fq, fq, .7);
+  }
+}
+// Soft earthy crumble: brown noise through a sweeping low-pass with a gentle fade-in, no sharp highs
+function soft(t, dur, vol, f0, f1, atk){
+  const c = ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = noiseBuf('brown', dur); f.type = 'lowpass'; f.Q.value = .5;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t);
+}
+function softThud(t, vol, f0, f1, dur){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + .02);
+}
+function rubble(t, count, span, vol){
+  for(let i = 0; i < count; i++) soft(t + Math.random() * span, .1 + Math.random() * .08, vol * (.5 + Math.random() * .5), 450 + Math.random() * 150, 150, .02);
+}
+let pitchNow = 1;
+// Warm low pop (triangle for a little body on phone speakers), fast attack, quick decay
+function pop(t, vol, f0, f1, dur){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + .02);
+}
+// One block, pop-and-settle: punchy low pop (140 to 65 Hz), muted earth thump, hollow stone crunch
+function blockHit(t, p){
+  const j = () => 1 + (Math.random() * .16 - .08);
+  pop(t, .45, 140 * p * j(), 65 * p * j(), .1);
+  softThud(t + .02, .22, 85 * p * j(), 45 * p * j(), .22);
+  soft(t, .12, .16, 480 * p * j(), 160 * p, .01);
+}
+function playSound(type, n){
+  if(!soundOn) return;
+  try{
+    const c = audio(), t = c.currentTime, k = Math.min(n || 1, 6);
+    if(type === 'pick'){
+      const v = 1 + (Math.random() * .1 - .05), o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150 * v, t); o.frequency.exponentialRampToValueAtTime(95 * v, t + .035);
+      f.type = 'lowpass'; f.frequency.value = 500;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .008); g.gain.linearRampToValueAtTime(0, t + .06);
+      o.connect(f); f.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + .08);
+    }
+    else if(type === 'place'){ const v = 1 + (Math.random() * .12 - .06); softThud(t, .45, 150 * v, 70 * v, .16); pop(t, .22, 190 * v, 95 * v, .07); soft(t, .09, .1, 420 * v, 160, .008); }
+    else if(type === 'crush'){
+      const p = pitchNow;
+      pop(t, .4, 140 * p, 65 * p, .12);
+      softThud(t, .3, 90 * p, 45 * p, .3 + .03 * k);
+    }
+    else if(type === 'combo'){ pop(t, .3, 190 * pitchNow, 90 * pitchNow, .12); softThud(t, .25, 70 * pitchNow, 40 * pitchNow, .4); }
+    else if(type === 'pickaxe'){
+      softThud(t, .8, 170, 70, .2); soft(t + .01, .24, .42, 900, 200, .02);
+      softThud(t + .1, .45, 130, 60, .16); soft(t + .11, .2, .28, 700, 160, .02);
+    }
+    else if(type === 'tap'){ softThud(t, .4, 200, 110, .1); soft(t, .12, .2, 700, 250, .01); }
+    else if(type === 'deny'){ thud(t, .5, 120, 60, .12); noise(t, .1, .35, 'brown', 'lowpass', 600, 200, .7); }
+    else if(type === 'gameover'){ softThud(t, .6, 90, 28, 1.5); soft(t, 1.7, .5, 420, 55, .15); soft(t + .2, 1.5, .3, 280, 45, .25); rubble(t + .1, 8, 1.1, .2); }
+  }catch(e){}
+}
+
+// Ambient music: slow, deep detuned pads through a low-pass filter with a drifting cutoff
+const PADS = [[45,52,57,60],[41,48,53,57],[48,52,55,60],[43,50,55,59]];
+let music = null, musicOn = true;
+function startMusic(){
+  if(music || !musicOn) return;
+  try{
+    const c = audio(), t0 = c.currentTime;
+    const lp = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain(), pad = c.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = .5;
+    lfo.frequency.value = .07; lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    pad.connect(lp); lp.connect(musicBus);
+    musicBus.gain.cancelScheduledValues(t0); musicBus.gain.setValueAtTime(musicBus.gain.value, t0); musicBus.gain.linearRampToValueAtTime(.16, t0 + 4);
+    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const voice = (m, t, dur, vol, type, det) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.value = hz(m); o.detune.value = det;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .35); g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g); g.connect(pad); o.start(t); o.stop(t + dur + .1);
+    };
+    let tc = t0 + .1, ci = 0;
+    const id = setInterval(() => {
+      while(tc < c.currentTime + 6){
+        const ch = PADS[ci++ % PADS.length];
+        ch.forEach(m => { voice(m, tc, 16, .05, 'sawtooth', -7); voice(m, tc, 16, .05, 'sawtooth', 7); });
+        voice(ch[0] - 12, tc, 16, .12, 'sine', 0); tc += 12;
+      }
+    }, 1000);
+    music = {id, lfo};
+  }catch(e){ music = null; }
+}
+function stopMusic(){
+  if(!music) return;
+  const {id, lfo} = music; music = null; clearInterval(id);
+  try{ const t = ctx.currentTime; musicBus.gain.cancelScheduledValues(t); musicBus.gain.setValueAtTime(musicBus.gain.value, t); musicBus.gain.linearRampToValueAtTime(0, t + 1); lfo.stop(t + 1.1); }catch(e){}
+}
+function cellXY(r, c){
+  const k = $('board').children, a = k[0].getBoundingClientRect(), p = k[1].getBoundingClientRect().left - a.left;
+  return [a.left + c * p + a.width / 2, a.top + r * p + a.height / 2];
+}
+const pickSvg = s => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L13 7"/><path d="M5 9Q12 2 20 9"/></svg>`;
+function swingPick(r, c){
+  const [x, y] = cellXY(r, c), el = document.createElement('div');
+  el.className = 'swing'; el.style.left = x + 'px'; el.style.top = y + 'px'; el.innerHTML = pickSvg(44);
+  document.body.appendChild(el); setTimeout(() => el.remove(), 560);
+}
+function floatText(text, x, y, cls){
+  const el = document.createElement('div'); el.className = 'float ' + (cls || ''); el.innerHTML = text;
+  el.style.left = Math.max(70, Math.min(innerWidth - 70, x)) + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+}
+
+
+// --- Shapes ---
+const rotate = s => s[0].map((_, c) => s.map(r => r[c]).reverse());
+function fits(shape, R, C){
+  for(let r = 0; r < shape.length; r++) for(let c = 0; c < shape[r].length; c++){
+    if(!shape[r][c]) continue;
+    const y = R + r, x = C + c;
+    if(y < 0 || x < 0 || y >= N || x >= N || board[y][x]) return false;
+  }
+  return true;
+}
+function canPlaceAnywhere(shape){
+  let s = shape;
+  for(let k = 0; k < 4; k++, s = rotate(s))
+    for(let r = 0; r < N; r++) for(let c = 0; c < N; c++) if(fits(s, r, c)) return true;
+  return false;
+}
+
+// --- Rendering ---
+function updateBiome(){
+  const el = $('game-container');
+  el.classList.remove('biome-dirt','biome-stone','biome-magma');
+  el.classList.add(depth < 50 ? 'biome-dirt' : depth < 150 ? 'biome-stone' : 'biome-magma');
+}
+function buildBoard(){
+  const b = $('board'); b.innerHTML = '';
+  for(let r = 0; r < N; r++) for(let c = 0; c < N; c++){
+    const d = document.createElement('div'); d.className = 'cell'; d.dataset.r = r; d.dataset.c = c;
+    d.addEventListener('click', () => cellClick(r, c)); b.appendChild(d);
+  }
+}
+function drawBoard(fresh){
+  document.querySelectorAll('#board .cell').forEach(el => {
+    const v = board[+el.dataset.r][+el.dataset.c];
+    el.className = 'cell' + (v ? ' filled' : '') + (v && pickaxe ? ' dig' : '') + (v && fresh && fresh.has(el.dataset.r + ',' + el.dataset.c) ? ' fresh' : '');
+    el.style.backgroundColor = v ? COLORS[v] : ''; el.style.animationDelay = '';
+  });
+}
+function drawTray(){
+  for(let i = 0; i < 3; i++){
+    const el = $('tray-' + i), shape = tray[i];
+    el.innerHTML = '';
+    el.parentElement.classList.toggle('selected', sel === i && !!shape);
+    if(!shape) continue;
+    el.style.gridTemplateColumns = `repeat(${shape[0].length},15px)`;
+    shape.forEach(row => row.forEach(v => {
+      const b = document.createElement('div'); b.className = 'shape-block';
+      if(!v) b.style.visibility = 'hidden'; el.appendChild(b);
+    }));
+  }
+}
+function updateCombo(){
+  const on = playing && streak > 0, left = 3 - movesSinceLastClear, b = $('combo-badge'), bd = $('board');
+  b.classList.toggle('hidden', !on); bd.classList.toggle('combo', on);
+  const warn = on && left === 1; b.classList.toggle('warn', warn); bd.classList.toggle('warn', warn);
+  if(!on) return;
+  b.innerHTML = `<span>Next Combo x${Math.min(streak + 1, 8)}</span><span>${left} ${left === 1 ? 'move' : 'moves'} left</span>`;
+  const r = bd.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = r.top + 'px';
+}
+function updateUI(){
+  if(score > best.score){ best.score = score; saveBest(); }
+  $('score').textContent = score; $('coins').textContent = coins; $('depth').textContent = depth + 'm'; $('best').textContent = best.score;
+  $('pick-btn').classList.toggle('off', coins < PICK_COST);
+  $('pick-btn').innerHTML = pickSvg(20) + `<span>${PICK_COST}</span><i class="cn"></i>`; $('pick-btn').setAttribute('aria-label', `Pickaxe, ${PICK_COST} coins`);
+  updateCombo();
+  $('pick-btn').classList.toggle('on', pickaxe);
+}
+function newTray(){
+  // Smart spawner: never deal a tray where nothing fits the current board
+  const deal = () => [0,1,2].map(() => SHAPES[Math.floor(Math.random() * SHAPES.length)]);
+  const fitsAsIs = s => { for(let r = 0; r < N; r++) for(let c = 0; c < N; c++) if(fits(s, r, c)) return true; return false; };
+  let t = deal();
+  for(let i = 0; i < 100 && !t.some(fitsAsIs); i++) t = deal();
+  if(!t.some(fitsAsIs)) t[0] = [[1]];
+  tray = t;
+  sel = null; drawTray();
+}
+
+// --- Actions ---
+// --- Drag and drop ---
+let drag = null;
+function startDrag(e, i, el){
+  if(!playing || !tray[i] || drag) return;
+  e.preventDefault();
+  if(pickaxe) setPickaxe(false);
+  sel = i; drawTray(); playSound('pick');
+  try{ el.setPointerCapture(e.pointerId); }catch(_){}
+  const shape = tray[i], cells = document.querySelectorAll('#board .cell');
+  const a = cells[0].getBoundingClientRect(), pitch = cells[1].getBoundingClientRect().left - a.left, size = pitch - 4;
+  const type = depth > 120 ? 4 : depth > 60 ? 3 : depth > 20 ? 2 : 1;
+  const g = document.createElement('div'); g.className = 'ghost shape-grid';
+  g.style.gridTemplateColumns = `repeat(${shape[0].length},${size}px)`; g.style.gap = '4px';
+  shape.forEach(row => row.forEach(v => {
+    const d = document.createElement('div');
+    d.style.cssText = `width:${size}px;height:${size}px;border-radius:4px;background:${v ? COLORS[type] : 'transparent'}`;
+    g.appendChild(d);
+  }));
+  document.body.appendChild(g); el.classList.add('dragging');
+  drag = {i, shape, g, el, a, pitch, id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, moved: false, r: 0, c: 0};
+  moveDrag(e);
+}
+function moveDrag(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  const w = drag.g.offsetWidth, h = drag.g.offsetHeight;
+  const left = e.clientX - w / 2, top = drag.touch ? e.clientY - h - 24 : e.clientY - h / 2;
+  drag.g.style.left = left + 'px'; drag.g.style.top = top + 'px';
+  if(Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true;
+  drag.r = Math.round((top - drag.a.top) / drag.pitch); drag.c = Math.round((left - drag.a.left) / drag.pitch);
+  document.querySelectorAll('#board .cell.pv').forEach(x => x.classList.remove('pv'));
+  if(!fits(drag.shape, drag.r, drag.c)) return;
+  const kids = $('board').children;
+  drag.shape.forEach((row, dr) => row.forEach((v, dc) => { if(v) kids[(drag.r + dr) * N + drag.c + dc].classList.add('pv'); }));
+}
+function endDrag(e, cancel){
+  if(!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  d.g.remove(); d.el.classList.remove('dragging');
+  document.querySelectorAll('#board .cell.pv').forEach(x => x.classList.remove('pv'));
+  if(cancel || !d.moved) return;
+  if(fits(d.shape, d.r, d.c)){ sel = d.i; placeAt(d.r, d.c); } else toast('Does not fit there');
+}
+function rotateSelected(){
+  if(sel === null || !tray[sel]){ toast('Select a shape first'); return; }
+  tray[sel] = rotate(tray[sel]); drawTray();
+}
+function setPickaxe(on){
+  pickaxe = on; if(on) sel = null; else hideToast();
+  drawTray(); drawBoard(); updateUI();
+}
+function togglePickaxe(){
+  if(!playing) return;
+  if(pickaxe){ setPickaxe(false); return; }
+  if(coins < PICK_COST){ const b = $('pick-btn'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); playSound('deny'); return; }
+  if(board.every(r => r.every(v => !v))){ toast('Nothing to smash'); return; }
+  setPickaxe(true); playSound('tap');
+}
+function cellClick(r, c){
+  if(!playing) return;
+  if(pickaxe){
+    if(!board[r][c]) return;
+    if(coins < PICK_COST){ setPickaxe(false); return; }
+    crushFx = [{r, c, v: board[r][c], delay: 170}]; board[r][c] = 0; coins -= PICK_COST; pickaxe = false;
+    hideToast(); const [px, py] = cellXY(r, c); floatText(`-${PICK_COST}<i class="cn"></i>`, px, py - 24, 'neg');
+    PICK_COST *= 2;
+    playSound('pickaxe'); drawBoard(); runCrushFx(); swingPick(r, c); updateUI(); checkGameOver();
+    return;
+  }
+}
+function placeAt(r, c){
+  if(!playing || sel === null || !tray[sel]) return;
+  const shape = tray[sel];
+  const type = depth > 120 ? 4 : depth > 60 ? 3 : depth > 20 ? 2 : 1, fresh = new Set();
+  shape.forEach((row, dr) => row.forEach((v, dc) => { if(v){ board[r + dr][c + dc] = type; fresh.add((r + dr) + ',' + (c + dc)); } }));
+  tray[sel] = null; sel = null; playSound('place');
+  if(tray.every(s => !s)) newTray();
+  checkLines(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2); drawBoard(fresh); runCrushFx(); drawTray(); updateUI(); trackBest(); checkGameOver();
+}
+let crushFx = [];
+// Order cleared blocks by distance from the placed piece, give each a 25-45ms step, and schedule the sound on the audio clock
+function planCrush(hit, or, oc, mult){
+  const cells = [...hit].map(([key, v]) => ({r: Math.floor(key / N), c: key % N, v}));
+  cells.forEach(o => { o.d = Math.hypot(o.r - or, o.c - oc) + Math.random() * .6; });
+  cells.sort((a, b) => a.d - b.d);
+  let tt = 0; const scale = Math.min(1, 700 / (cells.length * 35));
+  cells.forEach(o => { o.delay = tt; tt += (25 + Math.random() * 20) * scale; });
+  crushFx = cells;
+  if(!soundOn) return;
+  try{ const t0 = audio().currentTime + .01; cells.forEach((o, i) => blockHit(t0 + o.delay / 1000, pitchNow * Math.pow(2, (i % 8) * .5 / 12))); }catch(e){}
+}
+function burst(o){
+  const [x, y] = cellXY(o.r, o.c), col = COLORS[o.v] || COLORS[1], coin = Math.random() < .35;
+  for(let i = 0; i < 3 + (coin ? 1 : 0); i++){
+    const s = document.createElement('div'), a = Math.random() * 6.283, dist = 18 + Math.random() * 30;
+    s.className = 'spark' + (coin && i === 3 ? ' coin' : '');
+    s.style.cssText = `left:${x}px;top:${y}px;background:${coin && i === 3 ? '#ffd75e' : col};--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 12}px;`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 700);
+  }
+}
+function runCrushFx(){
+  const kids = $('board').children, list = crushFx; crushFx = [];
+  list.forEach(o => {
+    const el = kids[o.r * N + o.c];
+    el.className = 'cell filled crush'; el.style.backgroundColor = COLORS[o.v] || COLORS[1]; el.style.animationDelay = o.delay + 'ms';
+    setTimeout(() => { if(el.classList.contains('crush')){ el.className = 'cell'; el.style.backgroundColor = ''; el.style.animationDelay = ''; } }, o.delay + 380);
+    setTimeout(() => burst(o), o.delay);
+  });
+}
+function checkLines(or, oc){
+  const rows = [], cols = [];
+  for(let i = 0; i < N; i++){
+    if(board[i].every(v => v)) rows.push(i);
+    if(board.every(row => row[i])) cols.push(i);
+  }
+  const hit = new Map();
+  rows.forEach(r => { for(let c = 0; c < N; c++) hit.set(r * N + c, board[r][c]); });
+  cols.forEach(c => { for(let r = 0; r < N; r++) hit.set(r * N + c, board[r][c]); });
+  rows.forEach(r => { for(let c = 0; c < N; c++) board[r][c] = 0; });
+  cols.forEach(c => { for(let r = 0; r < N; r++) board[r][c] = 0; });
+  const n = rows.length + cols.length;
+  if(!n){
+    if(streak > 0 && ++movesSinceLastClear >= 3){ streak = 0; movesSinceLastClear = 0; toast('Combo lost'); }
+    return;
+  }
+  streak++; movesSinceLastClear = 0;
+  const mult = Math.min(n + streak - 1, 8), pts = n * 10 * mult, gain = n * 5 * mult;
+  score += pts; coins += gain; totalCoins += gain; persist(); depth += n * 10; updateBiome();
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const [x, y] = cellXY(rows.length ? mean(rows) : 3.5, cols.length ? mean(cols) : 3.5);
+  pitchNow = Math.min(1 + .06 * (mult - 1), 1.5);
+  playSound('crush', n);
+  planCrush(hit, or, oc, mult);
+  floatText(`+${pts} pts | +${gain} coins`, x, y);
+  if(mult > 1){ floatText(`${mult}x Combo!`, x, y - 34, 'combo'); setTimeout(() => playSound('combo', mult), 160); }
+}
+function checkGameOver(){
+  if(!playing) return;
+  if(tray.some(s => s && canPlaceAnywhere(s))) return;
+  const canPick = coins >= PICK_COST && board.some(r => r.some(v => v));
+  if(canPick){ if(!pickaxe) toast('No moves left – use the Pickaxe!'); return; }
+  playing = false; updateCombo(); playSound('gameover');
+  trackBest();
+  $('go-score').textContent = score; $('go-depth').textContent = depth + 'm';
+  $('gameover-overlay').classList.remove('hidden');
+}
+
+// --- Menus ---
+function startGame(){
+  if(!isValidName(playerName)){ $('name-overlay').classList.remove('hidden'); return; }
+  board = Array.from({length: N}, () => Array(N).fill(0));
+  score = 0; depth = 0; coins = 0; streak = 0; movesSinceLastClear = 0; PICK_COST = PICK_BASE; startBest = best.score; pickaxe = false; playing = true;
+  updateBiome(); buildBoard(); drawBoard(); newTray(); updateUI();
+  ['main-menu','pause-menu','gameover-overlay','result-overlay','lb-overlay','ad-overlay','settings-overlay'].forEach(i => $(i).classList.add('hidden'));
+}
+function openMenu(){ if(playing) $('pause-menu').classList.remove('hidden'); }
+function toMain(){
+  playing = false; pickaxe = false; hideToast(); updateCombo();
+  ['pause-menu','result-overlay','gameover-overlay','lb-overlay'].forEach(i => $(i).classList.add('hidden')); $('main-menu').classList.remove('hidden');
+}
+function toggleSound(){ soundOn = !soundOn; $('sound-btn').textContent = 'Sound Effects: ' + (soundOn ? 'ON' : 'OFF'); persist(); }
+function toggleMusic(){
+  musicOn = !musicOn; $('music-btn').textContent = 'Music: ' + (musicOn ? 'ON' : 'OFF');
+  if(musicOn) startMusic(); else stopMusic(); persist();
+}
+function resetBest(){
+  const b = $('reset-btn');
+  if(!resetArmed){ resetArmed = true; b.textContent = 'Tap again to confirm'; setTimeout(() => { resetArmed = false; b.textContent = 'Reset Best Score'; }, 3000); return; }
+  resetArmed = false; b.textContent = 'Reset Best Score';
+  best = {depth: 0, score: 0}; persist();
+  updateUI(); toast('Best score cleared');
+}
+
+document.querySelectorAll('.shape-container').forEach(el => {
+  const i = +el.dataset.i;
+  el.addEventListener('pointerdown', e => startDrag(e, i, el));
+  el.addEventListener('pointermove', moveDrag);
+  el.addEventListener('pointerup', e => endDrag(e, false));
+  el.addEventListener('pointercancel', e => endDrag(e, true));
+});
+$('rotate-btn').addEventListener('click', rotateSelected);
+$('pick-btn').addEventListener('click', togglePickaxe);
+$('menu-btn').addEventListener('click', openMenu);
+$('resume-btn').addEventListener('click', () => $('pause-menu').classList.add('hidden'));
+$('main-btn').addEventListener('click', toMain);
+
+$('start-btn').addEventListener('click', startGame);
+$('again-btn').addEventListener('click', startGame);
+['settings-btn','pause-settings-btn'].forEach(i => $(i).addEventListener('click', () => $('settings-overlay').classList.remove('hidden')));
+$('back-btn').addEventListener('click', () => $('settings-overlay').classList.add('hidden'));
+$('sound-btn').addEventListener('click', toggleSound);
+$('music-btn').addEventListener('click', toggleMusic);
+$('reset-btn').addEventListener('click', resetBest);
+
+// Browsers only allow audio after a gesture: start the ambient pad on the first tap or key press
+['pointerdown','pointerup','click','keydown'].forEach(ev => addEventListener(ev, () => { audio(); startMusic(); }, {once: true}));
+let startBest = 0, losses = 0, lbMode = 'local', lbReq = 0;
+
+// ---- Save system: one versioned JSON save with a backup copy, migration and export/import ----
+const SAVE_KEY = 'mineblast:save', SAVE_BAK = 'mineblast:save:bak', SAVE_VER = 1;
+const NAME_KEY = 'waggie:name', OLD_LB_KEY = 'waggie:lb:v1'; // older keys are still read for migration
+const LB_KEY = 'mineBlast_localLeaderboard_v1', PEND_KEY = 'mineBlast_globalPending_v1', SYNC_KEY = 'mineBlast_globalSynced_v1', PID_KEY = 'mineBlast_playerId';
+let playerName = '', savedName = '', playerId = '', renT, totalCoins = 0, unlocks = {};
+const newId = () => { try{ if(crypto.randomUUID) return crypto.randomUUID(); }catch(_){} return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); };
+const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim();
+const BAD_NAMES = ['waggie','player','player name','name','miner','miner name','guest','anonymous','user','mine blast'];
+function nameMsg(n){
+  const t = cleanName(n);
+  if(!t) return 'Enter a name';
+  const len = [...t].length;
+  if(len < 2 || len > 16) return 'Use 2 to 16 characters';
+  if(/[\p{Cc}\p{Cf}]/u.test(t)) return 'That name has hidden characters';
+  if(BAD_NAMES.includes(t.toLowerCase())) return 'Pick your own miner name';
+  return '';
+}
+const isValidName = n => !nameMsg(n);
+const getName = () => isValidName(playerName) ? cleanName(playerName) : (savedName || 'Miner');
+const num = v => Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0;
+// Turn any older or partial save into the current shape. Add an upgrade step here whenever SAVE_VER changes, so old saves are upgraded and never wiped.
+function migrate(d){
+  d = d && typeof d === 'object' ? d : {};
+  const st = d.settings || {};
+  return {
+    v: SAVE_VER, id: typeof d.id === 'string' ? d.id.slice(0, 64) : '', name: cleanName(d.name),
+    best: {score: num(d.best && d.best.score), depth: num(d.best && d.best.depth)},
+    totalCoins: num(d.totalCoins), unlocks: d.unlocks && typeof d.unlocks === 'object' ? d.unlocks : {},
+    settings: {sound: st.sound !== false, music: st.music !== false}
+  };
+}
+function readSave(){
+  let pick = null;
+  for(const k of [SAVE_KEY, SAVE_BAK]){
+    try{ const raw = localStorage.getItem(k); if(!raw) continue; const d = JSON.parse(raw); if(d && typeof d === 'object' && (!pick || num(d.t) > num(pick.t))) pick = d; }catch(_){}
+  }
+  if(pick) return migrate(pick);
+  const legacy = {};
+  try{ legacy.name = localStorage.getItem(NAME_KEY) || ''; }catch(_){}
+  try{ legacy.best = JSON.parse(localStorage.getItem(KEY)); }catch(_){}
+  return migrate(legacy);
+}
+function persist(){
+  if(isValidName(playerName) && cleanName(playerName) !== savedName){ savedName = cleanName(playerName); clearTimeout(renT); renT = setTimeout(renameMyRow, 800); }
+  const data = {v: SAVE_VER, t: Date.now(), id: playerId, name: savedName, best, totalCoins, unlocks, settings: {sound: soundOn, music: musicOn}};
+  try{ if(playerId) localStorage.setItem(PID_KEY, playerId); }catch(_){} // second copy of the permanent playerId
+  try{
+    const prev = localStorage.getItem(SAVE_KEY);
+    if(prev) localStorage.setItem(SAVE_BAK, prev);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  }catch(e){ try{ localStorage.setItem(SAVE_BAK, JSON.stringify(data)); }catch(_){} }
+}
+function refreshName(){
+  const ok = isValidName(playerName), msg = playerName && !ok ? nameMsg(playerName) : '';
+  $('start-btn').disabled = !ok; $('name-ok').disabled = !ok;
+  document.querySelectorAll('.name-hint').forEach(h => { h.textContent = msg; });
+}
+function applyUI(){
+  $('sound-btn').textContent = 'Sound Effects: ' + (soundOn ? 'ON' : 'OFF'); $('music-btn').textContent = 'Music: ' + (musicOn ? 'ON' : 'OFF');
+  document.querySelectorAll('.name-input').forEach(i => { i.value = playerName; });
+  refreshName();
+}
+function initSave(){
+  const s = readSave();
+  savedName = isValidName(s.name) ? s.name : ''; playerName = savedName; playerId = s.id || (() => { try{ return localStorage.getItem(PID_KEY) || ''; }catch(_){ return ''; } })() || newId();
+  best = s.best; totalCoins = s.totalCoins; unlocks = s.unlocks; soundOn = s.settings.sound; musicOn = s.settings.music;
+  applyUI(); persist();
+  if(!savedName) $('name-overlay').classList.remove('hidden');
+}
+document.querySelectorAll('.name-input').forEach(inp => inp.addEventListener('input', () => {
+  playerName = inp.value;
+  document.querySelectorAll('.name-input').forEach(o => { if(o !== inp) o.value = playerName; });
+  refreshName();
+  if(isValidName(playerName)) persist();
+}));
+$('name-ok').addEventListener('click', () => {
+  if(!isValidName(playerName)) return;
+  playerName = cleanName(playerName); persist(); applyUI(); $('name-overlay').classList.add('hidden');
+});
+$('name-overlay').querySelector('input').addEventListener('keydown', e => { if(e.key === 'Enter') $('name-ok').click(); });
+
+// ---- Backup: export the save as text, or merge a pasted backup (keeps the higher records) ----
+function exportData(){ persist(); return JSON.stringify({game: 'mine-blast', save: readSave(), leaderboard: lsGet(LB_KEY)}); }
+function importData(text){
+  try{
+    const d = JSON.parse(text);
+    if(!d || d.game !== 'mine-blast' || !d.save) throw new Error('bad');
+    const s = migrate(d.save);
+    best = {score: Math.max(best.score, s.best.score), depth: Math.max(best.depth, s.best.depth)};
+    totalCoins = Math.max(totalCoins, s.totalCoins); unlocks = Object.assign({}, unlocks, s.unlocks);
+    if(isValidName(s.name)) playerName = s.name; if(s.id) playerId = s.id;
+    soundOn = s.settings.sound; musicOn = s.settings.music; if(!musicOn) stopMusic();
+    if(Array.isArray(d.leaderboard)) lsSet(LB_KEY, dedupe([...lsGet(LB_KEY), ...d.leaderboard.map(normRow)]));
+    persist(); applyUI(); updateUI(); toast('Backup restored'); return true;
+  }catch(_){ toast('That backup could not be read'); return false; }
+}
+$('backup-btn').addEventListener('click', () => { $('backup-text').value = exportData(); $('backup-overlay').classList.remove('hidden'); });
+$('backup-close').addEventListener('click', () => $('backup-overlay').classList.add('hidden'));
+// Saving is automatic. The backup tools stay hidden unless the Settings title is tapped 7 times (developer use).
+let devTaps = 0; $('settings-title').addEventListener('click', () => { if(++devTaps >= 7) $('backup-btn').classList.remove('hidden'); });
+addEventListener('pagehide', () => persist());
+document.addEventListener('visibilitychange', () => { if(document.hidden) persist(); });
+$('backup-copy').addEventListener('click', async () => {
+  const t = $('backup-text'); t.select();
+  try{ await navigator.clipboard.writeText(t.value); toast('Copied'); }catch(_){ try{ document.execCommand('copy'); toast('Copied'); }catch(__){ toast('Select the text and copy it'); } }
+});
+$('backup-restore').addEventListener('click', () => { if(importData($('backup-text').value)) $('backup-overlay').classList.add('hidden'); });
+
+// ---- Leaderboards: Local Top 100 (localStorage) + Global Top 100 (Firebase Realtime Database) ----
+const firebaseConfig = {
+  apiKey: "AIzaSyB5DYXoeIl61ZH680-j2H9-e693IuwRhVU",
+  authDomain: "mine-blast-448f7.firebaseapp.com",
+  databaseURL: "https://mine-blast-448f7-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mine-blast-448f7",
+  storageBucket: "mine-blast-448f7.firebasestorage.app",
+  messagingSenderId: "839306385361",
+  appId: "1:839306385361:web:01d9ac7156204705e032f0",
+  measurementId: "G-7WLSZJL2FQ"
+};
+const FB_VER = '10.12.2';
+// Records everywhere look like {playerId, name, score, depth, updatedAt}
+const lbCmp = (a, b) => b.score - a.score || b.depth - a.depth || a.updatedAt - b.updatedAt;
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} };
+const lsGet = k => { try{ const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; }catch(_){ return []; } };
+const nameKey = n => String(n || '').trim().toLowerCase();
+const idKey = x => x.playerId || 'n:' + nameKey(x.name); // rows from before player IDs fall back to the name
+const normRow = x => ({playerId: String(x.playerId || x.id || '').slice(0, 64), name: [...String(x.name || '')].slice(0, 16).join(''), score: num(x.score), depth: num(x.depth), updatedAt: num(x.updatedAt || x.ts)});
+// One record per playerId: keep the highest score; on a tie keep the deeper run. Sorted by score, capped at 100.
+function dedupe(list){
+  const best = new Map();
+  list.forEach(x => { const k = idKey(x), cur = best.get(k); if(!cur || lbCmp(x, cur) < 0) best.set(k, x); });
+  return [...best.values()].sort(lbCmp).slice(0, 100);
+}
+// Load the local list (importing the older leaderboard key once) and give the current player's old name-only row their playerId
+function migrateLB(){
+  let rows = lsGet(LB_KEY);
+  if(!rows.length) rows = lsGet(OLD_LB_KEY);
+  rows = rows.map(normRow).map(x => !x.playerId && savedName && nameKey(x.name) === nameKey(savedName) ? Object.assign({}, x, {playerId}) : x);
+  lsSet(LB_KEY, dedupe(rows));
+}
+// A name change updates the display name on this player's existing records (score and depth stay)
+function renameMyRow(){
+  const l = lsGet(LB_KEY), mine = l.find(x => x.playerId === playerId);
+  if(mine){ mine.name = savedName; lsSet(LB_KEY, l); Leaderboard.submitGlobal(mine); }
+}
+// Firebase SDK is loaded on demand, so being offline never affects gameplay
+let fbPromise = null;
+function fb(){
+  if(!fbPromise){
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    fbPromise = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')])
+      .then(([app, m]) => ({m, db: m.getDatabase(app.getApps().length ? app.getApp() : app.initializeApp(firebaseConfig))}))
+      .catch(e => { fbPromise = null; throw e; });
+  }
+  return fbPromise;
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+const Leaderboard = {
+  local: () => dedupe(lsGet(LB_KEY)),
+  isBest(run){ const cur = dedupe(lsGet(LB_KEY)).find(x => x.playerId === run.playerId); return !cur || lbCmp(run, cur) < 0; },
+  addLocal(run){
+    const l = dedupe(lsGet(LB_KEY)), cur = l.find(x => x.playerId === run.playerId);
+    if(cur && lbCmp(run, cur) >= 0){ cur.name = run.name; lsSet(LB_KEY, l); return l.indexOf(cur) + 1; }
+    const list = dedupe([...l, run]); lsSet(LB_KEY, list);
+    return list.indexOf(run) + 1;
+  },
+  // Writes leaderboard/{playerId}. Score and depth only change when the run beats the saved personal best; the name always updates.
+  async post(run){
+    const {db, m} = await withTimeout(fb(), 10000);
+    await withTimeout(m.runTransaction(m.ref(db, 'leaderboard/' + run.playerId), cur => {
+      const prev = cur && typeof cur === 'object' ? cur : null, ps = num(prev && prev.score), pd = num(prev && prev.depth);
+      const beats = !prev || run.score > ps || (run.score === ps && run.depth > pd);
+      return {playerId: run.playerId, name: run.name, score: beats ? run.score : ps, depth: beats ? run.depth : pd, updatedAt: Date.now()};
+    }), 10000);
+  },
+  // Unsent records wait in localStorage and are retried later, so an offline finish is never lost
+  async flush(){
+    const left = [];
+    for(const r of lsGet(PEND_KEY)){ try{ await this.post(r); }catch(_){ left.push(r); } }
+    lsSet(PEND_KEY, left.slice(-20));
+    return !left.length;
+  },
+  async submitGlobal(run){
+    const q = lsGet(PEND_KEY).filter(x => x.playerId !== run.playerId); q.push(normRow(run)); lsSet(PEND_KEY, q.slice(-20));
+    return this.flush();
+  },
+  async fetchGlobal(){
+    const {db, m} = await withTimeout(fb(), 10000);
+    const snap = await withTimeout(m.get(m.query(m.ref(db, 'leaderboard'), m.orderByChild('score'), m.limitToLast(100))), 10000);
+    const rows = [];
+    snap.forEach(ch => { const v = ch.val(); if(v && typeof v === 'object') rows.push(normRow(Object.assign({}, v, {playerId: v.playerId || ch.key}))); });
+    return dedupe(rows);
+  }
+};
+// Make sure this device's personal best (and current name) exists in Global, once per change
+function syncMine(){
+  const mine = lsGet(LB_KEY).find(x => x.playerId === playerId);
+  if(!mine) return;
+  const sig = [mine.name, mine.score, mine.depth].join('|');
+  try{ if(localStorage.getItem(SYNC_KEY) === sig) return; }catch(_){}
+  Leaderboard.submitGlobal(mine).then(ok => { if(ok){ try{ localStorage.setItem(SYNC_KEY, sig); }catch(_){} } }).catch(() => {});
+}
+function renderLB(rows){
+  const box = $('lb-list'); box.textContent = '';
+  const row = (cells, cls) => { const d = document.createElement('div'); d.className = 'lb-row' + (cls || ''); cells.forEach(t => { const s = document.createElement('span'); s.textContent = t; d.appendChild(s); }); box.appendChild(d); };
+  row(['#', 'Player', 'Score', 'Depth'], ' h');
+  if(!rows.length) row(['', 'No scores yet', '', '']);
+  rows.slice(0, 100).forEach((r, i) => row([i + 1, String(r.name || 'Miner'), r.score, (r.depth || 0) + 'm'], r.playerId && r.playerId === playerId ? ' me' : ''));
+}
+async function showLB(mode){
+  lbMode = mode || lbMode; const req = ++lbReq, note = $('lb-note');
+  $('lb-local').classList.toggle('on', lbMode === 'local'); $('lb-global').classList.toggle('on', lbMode === 'global');
+  let rows = Leaderboard.local(); note.textContent = '';
+  if(lbMode === 'global'){
+    note.textContent = 'Loading global scores...'; $('lb-list').textContent = '';
+    if(lsGet(PEND_KEY).length) await withTimeout(Leaderboard.flush(), 4000).catch(() => {});
+    let g = null;
+    try{ g = await Leaderboard.fetchGlobal(); }catch(_){}
+    if(req !== lbReq) return;
+    if(g){ rows = g; note.textContent = g.length ? '' : 'No global scores yet. Be the first!'; }
+    else note.textContent = 'Global leaderboard is offline or unavailable. Showing scores saved on this device.';
+  }
+  renderLB(rows);
+}
+
+// ---- Ads: swap AdProvider.show for a real SDK; it must resolve {completed: boolean} ----
+const AdProvider = { show: opts => mockAd(opts) };
+function mockAd({rewarded}){
+  return new Promise(resolve => {
+    const ov = $('ad-overlay'), btn = $('ad-btn'), info = $('ad-info'), bar = $('ad-bar');
+    let left = 5, tm;
+    const paint = () => {
+      info.textContent = left > 0 ? (rewarded ? `Reward in ${left}s` : `Ad ends in ${left}s`) : 'Thanks for watching';
+      if(left > 0){ btn.textContent = rewarded ? 'Close (no reward)' : 'Please wait'; btn.disabled = !rewarded; }
+      else { btn.textContent = 'Continue'; btn.disabled = false; }
+    };
+    btn.onclick = () => { clearInterval(tm); ov.classList.add('hidden'); btn.onclick = null; resolve({completed: left <= 0}); };
+    bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = 'width 5s linear'; bar.style.width = '100%';
+    ov.classList.remove('hidden'); paint();
+    tm = setInterval(() => { left--; paint(); if(left <= 0) clearInterval(tm); }, 1000);
+  });
+}
+const showAd = opts => AdProvider.show(opts).catch(() => ({completed: false}));
+
+// ---- Run flow: no moves -> offer ad continue -> end run (every 3rd loss shows an ad) -> results ----
+function resumeRun(){
+  const list = [];
+  for(let r = 0; r < N; r++) for(let c = 0; c < N; c++) if(board[r][c]) list.push({r, c, v: board[r][c], delay: list.length * 10});
+  crushFx = list; board = Array.from({length: N}, () => Array(N).fill(0));
+  playing = true; $('gameover-overlay').classList.add('hidden');
+  drawBoard(); runCrushFx(); drawTray(); updateUI(); playSound('crush', 4);
+}
+async function endRun(){
+  $('gameover-overlay').classList.add('hidden');
+  losses++;
+  let rank = 0;
+  if(score > 0){
+    const run = {playerId, name: getName(), score, depth, updatedAt: Date.now()};
+    const pb = Leaderboard.isBest(run); rank = Leaderboard.addLocal(run); if(pb) Leaderboard.submitGlobal(run);
+  }
+  if(losses % 3 === 0) await showAd({rewarded: false, reason: 'loss'});
+  $('final-depth').textContent = depth + 'm'; $('final-score').textContent = score;
+  $('newbest').classList.toggle('hidden', !(score > startBest && score > 0));
+  $('result-rank').textContent = rank ? `Local rank #${rank}` : '';
+  $('result-overlay').classList.remove('hidden');
+}
+$('cont-btn').addEventListener('click', async () => { const r = await showAd({rewarded: true, reason: 'continue'}); if(r.completed) resumeRun(); });
+$('end-btn').addEventListener('click', endRun);
+$('main-btn2').addEventListener('click', toMain);
+['lb-btn-main','lb-btn-result'].forEach(i => $(i).addEventListener('click', () => { $('lb-overlay').classList.remove('hidden'); showLB('local'); }));
+$('lb-back').addEventListener('click', () => $('lb-overlay').classList.add('hidden'));
+$('lb-local').addEventListener('click', () => showLB('local'));
+$('lb-global').addEventListener('click', () => showLB('global'));
+initSave();
+migrateLB();
+setTimeout(() => { syncMine(); Leaderboard.flush().catch(() => {}); }, 1500); // push any unsent or never-synced score once the game has loaded
+function buildMotes(){
+  const box = $('motes');
+  for(let i = 0; i < 34; i++){
+    const m = document.createElement('i'), s = 2 + Math.random() * 3.5;
+    m.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;--dx:${(Math.random() - .5) * 90}px;animation-duration:${12 + Math.random() * 16}s;animation-delay:-${Math.random() * 20}s;`;
+    box.appendChild(m);
+  }
+}
+buildMotes();
+board = Array.from({length: N}, () => Array(N).fill(0));
+buildBoard(); updateUI();
+</script>
+</body>
+</html>
