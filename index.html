@@ -936,9 +936,9 @@ async function showLB(mode){
   let rows = Leaderboard.local(); note.textContent = '';
   if(isC && country === 'ZZ'){ note.textContent = 'Pick your country in Settings to see its leaderboard. Showing scores saved on this device.'; renderLB(rows); return; }
   note.textContent = 'Loading...'; $('lb-list').textContent = '';
-  if(lsGet(PEND_KEY).length) await withTimeout(Leaderboard.flush(), 4000).catch(() => {});
+  if(lsGet(PEND_KEY).length) await withTimeout(Leaderboard.flush(), 4000).catch(err => console.error('LB error:', err));
   let g = null;
-  try{ g = await Leaderboard.fetchTop(isC ? country : ''); }catch(_){}
+  try{ g = await Leaderboard.fetchTop(isC ? country : ''); .catch(err => console.error('LB error:', err))
   if(req !== lbReq) return;
   if(g){ rows = g; note.textContent = g.length ? '' : (isC ? 'No scores from ' + countryName(country) + ' yet. Be the first!' : 'No global scores yet. Be the first!'); }
   else note.textContent = 'Offline or unavailable. Showing scores saved on this device.';
@@ -995,7 +995,7 @@ $('lb-country').addEventListener('click', () => showLB('country'));
 $('lb-global').addEventListener('click', () => showLB('global'));
 initSave();
 migrateLB();
-setTimeout(() => { syncMine(); Leaderboard.flush().catch(() => {}); }, 1500); // push any unsent or never-synced score once the game has loaded
+setTimeout(() => { syncMine(); Leaderboard.flush().catch(err => console.error('LB error:', err)); }, 1500); // push any unsent or never-synced score once the game has loaded
 function buildMotes(){
   const box = $('motes');
   for(let i = 0; i < 34; i++){
