@@ -938,7 +938,7 @@ async function showLB(mode){
   note.textContent = 'Loading...'; $('lb-list').textContent = '';
   if(lsGet(PEND_KEY).length) await withTimeout(Leaderboard.flush(), 4000).catch(err => console.error('LB error:', err));
   let g = null;
-  try{ g = await Leaderboard.fetchTop(isC ? country : ''); .catch(err => console.error('LB error:', err))
+  try { g = await Leaderboard.fetchTop(isC ? country : ''); } catch (err) { console.error('LB error:', err); }
   if(req !== lbReq) return;
   if(g){ rows = g; note.textContent = g.length ? '' : (isC ? 'No scores from ' + countryName(country) + ' yet. Be the first!' : 'No global scores yet. Be the first!'); }
   else note.textContent = 'Offline or unavailable. Showing scores saved on this device.';
