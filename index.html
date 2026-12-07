@@ -864,7 +864,6 @@ const payload = {
   countryKey: cc + '_' + String(Math.min(cleanScore, 9999999999)).padStart(10, '0'),
   updatedAt: Date.now()
 };
-console.log('TX payload:', payload);
 return payload;
     }), 10000);
   },
