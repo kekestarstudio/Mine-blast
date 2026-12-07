@@ -853,7 +853,19 @@ const Leaderboard = {
       const beats = !prev || run.score > ps || (run.score === ps && run.depth > pd);
       const sc = beats ? run.score : ps, cc = /^[A-Z]{2}$/.test(run.country) ? run.country : 'ZZ';
       // countryKey (country + zero-padded score) lets the database return a country's top scores in one indexed query
-      return {playerId: run.playerId, name: run.name, score: sc, depth: beats ? run.depth : pd, country: cc, countryKey: cc + '_' + String(Math.min(sc, 9999999999)).padStart(10, '0'), updatedAt: Date.now()};
+      const cleanScore = Math.max(0, Math.floor(Number(sc) || 0));
+const cleanDepth = Math.max(0, Math.floor(Number(beats ? run.depth : pd) || 0));
+const payload = {
+  playerId: run.playerId,
+  name: String(run.name || 'Miner').slice(0, 40),
+  score: cleanScore,
+  depth: cleanDepth,
+  country: cc,
+  countryKey: cc + '_' + String(Math.min(cleanScore, 9999999999)).padStart(10, '0'),
+  updatedAt: Date.now()
+};
+console.log('TX payload:', payload);
+return payload;
     }), 10000);
   },
   // Unsent records wait in localStorage and are retried later, so an offline finish is never lost
