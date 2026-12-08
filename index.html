@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mine Blast</title>
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d97706'/></svg>">
 <style>
 :root{--bg-color:#1a1510;--grid-bg:#2a221b;--text-color:#f4ece1;--accent:#e59400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100%;margin:0}
-body{background:var(--bg-color);color:var(--text-color);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;touch-action:manipulation}
+body{background:var(--bg-color);color:var(--text-color);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 #game-container{width:100%;max-width:450px;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:15px;box-sizing:border-box;transition:background .8s}
 .biome-dirt{background:linear-gradient(to bottom,#2b3a1f,#1f2817)}
 .biome-stone{background:linear-gradient(to bottom,#2b2e35,#1e2025)}
@@ -41,7 +41,8 @@ button.off{opacity:.45}
 #main-menu{background:radial-gradient(circle at 50% 30%,#3b2a4a,#1b1424 70%)}
 #main-menu h1{font-size:2.6rem;margin:0 0 12px;letter-spacing:.04em;color:#ffd9a0;text-align:center}
 #pause-menu{background:rgba(0,0,0,.8)}
-.shape-container{touch-action:none}
+/* No browser panning or pinch-zoom on the board, tray or dragged pieces */
+#board,#tray,.shape-container,.shape-grid,.shape-block,.ghost,#board .cell{touch-action:none}
 .shape-container.dragging{opacity:.3}
 .cell.pv{background:rgba(255,255,255,.35);outline:2px solid #fff}
 .ghost{position:fixed;z-index:15;pointer-events:none;opacity:.92;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
@@ -89,6 +90,7 @@ button:disabled{opacity:.45;cursor:default}
 .seg button{min-width:0;padding:8px 12px;font-size:.85rem;opacity:.55}
 .seg button.on{opacity:1}
 #lb-note{min-height:1.2em;font-size:.8rem;color:#a19588;text-align:center}
+#lb-me{min-height:1.3em;font-size:.95rem;font-weight:700;color:#ffd9a0;text-align:center}
 #lb-list{width:min(380px,92%);max-height:52vh;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 8px;box-sizing:border-box}
 .lb-row{display:grid;grid-template-columns:38px 1fr 64px 60px;gap:6px;padding:5px 2px;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.06)}
 .lb-row span:nth-child(n+3){text-align:right}
@@ -96,7 +98,6 @@ button:disabled{opacity:.45;cursor:default}
 .lb-row.h{color:#a19588;font-size:.7rem;text-transform:uppercase}
 .lb-row.me{color:#ffd9a0;font-weight:700}
 .sel{position:relative;z-index:1;width:220px;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #6b4a2b;background:#1f1812;color:var(--text-color);font-size:16px}
-#result-rank{margin:0;color:#a19588}
 #lb-overlay{background:linear-gradient(180deg,#1a1510,#120d09)}
 #name-overlay{z-index:40;background:linear-gradient(180deg,#1a1510,#120d09)}
 #backup-overlay{background:rgba(0,0,0,.92)}
@@ -179,7 +180,6 @@ button:disabled{opacity:.45;cursor:default}
   <h2>Cave Collapsed!</h2>
   <p>You reached <span id="final-depth">0m</span> · Score <span id="final-score">0</span></p>
   <p id="newbest" class="hidden">New best score!</p>
-  <p id="result-rank"></p>
   <button id="again-btn">Try Again</button>
   <button id="lb-btn-result">Leaderboard</button>
   <button id="main-btn2">Main Menu</button>
@@ -189,6 +189,7 @@ button:disabled{opacity:.45;cursor:default}
   <h2 id="lb-title">Global Top 100</h2>
   <div class="seg"><button id="lb-global" class="on">Global</button><button id="lb-country">Country</button></div>
   <div id="lb-note"></div>
+  <div id="lb-me"></div>
   <div id="lb-list"></div>
   <button id="lb-back">Back</button>
 </div>
@@ -404,14 +405,17 @@ function floatText(text, x, y, cls){
 
 // --- Shapes ---
 const rotate = s => s[0].map((_, c) => s.map(r => r[c]).reverse());
-function fits(shape, R, C){
+// fitsOn checks any grid; fits checks the live board
+function fitsOn(b, shape, R, C){
   for(let r = 0; r < shape.length; r++) for(let c = 0; c < shape[r].length; c++){
     if(!shape[r][c]) continue;
     const y = R + r, x = C + c;
-    if(y < 0 || x < 0 || y >= N || x >= N || board[y][x]) return false;
+    if(y < 0 || x < 0 || y >= N || x >= N || b[y][x]) return false;
   }
   return true;
 }
+const fits = (shape, R, C) => fitsOn(board, shape, R, C);
+// True if the shape can go anywhere on the live board, in any of its 4 rotations (rotation is allowed in this game)
 function canPlaceAnywhere(shape){
   let s = shape;
   for(let k = 0; k < 4; k++, s = rotate(s))
@@ -468,13 +472,46 @@ function updateUI(){
   updateCombo();
   $('pick-btn').classList.toggle('on', pickaxe);
 }
+
+// --- Fair tray dealing ---
+// Unique rotations of a shape (a 2x2 square has 1, an L has 4, ...)
+function uniqRots(s){
+  const out = [], seen = new Set(); let x = s;
+  for(let k = 0; k < 4; k++, x = rotate(x)){ const key = JSON.stringify(x); if(!seen.has(key)){ seen.add(key); out.push(x); } }
+  return out;
+}
+// Place a shape on a copy of the grid and clear any full rows/columns, like the real game does
+function applyPiece(b, shape, R, C){
+  const nb = b.map(r => r.slice());
+  shape.forEach((row, dr) => row.forEach((v, dc) => { if(v) nb[R + dr][C + dc] = 1; }));
+  const rows = [], cols = [];
+  for(let i = 0; i < N; i++){ if(nb[i].every(v => v)) rows.push(i); if(nb.every(r => r[i])) cols.push(i); }
+  rows.forEach(r => { for(let c = 0; c < N; c++) nb[r][c] = 0; });
+  cols.forEach(c => { for(let r = 0; r < N; r++) nb[r][c] = 0; });
+  return nb;
+}
+// Is there some order and some placement (rotations allowed, clears simulated) that places every shape?
+// The node budget keeps it fast; if the budget runs out we treat the hand as fine.
+function canSolve(b, shapes, budget){
+  if(!shapes.length) return true;
+  if(budget.n-- <= 0) return true;
+  for(let i = 0; i < shapes.length; i++){
+    const rest = shapes.filter((_, j) => j !== i);
+    for(const s of uniqRots(shapes[i]))
+      for(let r = 0; r < N; r++) for(let c = 0; c < N; c++)
+        if(fitsOn(b, s, r, c) && canSolve(applyPiece(b, s, r, c), rest, budget)) return true;
+  }
+  return false;
+}
 function newTray(){
-  // Smart spawner: never deal a tray where nothing fits the current board
   const deal = () => [0,1,2].map(() => SHAPES[Math.floor(Math.random() * SHAPES.length)]);
-  const fitsAsIs = s => { for(let r = 0; r < N; r++) for(let c = 0; c < N; c++) if(fits(s, r, c)) return true; return false; };
-  let t = deal();
-  for(let i = 0; i < 100 && !t.some(fitsAsIs); i++) t = deal();
-  if(!t.some(fitsAsIs)) t[0] = [[1]];
+  let t = null;
+  // 1) Best: a hand where all 3 pieces can be placed one after another
+  for(let i = 0; i < 80 && !t; i++){ const d = deal(); if(canSolve(board, d, {n: 4000})) t = d; }
+  // 2) Otherwise: a hand where at least one piece fits right now
+  for(let i = 0; i < 100 && !t; i++){ const d = deal(); if(d.some(canPlaceAnywhere)) t = d; }
+  // 3) Last resort: a single block always fits while any cell is free
+  if(!t){ t = deal(); t[0] = [[1]]; }
   tray = t;
   sel = null; drawTray();
 }
@@ -504,6 +541,7 @@ function startDrag(e, i, el){
 }
 function moveDrag(e){
   if(!drag || e.pointerId !== drag.id) return;
+  if(e.cancelable) e.preventDefault();
   const w = drag.g.offsetWidth, h = drag.g.offsetHeight;
   const left = e.clientX - w / 2, top = drag.touch ? e.clientY - h - 24 : e.clientY - h / 2;
   drag.g.style.left = left + 'px'; drag.g.style.top = top + 'px';
@@ -516,6 +554,7 @@ function moveDrag(e){
 }
 function endDrag(e, cancel){
   if(!drag || e.pointerId !== drag.id) return;
+  if(e.cancelable) e.preventDefault();
   const d = drag; drag = null;
   d.g.remove(); d.el.classList.remove('dragging');
   document.querySelectorAll('#board .cell.pv').forEach(x => x.classList.remove('pv'));
@@ -555,8 +594,10 @@ function placeAt(r, c){
   const type = depth > 120 ? 4 : depth > 60 ? 3 : depth > 20 ? 2 : 1, fresh = new Set();
   shape.forEach((row, dr) => row.forEach((v, dc) => { if(v){ board[r + dr][c + dc] = type; fresh.add((r + dr) + ',' + (c + dc)); } }));
   tray[sel] = null; sel = null; playSound('place');
+  // Clear lines first, then deal: the new hand is always checked against the board the player will actually see
+  checkLines(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2);
   if(tray.every(s => !s)) newTray();
-  checkLines(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2); drawBoard(fresh); runCrushFx(); drawTray(); updateUI(); trackBest(); checkGameOver();
+  drawBoard(fresh); runCrushFx(); drawTray(); updateUI(); trackBest(); checkGameOver();
 }
 let crushFx = [];
 // Order cleared blocks by distance from the placed piece, give each a 25-45ms step, and schedule the sound on the audio clock
@@ -615,9 +656,12 @@ function checkLines(or, oc){
   floatText(`+${pts} pts | +${gain} coins`, x, y);
   if(mult > 1){ floatText(`${mult}x Combo!`, x, y - 34, 'combo'); setTimeout(() => playSound('combo', mult), 160); }
 }
+// Runs after every placement (after line clears). Only the pieces still in the tray are checked, in every rotation.
+// The run ends only when none of them fits anywhere AND the player can't afford a pickaxe.
 function checkGameOver(){
   if(!playing) return;
-  if(tray.some(s => s && canPlaceAnywhere(s))) return;
+  const left = tray.filter(Boolean);
+  if(left.some(canPlaceAnywhere)) return;
   const canPick = coins >= PICK_COST && board.some(r => r.some(v => v));
   if(canPick){ if(!pickaxe) toast('No moves left – use the Pickaxe!'); return; }
   playing = false; updateCombo(); playSound('gameover');
@@ -659,6 +703,10 @@ document.querySelectorAll('.shape-container').forEach(el => {
   el.addEventListener('pointerup', e => endDrag(e, false));
   el.addEventListener('pointercancel', e => endDrag(e, true));
 });
+// Zoom lock: stop the browser from panning/zooming while a piece is being dragged, and block iOS pinch gestures
+document.addEventListener('touchstart', e => { if(drag || e.touches.length > 1){ if(e.cancelable) e.preventDefault(); } }, {passive: false});
+document.addEventListener('touchmove', e => { if(drag || e.touches.length > 1){ if(e.cancelable) e.preventDefault(); } }, {passive: false});
+['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive: false}));
 $('rotate-btn').addEventListener('click', rotateSelected);
 $('pick-btn').addEventListener('click', togglePickaxe);
 $('menu-btn').addEventListener('click', openMenu);
@@ -675,7 +723,7 @@ $('reset-btn').addEventListener('click', resetBest);
 
 // Browsers only allow audio after a gesture: start the ambient pad on the first tap or key press
 ['pointerdown','pointerup','click','keydown'].forEach(ev => addEventListener(ev, () => { audio(); startMusic(); }, {once: true}));
-let startBest = 0, losses = 0, lbMode = 'global', lbReq = 0;
+let startBest = 0, losses = 0, lbMode = 'global', lbReq = 0, lastSubmit = Promise.resolve();
 
 // ---- Save system: one versioned JSON save with a backup copy, migration and export/import ----
 const SAVE_KEY = 'mineblast:save', SAVE_BAK = 'mineblast:save:bak', SAVE_VER = 1;
@@ -906,6 +954,14 @@ function renderLB(rows){
   if(!rows.length) row(['', 'No scores yet', '', '']);
   rows.slice(0, 100).forEach((r, i) => row([i + 1, String(r.name || 'Miner'), r.score, (r.depth || 0) + 'm'], r.playerId && r.playerId === playerId ? ' me' : ''));
 }
+// Your rank for the list that was just loaded from the server: exact when you are inside the Top 100,
+// "#100+" when the list is full and you are not in it. Nothing is shown when the server list can't confirm either.
+function myRankText(rows){
+  const i = rows.findIndex(r => r.playerId === playerId);
+  if(i >= 0) return 'Your rank: #' + (i + 1);
+  if(rows.length >= 100 && best.score > 0) return 'Your rank: #100+';
+  return '';
+}
 // ---- Country: auto-detected from the time zone (then browser language); the player can override it in Settings ----
 const TZ = Object.fromEntries(('Asia/Tbilisi=GE Asia/Yerevan=AM Asia/Baku=AZ Europe/London=GB Europe/Dublin=IE Europe/Lisbon=PT Europe/Madrid=ES Europe/Paris=FR Europe/Brussels=BE Europe/Amsterdam=NL Europe/Luxembourg=LU Europe/Berlin=DE Europe/Zurich=CH Europe/Vienna=AT Europe/Rome=IT Europe/Prague=CZ Europe/Warsaw=PL Europe/Budapest=HU Europe/Bratislava=SK Europe/Ljubljana=SI Europe/Zagreb=HR Europe/Belgrade=RS Europe/Sarajevo=BA Europe/Skopje=MK Europe/Tirane=AL Europe/Sofia=BG Europe/Bucharest=RO Europe/Chisinau=MD Europe/Kyiv=UA Europe/Kiev=UA Europe/Minsk=BY Europe/Vilnius=LT Europe/Riga=LV Europe/Tallinn=EE Europe/Helsinki=FI Europe/Stockholm=SE Europe/Oslo=NO Europe/Copenhagen=DK Atlantic/Reykjavik=IS Europe/Athens=GR Europe/Istanbul=TR Europe/Moscow=RU Europe/Kaliningrad=RU Europe/Samara=RU Asia/Yekaterinburg=RU Asia/Novosibirsk=RU Asia/Vladivostok=RU Europe/Malta=MT Europe/Podgorica=ME Asia/Almaty=KZ Asia/Tashkent=UZ Asia/Bishkek=KG Asia/Dushanbe=TJ Asia/Ashgabat=TM Asia/Dubai=AE Asia/Riyadh=SA Asia/Qatar=QA Asia/Kuwait=KW Asia/Bahrain=BH Asia/Muscat=OM Asia/Baghdad=IQ Asia/Tehran=IR Asia/Jerusalem=IL Asia/Tel_Aviv=IL Asia/Amman=JO Asia/Beirut=LB Asia/Damascus=SY Asia/Kabul=AF Asia/Karachi=PK Asia/Kolkata=IN Asia/Calcutta=IN Asia/Colombo=LK Asia/Kathmandu=NP Asia/Dhaka=BD Asia/Yangon=MM Asia/Bangkok=TH Asia/Ho_Chi_Minh=VN Asia/Saigon=VN Asia/Jakarta=ID Asia/Kuala_Lumpur=MY Asia/Singapore=SG Asia/Manila=PH Asia/Hong_Kong=HK Asia/Macau=MO Asia/Shanghai=CN Asia/Taipei=TW Asia/Seoul=KR Asia/Tokyo=JP Asia/Pyongyang=KP Asia/Ulaanbaatar=MN Asia/Phnom_Penh=KH Asia/Vientiane=LA Africa/Cairo=EG Africa/Johannesburg=ZA Africa/Lagos=NG Africa/Nairobi=KE Africa/Addis_Ababa=ET Africa/Casablanca=MA Africa/Algiers=DZ Africa/Tunis=TN Africa/Tripoli=LY Africa/Accra=GH Africa/Abidjan=CI Africa/Dakar=SN Africa/Kinshasa=CD Africa/Luanda=AO Africa/Dar_es_Salaam=TZ Africa/Kampala=UG Africa/Khartoum=SD Africa/Maputo=MZ Africa/Harare=ZW Africa/Lusaka=ZM Africa/Windhoek=NA America/New_York=US America/Chicago=US America/Denver=US America/Los_Angeles=US America/Phoenix=US America/Anchorage=US America/Detroit=US Pacific/Honolulu=US America/Toronto=CA America/Vancouver=CA America/Edmonton=CA America/Winnipeg=CA America/Halifax=CA America/Mexico_City=MX America/Havana=CU America/Guatemala=GT America/Panama=PA America/Costa_Rica=CR America/Bogota=CO America/Lima=PE America/Caracas=VE America/Santiago=CL America/Sao_Paulo=BR America/Montevideo=UY America/Asuncion=PY America/La_Paz=BO America/Guayaquil=EC America/Jamaica=JM America/Puerto_Rico=PR America/Santo_Domingo=DO Australia/Sydney=AU Pacific/Auckland=NZ Pacific/Fiji=FJ Pacific/Port_Moresby=PG').split(' ').map(p => p.split('=')));
 const TZ_PREFIX = [['Australia/', 'AU'], ['America/Argentina/', 'AR'], ['America/Indiana/', 'US'], ['America/Kentucky/', 'US'], ['America/North_Dakota/', 'US'], ['US/', 'US'], ['Canada/', 'CA'], ['Brazil/', 'BR']];
@@ -942,19 +998,23 @@ $('country-sel').addEventListener('change', e => {
   persist(); updateCountryUI(); renameMyRow();
 });
 async function showLB(mode){
-  lbMode = mode || lbMode; const req = ++lbReq, note = $('lb-note'), isC = lbMode === 'country';
+  lbMode = mode || lbMode; const req = ++lbReq, note = $('lb-note'), me = $('lb-me'), isC = lbMode === 'country';
   $('lb-country').classList.toggle('on', isC); $('lb-global').classList.toggle('on', !isC); updateCountryUI();
   $('lb-title').textContent = isC ? (flag(country) + ' ' + countryName(country) + ' Top 100').trim() : 'Global Top 100';
-  let rows = Leaderboard.local(); note.textContent = '';
+  let rows = Leaderboard.local(); note.textContent = ''; me.textContent = '';
   if(isC && country === 'ZZ'){ note.textContent = 'Pick your country in Settings to see its leaderboard. Showing scores saved on this device.'; renderLB(rows); return; }
   note.textContent = 'Loading...'; $('lb-list').textContent = '';
+  // Wait for the score that was just submitted (and any unsent ones) so the rank is never stale
+  await withTimeout(lastSubmit, 6000).catch(() => {});
   if(lsGet(PEND_KEY).length) await withTimeout(Leaderboard.flush(), 4000).catch(err => console.error('LB error:', err));
+  if(req !== lbReq) return;
   let g = null;
   try { g = await Leaderboard.fetchTop(isC ? country : ''); } catch (err) { console.error('LB error:', err); }
   if(req !== lbReq) return;
   if(g){ rows = g; note.textContent = g.length ? '' : (isC ? 'No scores from ' + countryName(country) + ' yet. Be the first!' : 'No global scores yet. Be the first!'); }
   else note.textContent = 'Offline or unavailable. Showing scores saved on this device.';
   renderLB(rows);
+  me.textContent = g ? myRankText(g) : '';
 }
 
 // ---- Ads: swap AdProvider.show for a real SDK; it must resolve {completed: boolean} ----
@@ -987,15 +1047,14 @@ function resumeRun(){
 async function endRun(){
   $('gameover-overlay').classList.add('hidden');
   losses++;
-  let rank = 0;
   if(score > 0){
     const run = {playerId, name: getName(), score, depth, country, updatedAt: Date.now()};
-    const pb = Leaderboard.isBest(run); rank = Leaderboard.addLocal(run); if(pb) Leaderboard.submitGlobal(run);
+    const pb = Leaderboard.isBest(run); Leaderboard.addLocal(run);
+    if(pb) lastSubmit = Leaderboard.submitGlobal(run).catch(() => false);
   }
   if(losses % 3 === 0) await showAd({rewarded: false, reason: 'loss'});
   $('final-depth').textContent = depth + 'm'; $('final-score').textContent = score;
   $('newbest').classList.toggle('hidden', !(score > startBest && score > 0));
-  $('result-rank').textContent = rank ? `Local rank #${rank}` : '';
   $('result-overlay').classList.remove('hidden');
 }
 $('cont-btn').addEventListener('click', async () => { const r = await showAd({rewarded: true, reason: 'continue'}); if(r.completed) resumeRun(); });
