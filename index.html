@@ -10,7 +10,7 @@
 :root{--bg-color:#1a1510;--grid-bg:#2a221b;--text-color:#f4ece1;--accent:#e59400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;touch-action:manipulation}
 body{background:var(--bg-color);color:var(--text-color);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
-#game-container{width:100%;max-width:450px;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:15px;box-sizing:border-box;transition:background .8s}
+#game-container{width:100%;max-width:500px;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:10px 10px 12px;box-sizing:border-box;transition:background .8s}
 .biome-dirt{background:linear-gradient(to bottom,#2b3a1f,#1f2817)}
 .biome-stone{background:linear-gradient(to bottom,#2b2e35,#1e2025)}
 .biome-magma{background:linear-gradient(to bottom,#4a1d13,#2b0c06)}
@@ -19,9 +19,9 @@ body{background:var(--bg-color);color:var(--text-color);font-family:'Segoe UI',T
 .stat-label{font-size:.7rem;color:#a19588;text-transform:uppercase}
 .stat-value{font-size:1rem;font-weight:bold}
 #coins{color:#ffd75e}
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;background:var(--grid-bg);padding:8px;border-radius:12px;aspect-ratio:1/1;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;background:var(--grid-bg);padding:8px;border-radius:12px;aspect-ratio:1/1;box-sizing:border-box;align-self:center;min-width:240px;width:min(100%,calc(100vh - 300px));width:min(100%,calc(100dvh - 300px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .cell{background:rgba(255,255,255,.05);border-radius:4px}
-.cell.filled{box-shadow:inset 0 2px 4px rgba(255,255,255,.2)}
+.cell.filled,.shape-block,.gcell{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),inset -1.5px -1.5px 0 rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.35)}
 
 @keyframes popIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 .cell.fresh{animation:popIn .2s cubic-bezier(.175,.885,.32,1.275)}
@@ -29,7 +29,20 @@ body{background:var(--bg-color);color:var(--text-color);font-family:'Segoe UI',T
 .shape-container{flex:1;height:100%;display:flex;justify-content:center;align-items:center;cursor:pointer;border:2px solid transparent;border-radius:10px;margin:0 4px}
 .shape-container.selected{border-color:var(--accent);background:rgba(229,148,0,.12)}
 .shape-grid{display:grid;gap:2px}
-.shape-block{width:15px;height:15px;border-radius:2px;background:var(--accent)}
+.shape-block{width:13px;height:13px;border-radius:2px;background:var(--accent)}
+/* Depth tiers: 1 Earth (0-999m), 2 Stone (1000-2999m), 3 Deep Slate (3000-5999m), 4 Gold (6000-9999m), 5 Diamond (10000m+). v0-v3 are fixed sub-variations; v4-v5 are rare deep crystals (Diamond only). */
+.t1,.t2,.t3,.t4,.t5{background-size:150% 150%}
+.t1{background-color:#8b5a2b;background-image:radial-gradient(circle at 20% 26%,rgba(0,0,0,.28) 0 1.4px,transparent 2px),radial-gradient(circle at 74% 60%,rgba(0,0,0,.24) 0 1.8px,transparent 2.4px),radial-gradient(circle at 46% 84%,rgba(255,225,180,.4) 0 1px,transparent 1.7px),radial-gradient(circle at 84% 22%,rgba(255,225,180,.3) 0 1.2px,transparent 1.8px),repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.08) 2px 5px),linear-gradient(135deg,#a06a36,#6e4721)}
+.t2{background-color:#5d626c;background-image:linear-gradient(100deg,transparent 38%,rgba(0,0,0,.4) 39% 41%,transparent 42%),linear-gradient(25deg,transparent 62%,rgba(0,0,0,.3) 63% 64%,transparent 65%),linear-gradient(65deg,transparent 70%,rgba(255,255,255,.16) 71% 73%,transparent 74%),radial-gradient(circle at 70% 25%,rgba(255,255,255,.14) 0 1.6px,transparent 2.2px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 3px,rgba(0,0,0,.08) 3px 6px),linear-gradient(145deg,#757b88,#424751)}
+.t3{background-color:#3d4654;background-image:repeating-linear-gradient(8deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px),linear-gradient(95deg,transparent 45%,rgba(0,0,0,.45) 46% 48%,transparent 49%),linear-gradient(30deg,transparent 66%,rgba(140,170,210,.22) 67% 69%,transparent 70%),radial-gradient(circle at 28% 32%,rgba(160,190,230,.2) 0 1.5px,transparent 2.2px),linear-gradient(150deg,#505b6c,#262d38)}
+.t4{background-color:#6b4f1a;background-image:linear-gradient(115deg,transparent 36%,#ffd34d 37% 41%,transparent 42%),linear-gradient(60deg,transparent 58%,#e0a800 59% 62%,transparent 63%),radial-gradient(circle at 30% 70%,#fff3b0 0 1.8px,transparent 2.6px),radial-gradient(circle at 76% 28%,#fff8cc 0 1.4px,transparent 2.2px),linear-gradient(140deg,#8a6420,#4a3510)}
+.t5{background-color:#3fb6c8;background-image:linear-gradient(135deg,rgba(255,255,255,.65) 0 14%,transparent 14%),linear-gradient(315deg,rgba(0,45,70,.4) 0 28%,transparent 28%),linear-gradient(45deg,transparent 44%,rgba(255,255,255,.4) 45% 47%,transparent 48%),linear-gradient(120deg,transparent 60%,rgba(255,255,255,.25) 61% 64%,transparent 65%),radial-gradient(circle at 70% 30%,#fff 0 1.3px,transparent 2px),linear-gradient(160deg,#a6f6fa,#3fb6c8 55%,#1c7a90)}
+.v0{background-position:0 0}
+.v1{background-position:100% 0;filter:brightness(1.08)}
+.v2{background-position:0 100%;filter:brightness(.92) saturate(1.1)}
+.v3{background-position:100% 100%;filter:brightness(1.03) hue-rotate(-5deg)}
+.v4{background-position:50% 50%;filter:hue-rotate(75deg) saturate(1.25) brightness(1.06)}
+.v5{background-position:100% 50%;filter:hue-rotate(-65deg) saturate(1.2) brightness(1.04)}
 #controls{display:flex;gap:10px}
 button{flex:1;padding:12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:bold;font-size:1rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 button:active{transform:scale(.95)}
@@ -71,8 +84,46 @@ button.off{opacity:.45}
 @keyframes moteRise{0%{transform:translate(0,0);opacity:0}15%{opacity:.7}85%{opacity:.5}100%{transform:translate(var(--dx),-110vh);opacity:0}}
 #main-menu h1,#main-menu button{position:relative;z-index:1}
 #main-menu h1{text-shadow:0 0 24px rgba(255,170,80,.55),0 3px 8px #000}
-@media (prefers-reduced-motion:reduce){#motes i,.mm-bands{animation:none}}
-#pick-btn{display:flex;align-items:center;justify-content:center;gap:6px}
+@media (prefers-reduced-motion:reduce){#motes i,.mm-bands,#game-container.impact,#combo-badge.gain,#board.gain,.stat-value.pop{animation:none}.sweep{display:none}}
+#pick-btn,#rotate-btn{display:flex;align-items:center;justify-content:center;gap:6px}
+#pick-btn.hint{animation:hintPulse 1.1s ease-in-out infinite}
+@keyframes hintPulse{50%{box-shadow:0 0 0 3px rgba(255,215,94,.85),0 0 16px rgba(255,215,94,.6)}}
+.sweep{position:fixed;z-index:16;pointer-events:none;border-radius:6px;overflow:hidden;box-shadow:0 0 16px rgba(255,236,170,.65);animation:sweepFade .6s ease-out forwards}
+.sweep::before{content:"";position:absolute;inset:0}
+.sweep.h::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:sweepH .5s ease-out forwards}
+.sweep.v::before{background:linear-gradient(180deg,transparent,rgba(255,255,255,.95),transparent);animation:sweepV .5s ease-out forwards}
+@keyframes sweepH{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes sweepV{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+@keyframes sweepFade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.spark.shard{border-radius:1px;filter:none;opacity:1;width:6px;height:6px}
+.float svg{vertical-align:-3px;margin-right:4px}
+.float.place{font-size:.9rem;color:#fff3c4}
+.float.clear{font-size:1.15rem;color:#fff3c4;letter-spacing:.08em;text-transform:uppercase}
+.float.combo.big{font-size:1.85rem;color:#ff6a2b}
+.float.combo.huge{font-size:2.2rem;color:#ff3d6e}
+.tier-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:12px;background:rgba(14,10,7,.92);border:1px solid var(--tc,#e59400);color:var(--tc,#e59400);box-shadow:0 6px 24px rgba(0,0,0,.55);pointer-events:none;animation:tierIn 2.6s ease forwards}
+.tier-banner b{display:block;color:#f4ece1;font-size:1rem}
+.tier-banner span{display:block;font-size:.75rem;color:#a19588;text-transform:uppercase;letter-spacing:.06em}
+.tb2{--tc:#9aa3b2}.tb3{--tc:#8fa6c4}.tb4{--tc:#ffd34d}.tb5{--tc:#6fe3f0}
+#combo-badge.gain{animation:gainPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gainPop{0%{transform:translate(-50%,-50%) scale(.7)}45%{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 26px rgba(255,200,90,.95)}100%{transform:translate(-50%,-50%) scale(1)}}
+#board.gain{animation:boardGain .5s ease-out}
+@keyframes boardGain{0%{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 34px rgba(255,200,90,.9);filter:brightness(1.25)}100%{box-shadow:0 0 0 2px rgba(255,138,61,.6),0 0 20px rgba(255,138,61,.45);filter:brightness(1)}}
+.float.combo{animation:comboRise 1.4s ease-out forwards}
+@keyframes comboRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}30%{transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-220%) scale(1)}}
+.stat-value.pop{animation:statPop .4s ease-out}
+@keyframes statPop{40%{transform:scale(1.3);color:#ffd9a0}}
+.combo-break{position:fixed;z-index:19;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:5px 14px;border-radius:14px;background:#2a0d0a;border:1px solid #ff5a4d;color:#ff9a90;font-weight:800;font-size:.8rem;white-space:nowrap;pointer-events:none;box-shadow:0 0 14px rgba(255,90,77,.6);animation:breakAnim .95s ease-out forwards}
+.combo-break b{letter-spacing:.06em}
+.combo-break span{opacity:.85;font-weight:600;border-left:1px solid rgba(255,154,144,.4);padding-left:8px}
+@keyframes breakAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}12%{opacity:1;transform:translate(calc(-50% - 7px),-50%) scale(1)}24%{transform:translate(calc(-50% + 7px),-50%)}36%{transform:translate(calc(-50% - 4px),-50%)}48%{transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%) scale(.92)}}
+#board.broke{animation:boardBreak .5s ease-out}
+@keyframes boardBreak{0%{box-shadow:0 0 0 2px rgba(255,90,77,.9),0 0 26px rgba(255,90,77,.7)}100%{box-shadow:0 10px 30px rgba(0,0,0,.5)}}
+@keyframes breakFade{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.combo-break{animation:breakFade .9s linear forwards}#board.broke{animation:none}}
+@keyframes tierIn{0%{opacity:0;transform:translate(-50%,-14px)}12%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+#game-container.impact{animation:impact .34s ease-out}
+@keyframes impact{0%,100%{transform:translate(0,0)}20%{transform:translate(calc(var(--amp)*-1),calc(var(--amp)*.4))}40%{transform:translate(var(--amp),calc(var(--amp)*-.4))}60%{transform:translate(calc(var(--amp)*-.6),0)}80%{transform:translate(calc(var(--amp)*.4),0)}}
 #pick-btn svg{flex:none}
 .cn{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:#ffd75e;border:2px solid #b8860b;box-sizing:border-box;margin-left:3px;vertical-align:-.08em}
 #pick-btn .cn{margin-left:0}
@@ -132,7 +183,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="shape-container" data-i="2"><div class="shape-grid" id="tray-2"></div></div>
   </div>
   <div id="controls">
-    <button id="rotate-btn">Rotate ⟳</button>
+    <button id="rotate-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></svg><span>Rotate</span></button>
     <button id="pick-btn">Pickaxe (20)</button>
   </div>
 </div>
@@ -227,9 +278,31 @@ button:disabled{opacity:.45;cursor:default}
 const N = 8, PICK_BASE = 20, KEY = 'depthdig:best';
 let PICK_COST = PICK_BASE;
 let board, score = 0, depth = 0, coins = 0, streak = 0, movesSinceLastClear = 0, sel = null, pickaxe = false, playing = false, soundOn = true;
-let best = { depth: 0, score: 0 }, tray = [], toastT, resetArmed = false;
-const COLORS = {1:'#8B5A2B',2:'#555555',3:'#FFD700',4:'#71C9CE'};
+let best = { depth: 0, score: 0 }, tray = [], placeSeq = 0, chainMult = 1, stuckHint = false, toastT, resetArmed = false;
+const COLORS = {1:'#8B5A2B',2:'#5D626C',3:'#3D4654',4:'#FFD34D',5:'#3FB6C8'};
+// Particle colours match each tier's texture
+const SPARK = {1:['#8B5A2B','#b07a45','#5e3b1a','#e0c39a'],2:['#5b6270','#8a93a3','#3a404b','#c3c9d4'],3:['#505b6c','#8fa6c4','#262d38','#b9c8de'],4:['#ffd34d','#fff0a0','#b8860b','#6b4f1a'],5:['#71e3ea','#c9faff','#2a9fb0','#ffffff']};
 const SHAPES = [[[1]],[[1,1],[1,1]],[[1,1,1]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,1],[0,1,0]],[[1,1,0],[0,1,1]]];
+// Bigger shapes: [shape, weight, minimum depth]. Rotation is allowed, so one orientation each.
+// They are only dealt when the board has real room for them (see newTray).
+const BIG = [[[[1,1,1,1]],2,0],[[[1,1,1],[1,1,1]],2,0],[[[1,1,1,1,1]],1,150],[[[1,0,0],[1,0,0],[1,1,1]],1,300],[[[1,1,1],[1,1,1],[1,1,1]],1,600]];
+// Depth tiers
+const TIER_AT = [0, 1000, 3000, 6000, 10000], TIER_NAMES = ['Earth', 'Stone', 'Deep Slate', 'Gold', 'Diamond'];
+const tierFor = d => d >= 10000 ? 5 : d >= 6000 ? 4 : d >= 3000 ? 3 : d >= 1000 ? 2 : 1;
+// A board cell stores tier (1-5) plus a fixed sub-variation (0-3, or 4-5 for rare Diamond-layer crystals): v = tier + 5 * variant. Chosen once when the block is placed, so nothing flickers.
+const tierOf = v => (v - 1) % 5 + 1, varOf = v => Math.floor((v - 1) / 5);
+const cellVal = (tier, y, x) => { let h = Math.imul(y + 1, 374761393) ^ Math.imul(x + 1, 668265263) ^ Math.imul(placeSeq + 1, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); let vr = (h >>> 16) & 3; if(tier === 5 && ((h >>> 8) & 7) < 2) vr = 4 + ((h >>> 20) & 1); /* rare deep crystals (v4, v5) only in the Diamond layer */ return tier + 5 * vr; };
+const texCls = v => 't' + tierOf(v) + ' v' + varOf(v);
+// Scoring: points for every placed block, generous line clears that grow fast with multi-line clears, uncapped combo multiplier
+const lineBase = n => 50 * n * (n + 1); // 1 line 100, 2 lines 300, 3 lines 600, 4 lines 1000 ...
+const COMBO_WINDOW = 5; // placements allowed without a clear before the combo breaks
+const TIER_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>';
+function showTier(t){
+  const el = document.createElement('div'); el.className = 'tier-banner tb' + t;
+  el.innerHTML = TIER_ICON + `<div><b>${TIER_NAMES[t - 1]} Layer Unlocked</b><span>${TIER_AT[t - 1]}m depth${t === 5 ? ' - rare crystals' : ''}</span></div>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2700); playSound('combo', 3);
+}
+const BOLT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';
 const $ = id => document.getElementById(id);
 
 // --- Storage (guarded) ---
@@ -341,13 +414,48 @@ function playSound(type, n){
       softThud(t, .3, 90 * p, 45 * p, .3 + .03 * k);
     }
     else if(type === 'combo'){ pop(t, .3, 190 * pitchNow, 90 * pitchNow, .12); softThud(t, .25, 70 * pitchNow, 40 * pitchNow, .4); }
+    else if(type === 'comboBreak'){
+      // Short and light: a crisp snap and two quick falling notes (about 0.25s, far lighter than the game-over sound)
+      noise(t, .05, .16, 'white', 'highpass', 3200, 3200, .7);
+      [[523, 0], [392, .09]].forEach(([f, d]) => {
+        const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), tt = t + d;
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * .85, tt + .14);
+        lp.type = 'lowpass'; lp.frequency.value = 1800;
+        g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.2, tt + .008); g.gain.exponentialRampToValueAtTime(.001, tt + .15);
+        o.connect(lp); lp.connect(g); g.connect(sfxBus); o.start(tt); o.stop(tt + .18);
+      });
+    }
+    else if(type === 'comboUp'){
+      // Rising arpeggio: higher start note and more notes as the combo grows
+      const m = Math.max(2, n || 2), base = 330 * Math.pow(2, Math.min(m - 2, 12) / 12), steps = [0, 4, 7, 12, 16, 19], cnt = Math.min(2 + Math.floor((m - 1) / 2), 6);
+      for(let i = 0; i < cnt; i++){
+        const f = base * Math.pow(2, steps[i] / 12), tt = t + i * .07;
+        [['triangle', f, .2], ['sine', f * 2, .08]].forEach(([ty, fr, vol]) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = ty; o.frequency.value = fr;
+          g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(vol, tt + .008); g.gain.exponentialRampToValueAtTime(.001, tt + .22);
+          o.connect(g); g.connect(sfxBus); o.start(tt); o.stop(tt + .25);
+        });
+      }
+    }
     else if(type === 'pickaxe'){
       softThud(t, .8, 170, 70, .2); soft(t + .01, .24, .42, 900, 200, .02);
       softThud(t + .1, .45, 130, 60, .16); soft(t + .11, .2, .28, 700, 160, .02);
     }
     else if(type === 'tap'){ softThud(t, .4, 200, 110, .1); soft(t, .12, .2, 700, 250, .01); }
     else if(type === 'deny'){ thud(t, .5, 120, 60, .12); noise(t, .1, .35, 'brown', 'lowpass', 600, 200, .7); }
-    else if(type === 'gameover'){ softThud(t, .6, 90, 28, 1.5); soft(t, 1.7, .5, 420, 55, .15); soft(t + .2, 1.5, .3, 280, 45, .25); rubble(t + .1, 8, 1.1, .2); }
+    else if(type === 'gameover'){
+      // Starts after the last placement/clear sound, then four falling notes and a low collapse rumble
+      const t0 = t + .25;
+      [[392, 0], [330, .24], [262, .48], [196, .74]].forEach(([f, d]) => {
+        const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), tt = t0 + d;
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * .97, tt + .5);
+        lp.type = 'lowpass'; lp.frequency.value = 1400;
+        g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.3, tt + .02); g.gain.exponentialRampToValueAtTime(.001, tt + .55);
+        o.connect(lp); lp.connect(g); g.connect(sfxBus); o.start(tt); o.stop(tt + .6);
+      });
+      softThud(t0 + .8, .6, 90, 28, 1.3); soft(t0 + .8, 1.4, .35, 420, 55, .12); rubble(t0 + .85, 5, .9, .16);
+    }
   }catch(e){}
 }
 
@@ -427,7 +535,7 @@ function canPlaceAnywhere(shape){
 function updateBiome(){
   const el = $('game-container');
   el.classList.remove('biome-dirt','biome-stone','biome-magma');
-  el.classList.add(depth < 50 ? 'biome-dirt' : depth < 150 ? 'biome-stone' : 'biome-magma');
+  el.classList.add(depth < 1000 ? 'biome-dirt' : depth < 6000 ? 'biome-stone' : 'biome-magma');
 }
 function buildBoard(){
   const b = $('board'); b.innerHTML = '';
@@ -439,8 +547,8 @@ function buildBoard(){
 function drawBoard(fresh){
   document.querySelectorAll('#board .cell').forEach(el => {
     const v = board[+el.dataset.r][+el.dataset.c];
-    el.className = 'cell' + (v ? ' filled' : '') + (v && pickaxe ? ' dig' : '') + (v && fresh && fresh.has(el.dataset.r + ',' + el.dataset.c) ? ' fresh' : '');
-    el.style.backgroundColor = v ? COLORS[v] : ''; el.style.animationDelay = '';
+    el.className = 'cell' + (v ? ' filled ' + texCls(v) : '') + (v && pickaxe ? ' dig' : '') + (v && fresh && fresh.has(el.dataset.r + ',' + el.dataset.c) ? ' fresh' : '');
+    el.style.backgroundColor = ''; el.style.animationDelay = '';
   });
 }
 function drawTray(){
@@ -449,19 +557,19 @@ function drawTray(){
     el.innerHTML = '';
     el.parentElement.classList.toggle('selected', sel === i && !!shape);
     if(!shape) continue;
-    el.style.gridTemplateColumns = `repeat(${shape[0].length},15px)`;
+    el.style.gridTemplateColumns = `repeat(${shape[0].length},13px)`; let bi = 0;
     shape.forEach(row => row.forEach(v => {
-      const b = document.createElement('div'); b.className = 'shape-block';
+      const b = document.createElement('div'); b.className = 'shape-block' + (v ? ' t' + tierFor(depth) + ' v' + ((i * 3 + (bi++)) % 4) : '');
       if(!v) b.style.visibility = 'hidden'; el.appendChild(b);
     }));
   }
 }
 function updateCombo(){
-  const on = playing && streak > 0, left = 3 - movesSinceLastClear, b = $('combo-badge'), bd = $('board');
+  const on = playing && streak > 0, left = COMBO_WINDOW - movesSinceLastClear, b = $('combo-badge'), bd = $('board');
   b.classList.toggle('hidden', !on); bd.classList.toggle('combo', on);
   const warn = on && left === 1; b.classList.toggle('warn', warn); bd.classList.toggle('warn', warn);
   if(!on) return;
-  b.innerHTML = `<span>Next Combo x${Math.min(streak + 1, 8)}</span><span>${left} ${left === 1 ? 'move' : 'moves'} left</span>`;
+  b.innerHTML = `<span>Next Combo x${streak + 1}</span><span>${left} ${left === 1 ? 'move' : 'moves'} left</span>`;
   const r = bd.getBoundingClientRect(); b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = r.top + 'px';
 }
 function updateUI(){
@@ -470,7 +578,7 @@ function updateUI(){
   $('pick-btn').classList.toggle('off', coins < PICK_COST);
   $('pick-btn').innerHTML = pickSvg(20) + `<span>${PICK_COST}</span><i class="cn"></i>`; $('pick-btn').setAttribute('aria-label', `Pickaxe, ${PICK_COST} coins`);
   updateCombo();
-  $('pick-btn').classList.toggle('on', pickaxe);
+  $('pick-btn').classList.toggle('on', pickaxe); $('pick-btn').classList.toggle('hint', stuckHint && playing && !pickaxe);
 }
 
 // --- Fair tray dealing ---
@@ -491,11 +599,12 @@ function applyPiece(b, shape, R, C){
   return nb;
 }
 // Is there some order and some placement (rotations allowed, clears simulated) that places every shape?
-// The node budget keeps it fast; if the budget runs out we treat the hand as fine.
+// Strict: if the node/time budget runs out before an answer, the hand is NOT accepted (budget.out is set).
 function canSolve(b, shapes, budget){
   if(!shapes.length) return true;
-  if(budget.n-- <= 0) return true;
+  if(budget.n-- <= 0 || (budget.until && performance.now() > budget.until)){ budget.out = true; return false; }
   for(let i = 0; i < shapes.length; i++){
+    if(i > 0 && shapes.slice(0, i).includes(shapes[i])) continue; // same shape twice: same search
     const rest = shapes.filter((_, j) => j !== i);
     for(const s of uniqRots(shapes[i]))
       for(let r = 0; r < N; r++) for(let c = 0; c < N; c++)
@@ -503,15 +612,47 @@ function canSolve(b, shapes, budget){
   }
   return false;
 }
+// Number of distinct spots (any rotation) where a shape fits right now, stopping at cap
+function placementCount(shape, cap){
+  let n = 0;
+  for(const sh of uniqRots(shape))
+    for(let r = 0; r < N; r++) for(let c = 0; c < N; c++) if(fits(sh, r, c) && ++n >= cap) return n;
+  return n;
+}
 function newTray(){
-  const deal = () => [0,1,2].map(() => SHAPES[Math.floor(Math.random() * SHAPES.length)]);
+  const sizeOf = sh => sh.flat().filter(Boolean).length;
+  const free = board.reduce((a, row) => a + row.filter(v => !v).length, 0);
+  const small = [];
+  SHAPES.forEach((sh, i) => { for(let k = 0; k < (i === 0 ? 2 : 3); k++) small.push(sh); });
+  // A big shape joins the pool only if the depth allows it AND the board has room with at least 2 realistic spots for it
+  const full = small.slice();
+  BIG.forEach(([sh, w, minD]) => {
+    if(depth >= minD && free >= sizeOf(sh) + 14 && placementCount(sh, 2) >= 2) for(let k = 0; k < w; k++) full.push(sh);
+  });
+  const pick = pool => [0,1,2].map(() => pool[Math.floor(Math.random() * pool.length)]);
+  const cap = Math.max(8, Math.floor(free * .5)); // a hand never needs more than about half of the free space
+  const roomy = d => d.reduce((a, sh) => a + sizeOf(sh), 0) <= cap;
+  // Every accepted hand has a proven winning sequence: some order + some placements (rotations allowed, row/column clears simulated)
+  // that puts all 3 pieces on the board, so the pickaxe is never needed just to survive a deal.
+  const solvable = d => canSolve(board, d, {n: 3000, out: false, until: performance.now() + 40});
+  const start = performance.now();
   let t = null;
-  // 1) Best: a hand where all 3 pieces can be placed one after another
-  for(let i = 0; i < 80 && !t; i++){ const d = deal(); if(canSolve(board, d, {n: 4000})) t = d; }
-  // 2) Otherwise: a hand where at least one piece fits right now
-  for(let i = 0; i < 100 && !t; i++){ const d = deal(); if(d.some(canPlaceAnywhere)) t = d; }
-  // 3) Last resort: a single block always fits while any cell is free
-  if(!t){ t = deal(); t[0] = [[1]]; }
+  // 1) Preferred: a roomy hand from the full pool (big shapes only when the board has space for them)
+  for(let i = 0; i < 40 && !t && performance.now() - start < 200; i++){ const d = pick(full); if(roomy(d) && solvable(d)) t = d; }
+  // 2) Any solvable hand from the full pool
+  for(let i = 0; i < 30 && !t && performance.now() - start < 300; i++){ const d = pick(full); if(solvable(d)) t = d; }
+  // 3) Exhaustive: every 3-piece combination of the small shapes, in random order, so a solvable hand is found whenever one exists
+  if(!t){
+    const combos = [];
+    for(let x = 0; x < SHAPES.length; x++) for(let y = x; y < SHAPES.length; y++) for(let z = y; z < SHAPES.length; z++) combos.push([SHAPES[x], SHAPES[y], SHAPES[z]]);
+    combos.sort(() => Math.random() - .5);
+    const f = combos.find(d => solvable(d));
+    if(f) t = f.slice().sort(() => Math.random() - .5);
+  }
+  // 4) Board too packed for any full 3-piece sequence: best effort, at least one piece fits
+  for(let i = 0; i < 100 && !t; i++){ const d = pick(small); if(d.some(canPlaceAnywhere)) t = d; }
+  // 5) Last resort: a single block
+  if(!t){ t = pick(small); t[0] = [[1]]; }
   tray = t;
   sel = null; drawTray();
 }
@@ -527,12 +668,13 @@ function startDrag(e, i, el){
   try{ el.setPointerCapture(e.pointerId); }catch(_){}
   const shape = tray[i], cells = document.querySelectorAll('#board .cell');
   const a = cells[0].getBoundingClientRect(), pitch = cells[1].getBoundingClientRect().left - a.left, size = pitch - 4;
-  const type = depth > 120 ? 4 : depth > 60 ? 3 : depth > 20 ? 2 : 1;
+  const type = tierFor(depth);
   const g = document.createElement('div'); g.className = 'ghost shape-grid';
   g.style.gridTemplateColumns = `repeat(${shape[0].length},${size}px)`; g.style.gap = '4px';
+  let gi = 0;
   shape.forEach(row => row.forEach(v => {
     const d = document.createElement('div');
-    d.style.cssText = `width:${size}px;height:${size}px;border-radius:4px;background:${v ? COLORS[type] : 'transparent'}`;
+    d.className = v ? 'gcell t' + type + ' v' + ((i * 3 + (gi++)) % 4) : ''; d.style.cssText = `width:${size}px;height:${size}px;border-radius:4px;${v ? '' : 'visibility:hidden'}`;
     g.appendChild(d);
   }));
   document.body.appendChild(g); el.classList.add('dragging');
@@ -591,15 +733,18 @@ function cellClick(r, c){
 function placeAt(r, c){
   if(!playing || sel === null || !tray[sel]) return;
   const shape = tray[sel];
-  const type = depth > 120 ? 4 : depth > 60 ? 3 : depth > 20 ? 2 : 1, fresh = new Set();
-  shape.forEach((row, dr) => row.forEach((v, dc) => { if(v){ board[r + dr][c + dc] = type; fresh.add((r + dr) + ',' + (c + dc)); } }));
+  const tier = tierFor(depth), fresh = new Set(); placeSeq++;
+  shape.forEach((row, dr) => row.forEach((v, dc) => { if(v){ board[r + dr][c + dc] = cellVal(tier, r + dr, c + dc); fresh.add((r + dr) + ',' + (c + dc)); } }));
   tray[sel] = null; sel = null; playSound('place');
+  // Points right away for every block placed
+  const placePts = shape.flat().filter(Boolean).length * 5; score += placePts;
+  { const [fx, fy] = cellXY(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2); floatText('+' + placePts, fx, fy, 'place'); }
   // Clear lines first, then deal: the new hand is always checked against the board the player will actually see
   checkLines(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2);
   if(tray.every(s => !s)) newTray();
   drawBoard(fresh); runCrushFx(); drawTray(); updateUI(); trackBest(); checkGameOver();
 }
-let crushFx = [];
+let crushFx = [], crushN = 1;
 // Order cleared blocks by distance from the placed piece, give each a 25-45ms step, and schedule the sound on the audio clock
 function planCrush(hit, or, oc, mult){
   const cells = [...hit].map(([key, v]) => ({r: Math.floor(key / N), c: key % N, v}));
@@ -612,22 +757,52 @@ function planCrush(hit, or, oc, mult){
   try{ const t0 = audio().currentTime + .01; cells.forEach((o, i) => blockHit(t0 + o.delay / 1000, pitchNow * Math.pow(2, (i % 8) * .5 / 12))); }catch(e){}
 }
 function burst(o){
-  const [x, y] = cellXY(o.r, o.c), col = COLORS[o.v] || COLORS[1], coin = Math.random() < .35;
-  for(let i = 0; i < 3 + (coin ? 1 : 0); i++){
-    const s = document.createElement('div'), a = Math.random() * 6.283, dist = 18 + Math.random() * 30;
-    s.className = 'spark' + (coin && i === 3 ? ' coin' : '');
-    s.style.cssText = `left:${x}px;top:${y}px;background:${coin && i === 3 ? '#ffd75e' : col};--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 12}px;`;
+  const [x, y] = cellXY(o.r, o.c), pal = SPARK[tierOf(o.v || 1)] || SPARK[1], k = Math.max(2, Math.min(4 + Math.min(streak, 6), Math.floor(70 / crushN)));
+  for(let i = 0; i < k; i++){
+    const s = document.createElement('div'), a = Math.random() * 6.283, dist = 20 + Math.random() * 38, col = pal[Math.floor(Math.random() * pal.length)];
+    s.className = 'spark' + (tierOf(o.v || 1) === 4 && i % 3 === 0 ? ' coin' : '') + (tierOf(o.v || 1) === 5 && i % 2 === 0 ? ' shard' : '');
+    s.style.cssText = `left:${x}px;top:${y}px;background:${col};--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 12}px;`;
     document.body.appendChild(s); setTimeout(() => s.remove(), 700);
   }
 }
 function runCrushFx(){
-  const kids = $('board').children, list = crushFx; crushFx = [];
+  const kids = $('board').children, list = crushFx; crushFx = []; crushN = Math.max(1, list.length);
   list.forEach(o => {
     const el = kids[o.r * N + o.c];
-    el.className = 'cell filled crush'; el.style.backgroundColor = COLORS[o.v] || COLORS[1]; el.style.animationDelay = o.delay + 'ms';
+    el.className = 'cell filled crush ' + texCls(o.v || 1); el.style.backgroundColor = ''; el.style.animationDelay = o.delay + 'ms';
     setTimeout(() => { if(el.classList.contains('crush')){ el.className = 'cell'; el.style.backgroundColor = ''; el.style.animationDelay = ''; } }, o.delay + 380);
     setTimeout(() => burst(o), o.delay);
   });
+}
+// Combo break feedback: short sound, shaking COMBO RESET tag where the badge sits, red flash on the board
+function comboBreak(m){
+  playSound('comboBreak');
+  const bd = $('board'), r = bd.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'combo-break';
+  el.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><b>COMBO RESET</b><span>x' + m + ' to x1</span>';
+  el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = r.top + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+  bd.classList.remove('broke'); void bd.offsetWidth; bd.classList.add('broke'); setTimeout(() => bd.classList.remove('broke'), 520);
+}
+// Combo gain feedback: rising sound, punch on the combo badge and score, glow on the board
+function comboGain(mult){
+  setTimeout(() => playSound('comboUp', mult), 120);
+  [$('combo-badge'), $('board')].forEach(el => { el.classList.remove('gain'); void el.offsetWidth; el.classList.add('gain'); setTimeout(() => el.classList.remove('gain'), 520); });
+  const sc = $('score'); sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); setTimeout(() => sc.classList.remove('pop'), 420);
+}
+// Bright sweep across a cleared row (isRow) or column
+function sweepLine(isRow, i){
+  const k = $('board').children, w = k[0].getBoundingClientRect().width;
+  const [x0, y0] = cellXY(isRow ? i : 0, isRow ? 0 : i), [x1, y1] = cellXY(isRow ? i : N - 1, isRow ? N - 1 : i), el = document.createElement('div');
+  el.className = 'sweep ' + (isRow ? 'h' : 'v');
+  el.style.left = (x0 - w / 2) + 'px'; el.style.top = (y0 - w / 2) + 'px'; el.style.width = (x1 - x0 + w) + 'px'; el.style.height = (y1 - y0 + w) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 650);
+}
+// Light screen shake for multi-line clears
+function impact(n){
+  const c = $('game-container'); c.style.setProperty('--amp', Math.min(2 + n * 1.5, 9) + 'px');
+  c.classList.remove('impact'); void c.offsetWidth; c.classList.add('impact');
+  setTimeout(() => c.classList.remove('impact'), 360);
 }
 function checkLines(or, oc){
   const rows = [], cols = [];
@@ -642,28 +817,31 @@ function checkLines(or, oc){
   cols.forEach(c => { for(let r = 0; r < N; r++) board[r][c] = 0; });
   const n = rows.length + cols.length;
   if(!n){
-    if(streak > 0 && ++movesSinceLastClear >= 3){ streak = 0; movesSinceLastClear = 0; toast('Combo lost'); }
+    if(streak > 0 && ++movesSinceLastClear >= COMBO_WINDOW){ const lost = chainMult; streak = 0; movesSinceLastClear = 0; chainMult = 1; if(lost >= 2) comboBreak(lost); }
     return;
   }
   streak++; movesSinceLastClear = 0;
-  const mult = Math.min(n + streak - 1, 8), pts = n * 10 * mult, gain = n * 5 * mult;
-  score += pts; coins += gain; totalCoins += gain; persist(); depth += n * 10; updateBiome();
+  const mult = streak, pts = lineBase(n) * mult, gain = n * 5 * (n + streak - 1); chainMult = mult;
+  score += pts; coins += gain; totalCoins += gain; persist(); const oldTier = tierFor(depth); depth += Math.round(pts / 3); updateBiome(); if(tierFor(depth) > oldTier) showTier(tierFor(depth));
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
   const [x, y] = cellXY(rows.length ? mean(rows) : 3.5, cols.length ? mean(cols) : 3.5);
   pitchNow = Math.min(1 + .06 * (mult - 1), 1.5);
   playSound('crush', n);
   planCrush(hit, or, oc, mult);
+  rows.forEach(r => sweepLine(true, r)); cols.forEach(c => sweepLine(false, c));
+  if(n > 1) impact(n);
   floatText(`+${pts} pts | +${gain} coins`, x, y);
-  if(mult > 1){ floatText(`${mult}x Combo!`, x, y - 34, 'combo'); setTimeout(() => playSound('combo', mult), 160); }
+  if(n > 1) floatText(['', '', 'Double Clear', 'Triple Clear', 'Quad Clear'][n] || 'Mega Clear', x, y - 68, 'clear');
+  if(mult > 1){ floatText(`${BOLT}${mult}x Combo`, x, y - 34, 'combo' + (mult >= 10 ? ' huge' : mult >= 5 ? ' big' : '')); comboGain(mult); }
 }
 // Runs after every placement (after line clears). Only the pieces still in the tray are checked, in every rotation.
 // The run ends only when none of them fits anywhere AND the player can't afford a pickaxe.
 function checkGameOver(){
   if(!playing) return;
   const left = tray.filter(Boolean);
-  if(left.some(canPlaceAnywhere)) return;
+  if(left.some(canPlaceAnywhere)){ if(stuckHint){ stuckHint = false; updateUI(); } return; }
   const canPick = coins >= PICK_COST && board.some(r => r.some(v => v));
-  if(canPick){ if(!pickaxe) toast('No moves left – use the Pickaxe!'); return; }
+  if(canPick){ if(!stuckHint){ stuckHint = true; updateUI(); } return; }
   playing = false; updateCombo(); playSound('gameover');
   trackBest();
   $('go-score').textContent = score; $('go-depth').textContent = depth + 'm';
@@ -674,7 +852,7 @@ function checkGameOver(){
 function startGame(){
   if(!isValidName(playerName)){ $('name-overlay').classList.remove('hidden'); return; }
   board = Array.from({length: N}, () => Array(N).fill(0));
-  score = 0; depth = 0; coins = 0; streak = 0; movesSinceLastClear = 0; PICK_COST = PICK_BASE; startBest = best.score; pickaxe = false; playing = true;
+  score = 0; depth = 0; coins = 0; streak = 0; movesSinceLastClear = 0; chainMult = 1; stuckHint = false; PICK_COST = PICK_BASE; startBest = best.score; pickaxe = false; playing = true;
   updateBiome(); buildBoard(); drawBoard(); newTray(); updateUI();
   ['main-menu','pause-menu','gameover-overlay','result-overlay','lb-overlay','ad-overlay','settings-overlay'].forEach(i => $(i).classList.add('hidden'));
 }
@@ -874,16 +1052,21 @@ function renameMyRow(){
   if(mine){ mine.name = savedName; mine.country = country; lsSet(LB_KEY, l); Leaderboard.submitGlobal(mine); }
 }
 // Firebase SDK is loaded on demand, so being offline never affects gameplay
-let fbPromise = null;
+let fbPromise = null, fbFailAt = 0;
+// Loads the Firebase SDK on demand. If the module fetch is blocked (preview frame, offline, content blocker) this rejects cleanly,
+// every caller already falls back to the on-device leaderboard, and a failed load is not retried for 30s (opening the Leaderboard retries at once).
 function fb(){
-  if(!fbPromise){
+  if(fbPromise) return fbPromise;
+  if(Date.now() - fbFailAt < 30000) return Promise.reject(new Error('firebase unavailable'));
+  fbPromise = (async () => {
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-    fbPromise = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')])
-      .then(([app, m]) => ({m, db: m.getDatabase(app.getApps().length ? app.getApp() : app.initializeApp(firebaseConfig))}))
-      .catch(e => { fbPromise = null; throw e; });
-  }
+    const [app, m] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')]);
+    return {m, db: m.getDatabase(app.getApps().length ? app.getApp() : app.initializeApp(firebaseConfig))};
+  })().catch(e => { fbPromise = null; fbFailAt = Date.now(); console.warn('Firebase unavailable, using the on-device leaderboard:', (e && e.message) || e); throw e; });
   return fbPromise;
 }
+// A blocked or failed Firebase request must never surface as an uncaught error or touch gameplay
+addEventListener('unhandledrejection', e => { const m = String((e.reason && e.reason.message) || e.reason || ''); if(/firebase|dynamically imported|gstatic|timeout/i.test(m)) e.preventDefault(); });
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 const Leaderboard = {
   local: () => dedupe(lsGet(LB_KEY)),
@@ -980,7 +1163,7 @@ function countryName(cc){
   if(!cc || cc === 'ZZ') return 'Unknown';
   try{ regionNames = regionNames || new Intl.DisplayNames(['en'], {type: 'region'}); return regionNames.of(cc) || cc; }catch(_){ return cc; }
 }
-const flag = cc => /^[A-Z]{2}$/.test(cc) && cc !== 'ZZ' ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '';
+const flag = cc => '';
 function buildCountrySel(){
   const sel = $('country-sel'); if(sel.options.length) return;
   sel.add(new Option('Auto-detect', 'auto'));
@@ -998,7 +1181,7 @@ $('country-sel').addEventListener('change', e => {
   persist(); updateCountryUI(); renameMyRow();
 });
 async function showLB(mode){
-  lbMode = mode || lbMode; const req = ++lbReq, note = $('lb-note'), me = $('lb-me'), isC = lbMode === 'country';
+  fbFailAt = 0; lbMode = mode || lbMode; const req = ++lbReq, note = $('lb-note'), me = $('lb-me'), isC = lbMode === 'country';
   $('lb-country').classList.toggle('on', isC); $('lb-global').classList.toggle('on', !isC); updateCountryUI();
   $('lb-title').textContent = isC ? (flag(country) + ' ' + countryName(country) + ' Top 100').trim() : 'Global Top 100';
   let rows = Leaderboard.local(); note.textContent = ''; me.textContent = '';
