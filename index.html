@@ -55,11 +55,57 @@ button.off{opacity:.45}
 #main-menu{background:radial-gradient(circle at 50% 30%,#3b2a4a,#1b1424 70%)}
 #main-menu h1{font-size:2.6rem;margin:0 0 12px;letter-spacing:.04em;color:#ffd9a0;text-align:center}
 #pause-menu{background:rgba(0,0,0,.8)}
+/* ===== Lose screen: cave-in. The board and tray stay visible underneath a translucent dark cave; text sits on top, buttons at the bottom ===== */
+#gameover-overlay{background:rgba(5,3,7,.5);overflow:hidden;gap:0;justify-content:flex-start;align-items:stretch;--dock:clamp(92px,16vh,150px)}
+.cv-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cv-ceil{position:absolute;left:0;top:0;width:100%;height:11vh;opacity:.85;animation:cvCeil .5s ease-out both}
+.cv-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 36%,rgba(0,0,0,.62) 100%);animation:cvFade 1.2s ease-out both}
+.cv-dust{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(150,125,100,.4),transparent 65%);opacity:0;animation:cvDust 3.2s ease-out both}
+.cv-dust.d1{left:-10%;top:-6%;width:70vw;height:44vh}.cv-dust.d2{right:-15%;top:2%;width:80vw;height:48vh;animation-delay:.2s}.cv-dust.d3{left:20%;bottom:10%;width:70vw;height:34vh;animation-delay:.45s}
+.cv-rocks{position:absolute;inset:0}
+.cv-rocks i{position:absolute;display:block;bottom:var(--b);left:var(--l);width:var(--w);height:var(--h);background:linear-gradient(135deg,#6b5848,#2d231d 70%);clip-path:var(--cp);animation:cvRock var(--t) cubic-bezier(.5,0,.9,.4) var(--d) both}
+.cv-rocks i.gone{animation:cvRock var(--t) cubic-bezier(.5,0,.9,.4) var(--d) both,cvGone .9s ease-in 2.1s forwards}
+.cv-motes{position:absolute;inset:0}
+.cv-motes i{position:absolute;display:block;left:var(--l);top:var(--tp);width:3px;height:3px;background:#ffe9a8;opacity:0;animation:cvMote var(--t) ease-in-out var(--d) infinite}
+.cv-banner{position:absolute;z-index:2;left:0;right:0;top:0;bottom:var(--dock);box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 14px 10px;pointer-events:none;animation:cvFade .6s ease-out .45s both}
+/* the headline sits mid-screen on a translucent dark panel: the 8x8 board stays visible around and behind it */
+.cv-panel{width:min(100%,380px);box-sizing:border-box;padding:14px 14px 18px;text-align:center;background:rgba(4,3,5,.68);border:1px solid rgba(214,170,96,.4);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cv-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.cv-kicker{font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:#b79a68}
+.cv-mini{display:flex;gap:12px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#a19588}
+.cv-mini b{color:#ffe2a8;font-size:.92rem;letter-spacing:.03em}
+#go-title{margin:0;font-size:clamp(1.5rem,7.4vw,2.2rem);font-weight:800;letter-spacing:.03em;color:#f4e5c8;text-shadow:0 3px 0 #000,0 0 26px rgba(255,160,50,.3);animation:cvSlam .55s cubic-bezier(.2,1.2,.3,1) .6s both}
+.cv-sub{margin:4px auto 0;max-width:380px;font-size:clamp(.64rem,2.8vw,.84rem);line-height:1.3;color:#c9bba5;animation:cvFade .6s ease-out 1s both}
+.cv-dock{position:absolute;z-index:1;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;align-items:flex-end;gap:12px;min-height:var(--dock);padding:0 14px max(10px,env(safe-area-inset-bottom)) 6px;background:linear-gradient(to top,rgba(4,3,5,.99),rgba(4,3,5,.95) 72%,rgba(4,3,5,0));animation:cvUp .8s cubic-bezier(.2,.8,.2,1) .4s both}
+.cv-char{flex:none;position:relative;height:var(--dock);aspect-ratio:232/240;margin-bottom:-4px}
+.cv-char svg .prop-sweep{animation:propSweep 8.5s cubic-bezier(.45,.05,.55,.95) 1.2s infinite;will-change:transform}
+.cv-actions{flex:1;align-self:center;display:flex;flex-direction:column;gap:8px;min-width:0}
+#gameover-overlay .cv-actions button{width:100%;min-width:0;min-height:clamp(42px,6.4vh,54px);padding:6px 10px;line-height:1.15}
+#gameover-overlay #cont-btn{font-size:clamp(.82rem,3.5vw,.95rem);animation:cvFade .5s ease-out 1.25s both}
+#gameover-overlay #end-btn{background:rgba(214,170,96,.1);border:1px solid rgba(214,170,96,.6);color:#e8d3a8;box-shadow:none;animation:cvFade .5s ease-out 1.35s both}
+#game-container.cv-quake{animation:cvShake .55s linear}
+@keyframes cvShake{0%,100%{transform:translate(0,0)}12%{transform:translate(-6px,3px)}25%{transform:translate(5px,-4px)}38%{transform:translate(-4px,-3px)}52%{transform:translate(4px,4px)}68%{transform:translate(-3px,2px)}84%{transform:translate(2px,-2px)}}
+@keyframes cvRock{0%{transform:translateY(-120vh) rotate(var(--r))}68%{transform:translateY(0) rotate(0)}80%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+@keyframes cvGone{to{opacity:0}}
+@keyframes cvCeil{0%{transform:translateY(-100%)}100%{transform:translateY(0)}}
+@keyframes cvDust{0%{opacity:0;transform:scale(.7)}25%{opacity:.7}100%{opacity:.24;transform:scale(1.15)}}
+@keyframes cvFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes cvUp{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes cvSlam{0%{opacity:0;transform:scale(1.4) translateY(-12px);filter:blur(6px)}60%{opacity:1;transform:scale(.97);filter:none}100%{transform:scale(1)}}
+@keyframes cvMote{0%{opacity:0;transform:translate(0,0)}25%{opacity:.8}100%{opacity:0;transform:translate(14px,-26px)}}
+@keyframes propSweep{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(50deg)}}
+@media (prefers-reduced-motion:reduce){#gameover-overlay *{animation-duration:.01s!important;animation-delay:0s!important}.cv-char svg .prop-sweep{animation:none!important;transform:rotate(20deg)}#game-container.cv-quake{animation:none}}
 /* No browser panning or pinch-zoom on the board, tray or dragged pieces */
 #board,#tray,.shape-container,.shape-grid,.shape-block,.ghost,#board .cell{touch-action:none}
 .shape-container.dragging{opacity:.3}
 .cell.pv{background:rgba(255,255,255,.35);outline:2px solid #fff}
-.ghost{position:fixed;z-index:15;pointer-events:none;opacity:.92;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.ghost{position:fixed;left:0;top:0;z-index:15;pointer-events:none;opacity:.97;transform-origin:0 0;will-change:transform;touch-action:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.ghost.off{opacity:.65}
+#pv-layer{position:fixed;left:0;top:0;width:0;height:0;z-index:14;pointer-events:none}
+#pv-layer i{position:absolute;display:block;border-radius:4px;opacity:.7;outline:2px solid rgba(255,244,200,.95);outline-offset:-2px;box-shadow:0 0 12px rgba(255,236,170,.6)}
+.cell.pvc{background:rgba(255,215,94,.3);outline:2px solid rgba(255,215,94,.9)}
+.shape-container.swapped{animation:swapFlash .7s ease-out}
+@keyframes swapFlash{0%{background:rgba(255,215,94,.55)}100%{background:transparent}}
 .float{position:fixed;z-index:18;transform:translate(-50%,-50%);font-weight:800;font-size:1.05rem;color:#ffd75e;text-shadow:0 2px 6px #000;pointer-events:none;white-space:nowrap;animation:floatUp 1.3s ease-out forwards}
 .float.combo{font-size:1.5rem;color:#ff8a3d}
 .float.neg{color:#ff7b7b}
@@ -145,20 +191,24 @@ button:disabled{opacity:.45;cursor:default}
 #lb-note{min-height:1.2em;font-size:.8rem;color:#a19588;text-align:center}
 #lb-me{min-height:1.3em;font-size:.95rem;font-weight:700;color:#ffd9a0;text-align:center}
 #lb-list{width:min(380px,92%);max-height:52vh;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 8px;box-sizing:border-box}
-.lb-row{display:grid;grid-template-columns:30px 1fr 58px 52px 40px;gap:6px;padding:5px 2px;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.lb-row{display:grid;grid-template-columns:38px 1fr 84px;gap:6px;padding:5px 2px;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.06)}
 .lb-row span:nth-child(n+3){text-align:right}
 .lb-row span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-row.h{color:#a19588;font-size:.7rem;text-transform:uppercase}
 .lb-row.me{color:#ffd9a0;font-weight:700}
-#lb-list.by-score .lb-row.h span:nth-child(3),#lb-list.by-combo .lb-row.h span:nth-child(5){color:#ffd9a0}
-#lb-list.by-score .lb-row:not(.h) span:nth-child(3),#lb-list.by-combo .lb-row:not(.h) span:nth-child(5){font-weight:700}
 .sel{position:relative;z-index:1;width:220px;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #6b4a2b;background:#1f1812;color:var(--text-color);font-size:16px}
 #lb-overlay{background:linear-gradient(180deg,#1a1510,#120d09)}
+#lb-title{max-width:92%;text-align:center;overflow-wrap:anywhere}
 #name-overlay{z-index:40;background:linear-gradient(180deg,#1a1510,#120d09)}
 #backup-overlay{background:rgba(0,0,0,.92)}
 .name-hint{position:relative;z-index:1;min-height:1.1em;font-size:.75rem;color:#ff9a90;text-align:center;margin-top:-8px}
 .sub{max-width:300px;text-align:center;color:#a19588;font-size:.85rem;margin:0}
 .seg.plain button{opacity:1}
+/* Leaderboard scope and sort rows: two equal columns; a long country name is shortened with an ellipsis instead of wrapping, clipping or overlapping */
+.lb-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:min(380px,92%);box-sizing:border-box}
+.lb-seg.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lb-seg.three button{padding:9px 4px}
+.lb-seg button{min-width:0;max-width:none;width:100%;padding:9px 10px;font-size:clamp(.78rem,3.6vw,.9rem);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #backup-text{width:min(340px,90%);height:160px;box-sizing:border-box;background:#1f1812;color:var(--text-color);border:1px solid #6b4a2b;border-radius:8px;padding:8px;font:12px monospace;-webkit-user-select:text;user-select:text}
 #ad-overlay{z-index:30}
 .ad-box{width:min(320px,86%);background:#2a221b;border:1px solid #6b4a2b;border-radius:14px;padding:18px;box-sizing:border-box;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -169,6 +219,73 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 16px;border-radius:20px;font-size:.9rem;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s;max-width:85%;text-align:center}
 #toast.show{opacity:1}
+</style>
+<style id="character-css">
+/* ===== Character customizer (module: character.js) ===== */
+/* Avatar card: quiet, classy, still angular - hairline gold frame with chamfered corners, ink-wash backdrop */
+.avatar-card{position:relative;z-index:1;padding:1.5px;background:linear-gradient(135deg,rgba(214,170,96,.8),rgba(214,170,96,.22) 48%,rgba(214,170,96,.6));clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.avatar-in{display:flex;align-items:center;gap:16px;padding:12px 22px 12px 12px;background:radial-gradient(120% 140% at 0% 0%,rgba(84,60,100,.55),transparent 62%),radial-gradient(90% 90% at 100% 100%,rgba(120,80,40,.22),transparent 60%),linear-gradient(160deg,#241a2a,#130d17);clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
+#main-menu .avatar-portrait{flex:none;width:84px;height:100px;min-width:0;padding:0;border:0;border-radius:0;background:linear-gradient(160deg,#33263c,#171019);box-shadow:inset 0 0 0 2px #140c0a;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);overflow:hidden;cursor:pointer;animation:avatarFloat 7s ease-in-out infinite}
+@keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.avatar-side{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.avatar-kicker{font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:#b79a68}
+.avatar-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.2rem;color:#f1e4c8}
+.avatar-rule{width:96px;height:6px;fill:rgba(214,170,96,.55);margin:1px 0 5px}
+#main-menu .avatar-btn{flex:none;min-width:0;min-height:44px;padding:0 14px;display:flex;align-items:center;gap:8px;background:rgba(214,170,96,.08);border:1px solid rgba(214,170,96,.55);border-radius:2px;color:#e8d3a8;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;box-shadow:none}
+#main-menu .avatar-btn:active{background:rgba(214,170,96,.18);transform:none}
+@media (max-height:620px){#main-menu .avatar-portrait{width:64px;height:76px}.avatar-in{padding:8px 16px 8px 8px}}
+@media (prefers-reduced-motion:reduce){#main-menu .avatar-portrait{animation:none}}
+
+/* In-game spectating character: fixed, never interactive, sits in empty space and leans on the element below it */
+@media (max-height:640px){#game-container.sp-room #tray{height:84px}}
+#spectator{position:fixed;z-index:2;display:none;pointer-events:none}
+#spectator.on{display:block}
+#spectator .sp-body{width:100%;height:100%;transform-origin:50% 100%;animation:spBob 3.6s ease-in-out infinite}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) scaleY(1.012)}}
+#spectator.side::after{content:'';position:absolute;left:-4px;right:-4px;bottom:-8px;height:12px;background:linear-gradient(#2c211b,#17100d);clip-path:polygon(0 30%,8% 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+#spectator.hop .sp-body{animation:spHop .62s ease-out 1}
+@keyframes spHop{0%{transform:translateY(0)}30%{transform:translateY(-8px)}60%{transform:translateY(0)}80%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+#spectator.shake .sp-body{animation:spShake .3s linear infinite}
+@keyframes spShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.3px)}75%{transform:translateX(1.3px)}}
+#spectator.slump .sp-body{animation:none;transform:translateY(6px) rotate(-3deg)}
+@media (prefers-reduced-motion:reduce){#spectator .sp-body{animation:none!important}}
+
+#char-overlay{z-index:50;justify-content:flex-start;align-items:center;gap:0;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(circle at 50% 0%,#33253f,#150f1b 70%)}
+.cz{width:100%;max-width:1000px;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(120px,36%) minmax(0,1fr) auto;gap:10px}
+.cz-stage{position:relative;min-height:0;box-sizing:border-box;padding-top:34px;display:flex;align-items:center;justify-content:center;background:linear-gradient(170deg,#2b2034,#160f1a);border:2px solid #140c0a;box-shadow:4px 4px 0 rgba(0,0,0,.45);overflow:hidden}
+.cz-title{position:absolute;left:12px;top:10px;margin:0;z-index:1;max-width:calc(100% - 140px);font-size:clamp(.72rem,3.4vw,.95rem);letter-spacing:.1em;text-transform:uppercase;color:#ffd9a0;text-shadow:0 2px 0 #000}
+.cz-portrait{height:100%;aspect-ratio:5/6;max-width:100%}
+#char-overlay .cz-cancel.hidden{display:none}
+#char-overlay .cz-cancel{position:absolute;right:8px;top:8px;z-index:2;display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0 12px;background:rgba(20,12,10,.7);border:2px solid #6b4a2b;border-radius:4px;color:#ffd9a0;font-size:.85rem;box-shadow:none}
+.cz-panel{min-height:0;display:flex;flex-direction:column;background:rgba(10,7,12,.6);border:2px solid #140c0a}
+.cz-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid #140c0a}
+#char-overlay .cz-tab{min-width:0;min-height:56px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#a19588;font-size:.68rem;font-weight:700;letter-spacing:.04em;box-shadow:none}
+#char-overlay .cz-tab.on{background:#2a1f1a;color:#ffd9a0;border-bottom-color:var(--accent)}
+.cz-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 10px 14px}
+.cz-sec{margin-bottom:14px}
+.cz-sec h3{margin:0 0 8px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#a19588}
+.cz-grid{display:grid;gap:8px}
+.cz-tiles{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+.cz-swatches{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+#char-overlay .cz-opt{min-width:0;padding:0;background:#1d1520;border:2px solid #140c0a;border-radius:4px;color:#e8dccb;box-shadow:0 2px 0 rgba(0,0,0,.45);transition:none}
+#char-overlay .cz-opt.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(229,148,0,.35)}
+#char-overlay .cz-sw{height:48px;background:var(--sw)}
+#char-overlay .cz-sw.on{box-shadow:inset 0 0 0 3px #140c0a,inset 0 0 0 5px #ffd9a0}
+#char-overlay .cz-tile{display:flex;flex-direction:column;align-items:stretch;min-height:76px}
+.cz-thumb{display:block;aspect-ratio:1.15/1;background:linear-gradient(160deg,#33263c,#1a121f)}
+.cz-lab{display:block;padding:4px 2px;font-size:.68rem;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-foot{display:flex;gap:8px}
+#char-overlay .cz-btn{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;background:#2a1f1a;border:2px solid #6b4a2b;border-radius:4px;color:#ffd9a0;font-size:.9rem;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+#char-overlay .cz-primary{flex:2;background:var(--accent);border-color:#140c0a;color:#1a1008;font-size:1rem}
+.cz-ico{flex:none}
+@media (min-width:760px){.cz-tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.cz-swatches{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+  .cz{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:minmax(0,1fr) auto}
+  .cz-stage{grid-row:1 / 3}
+  .cz-portrait{height:min(100%,640px)}
+}
+
+#track-btn{}
 </style>
 </head>
 <body>
@@ -225,10 +342,27 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 
 <div id="gameover-overlay" class="overlay hidden">
-  <h2>No Moves Left</h2>
-  <p>Depth <span id="go-depth">0m</span> | Score <span id="go-score">0</span></p>
-  <button id="cont-btn">One More Chance (Watch Ad)</button>
-  <button id="end-btn">End Run</button>
+  <div class="cv-scene" id="cv-scene" aria-hidden="true">
+    <svg class="cv-ceil" viewBox="0 0 100 24" preserveAspectRatio="none"><polygon points="0,0 100,0 100,6 94,4 90,16 86,5 78,3 74,13 70,4 62,6 58,20 54,6 46,4 42,12 38,5 30,3 26,15 22,5 14,4 10,11 6,4 0,6" fill="#0a0709"/></svg>
+    <div class="cv-dust d1"></div><div class="cv-dust d2"></div><div class="cv-dust d3"></div>
+    <div class="cv-rocks" id="cv-rocks"></div>
+    <div class="cv-motes" id="cv-motes"></div>
+    <div class="cv-vig"></div>
+  </div>
+  <div class="cv-banner">
+    <div class="cv-panel">
+      <div class="cv-row"><span class="cv-kicker">Cave-in</span><span class="cv-mini"><span>Depth <b id="go-depth">0m</b></span><span>Score <b id="go-score">0</b></span></span></div>
+      <h2 id="go-title">Trapped Below</h2>
+      <p class="cv-sub" id="go-sub">Out of moves underground. The tunnel sealed behind you.</p>
+    </div>
+  </div>
+  <div class="cv-dock">
+    <div class="cv-char" id="cv-char" aria-hidden="true"></div>
+    <div class="cv-actions">
+      <button id="cont-btn">One More Chance (Watch Ad)</button>
+      <button id="end-btn">End Run</button>
+    </div>
+  </div>
 </div>
 
 <div id="result-overlay" class="overlay hidden">
@@ -243,8 +377,8 @@ button:disabled{opacity:.45;cursor:default}
 
 <div id="lb-overlay" class="overlay hidden">
   <h2 id="lb-title">Global Top 100</h2>
-  <div class="seg"><button id="lb-global" class="on">Global</button><button id="lb-local">Local</button></div>
-  <div class="seg"><button id="lb-by-score" class="on">Top Score</button><button id="lb-by-combo">Top Combo</button></div>
+  <div class="seg lb-seg"><button id="lb-global" class="on">Global</button><button id="lb-local">Local</button></div>
+  <div class="seg lb-seg three"><button id="lb-by-score" class="on">Top Score</button><button id="lb-by-depth">Top Depth</button><button id="lb-by-combo">Top Combo</button></div>
   <div id="lb-note"></div>
   <div id="lb-me"></div>
   <div id="lb-list"></div>
@@ -289,15 +423,15 @@ let best = { depth: 0, score: 0, combo: 0 }, tray = [], placeSeq = 0, chainMult 
 const SPARK = {1:['#8B5A2B','#b07a45','#5e3b1a','#e0c39a'],2:['#5b6270','#8a93a3','#3a404b','#c3c9d4'],3:['#505b6c','#8fa6c4','#262d38','#b9c8de'],4:['#ffd34d','#fff0a0','#b8860b','#6b4f1a'],5:['#71e3ea','#c9faff','#2a9fb0','#ffffff']};
 const SHAPES = [[[1]],[[1,1],[1,1]],[[1,1,1]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,1],[0,1,0]],[[1,1,0],[0,1,1]]];
 // Shape pool: [shape, weight, early weight (first 3 deals of a run), minimum depth]. Rotation is allowed, so most shapes have one orientation; 2x3 and 3x2 are both dealt for variety.
-// Clean squares (2x2, 3x3) carry the highest weights, followed by rectangles (1x3, 1x4, 1x5, 2x3, 3x2). Pieces that are 5+ cells or 4 long are only dealt when the board has room (see newTray).
+// Chunky blocks (2x2, 2x3, 3x2, 3x3) carry the highest weights, about 70% of all drops, followed by lines and corner shapes. Pieces that are 5+ cells or 4 long are only dealt when the board has room (see newTray).
 const POOL = [
   [[[1]], 1, 0, 0],
-  [[[1,1],[1,1]], 9, 6, 0], // 2x2 square: the most common drop
+  [[[1,1],[1,1]], 22, 12, 0], // 2x2 cube: the most common drop
   [[[1,1,1]], 4, 4, 0],
   [[[1,1,1,1]], 4, 4, 0],
   [[[1,1,1,1,1]], 3, 0, 100],
-  [[[1,1,1],[1,1,1]], 4, 4, 0],
-  [[[1,1],[1,1],[1,1]], 4, 4, 0],
+  [[[1,1,1],[1,1,1]], 17, 10, 0], // 2x3
+  [[[1,1],[1,1],[1,1]], 17, 10, 0], // 3x2
   [[[1,0],[1,0],[1,1]], 2, 2, 0],
   [[[0,1],[0,1],[1,1]], 2, 2, 0],
   [[[1,1,1],[0,1,0]], 2, 2, 0],
@@ -305,7 +439,7 @@ const POOL = [
   [[[1,0,0],[1,0,0],[1,1,1]], 2, 3, 0],
   [[[1,1,1],[0,1,0],[0,1,0]], 2, 3, 0],
   [[[1,0,0],[1,1,0],[0,1,1]], 2, 2, 0],
-  [[[1,1,1],[1,1,1],[1,1,1]], 5, 2, 200] // 3x3 square: chunky, only when the board has room (see newTray)
+  [[[1,1,1],[1,1,1],[1,1,1]], 15, 6, 0] // 3x3 cube: chunky, dealt whenever the board has room (see newTray)
 ];
 // Depth tiers
 const TIER_AT = [0, 1000, 3000, 6000, 10000], TIER_NAMES = ['Earth', 'Stone', 'Deep Slate', 'Gold', 'Diamond'];
@@ -654,42 +788,48 @@ function newTray(){
   SHAPES.forEach((sh, i) => { for(let k = 0; k < (i === 0 ? 2 : i === 1 ? 6 : 3); k++) small.push(sh); }); // the 2x2 square is listed most often
   // Weighted pool built from POOL. The first 3 deals of a run lean on chunky pieces (no singles); rectangles carry the most weight.
   const early = dealN++ < 3;
-  const needsRoom = sh => sizeOf(sh) >= 5 || Math.max(sh.length, sh[0].length) >= 4;
+  const isChunky = sh => sh.length >= 2 && sh[0].length >= 2 && sh.every(r => r.every(Boolean));
+  const needsRoom = sh => !isChunky(sh) && (sizeOf(sh) >= 5 || Math.max(sh.length, sh[0].length) >= 4);
   const full = [];
   POOL.forEach(([sh, w, ew, minD]) => {
     const wt = early ? ew : w;
     if(!wt || depth < minD) return;
-    if(needsRoom(sh) && !(free >= sizeOf(sh) + 14 && placementCount(sh, 2) >= 2)) return; // big pieces only when the board has room
+    if(needsRoom(sh) && !(free >= sizeOf(sh) + 14 && placementCount(sh, 2) >= 2)) return; // long and odd big pieces only when the board has room
+    if(isChunky(sh) && sizeOf(sh) >= 6 && !(free >= sizeOf(sh) + 6 && placementCount(sh, 1) >= 1)) return;   // 2x3 and 3x3 need a real spot and a little breathing room, nothing more
     for(let k = 0; k < wt; k++) full.push(sh);
   });
   if(!full.length) full.push(...small);
-  // Squares are favoured: when a hand from the full pool has no square, it gets one about 55% of the time.
-  // The solvability checks below still run on the finished hand, so every accepted deal stays 100% solvable.
-  const isSq = sh => sh.length >= 2 && sh.length === sh[0].length && sh.every(r => r.every(Boolean));
-  const squares = full.filter(isSq);
+  // Chunky blocks (2x2, 2x3, 3x2, 3x3) are favoured: a hand from the full pool with none of them gets one about 90% of the time, and a hand with just one
+  // gets a second about half the time. On a crowded board (under 24 free cells) the extra push stops and the plain weights decide.
+  // The solvability checks below still run on the finished hand, so every accepted deal stays fully playable.
+  const chunky = full.filter(isChunky), push = free >= 24;
   const pick = pool => {
     const d = [0,1,2].map(() => pool[Math.floor(Math.random() * pool.length)]);
-    if(pool === full && squares.length && !d.some(isSq) && Math.random() < .55) d[Math.floor(Math.random() * 3)] = squares[Math.floor(Math.random() * squares.length)];
+    if(pool === full && push && chunky.length){
+      const n = d.filter(isChunky).length, slot = () => d.findIndex(x => !isChunky(x));
+      if(n === 0 && Math.random() < .9) d[Math.floor(Math.random() * 3)] = chunky[Math.floor(Math.random() * chunky.length)];
+      else if(n === 1 && Math.random() < .5 && slot() >= 0) d[slot()] = chunky[Math.floor(Math.random() * chunky.length)];
+    }
     return d;
   };
-  const cap = Math.max(8, Math.floor(free * .5)); // a hand never needs more than about half of the free space
+  const cap = Math.max(10, Math.floor(free * .6)); // a hand never needs more than about 60% of the free space
   const roomy = d => d.reduce((a, sh) => a + sizeOf(sh), 0) <= cap;
   // Every accepted hand has a proven winning sequence: some order + some placements (rotations allowed, row/column clears simulated)
   // that puts all 3 pieces on the board, so the pickaxe is never needed just to survive a deal.
-  const solvable = d => canSolve(board, d, {n: 3000, out: false, until: performance.now() + 40});
+  const solvable = d => canSolve(board, d.slice().sort((a, b) => sizeOf(b) - sizeOf(a)), {n: 8000, out: false, until: performance.now() + 45});   // big pieces first prunes the search fastest
   const start = performance.now();
   let t = null;
   // 1) Preferred: a roomy hand from the full pool (big shapes only when the board has space for them)
-  for(let i = 0; i < 40 && !t && performance.now() - start < 200; i++){ const d = pick(full); if(roomy(d) && solvable(d)) t = d; }
+  for(let i = 0; i < 40 && !t && performance.now() - start < 240; i++){ const d = pick(full); if(roomy(d) && solvable(d)) t = d; }
   // 2) Any solvable hand from the full pool
-  for(let i = 0; i < 30 && !t && performance.now() - start < 300; i++){ const d = pick(full); if(solvable(d)) t = d; }
-  // 3) Exhaustive: every 3-piece combination of the small shapes, in random order, so a solvable hand is found whenever one exists
+  for(let i = 0; i < 30 && !t && performance.now() - start < 330; i++){ const d = pick(full); if(solvable(d)) t = d; }
+  // 3) Exhaustive: every 3-piece combination of the small and chunky shapes (chunky-heavy combinations first), so a solvable hand is found whenever one exists
   if(!t){
-    const combos = [];
-    for(let x = 0; x < SHAPES.length; x++) for(let y = x; y < SHAPES.length; y++) for(let z = y; z < SHAPES.length; z++) combos.push([SHAPES[x], SHAPES[y], SHAPES[z]]);
-    combos.sort(() => Math.random() - .5);
-    const f = combos.find(d => solvable(d));
-    if(f) t = f.slice().sort(() => Math.random() - .5);
+    const pieces = SHAPES.concat([[[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]]]), combos = [];
+    for(let x = 0; x < pieces.length; x++) for(let y = x; y < pieces.length; y++) for(let z = y; z < pieces.length; z++) combos.push([pieces[x], pieces[y], pieces[z]]);
+    const score = d => d.filter(isChunky).length + Math.random() * 1.5;
+    combos.sort((a, b) => score(b) - score(a));
+    for(const d of combos){ if(performance.now() - start > 700) break; if(solvable(d)){ t = d.slice().sort(() => Math.random() - .5); break; } }
   }
   // 4) Board too packed for any full 3-piece sequence: best effort, at least one piece fits
   for(let i = 0; i < 100 && !t; i++){ const d = pick(small); if(d.some(canPlaceAnywhere)) t = d; }
@@ -699,51 +839,124 @@ function newTray(){
   sel = null; drawTray();
 }
 
+// After a clearing move, a piece still in the tray that fits nowhere (in any rotation) while the board has room is swapped for a similar-sized piece that does fit,
+// so a clear never leaves the player stranded with an unplayable piece. Pieces that fit are never touched.
+function rescueStuck(){
+  const sizeOf = sh => sh.flat().filter(Boolean).length;
+  const pool = SHAPES.concat([[[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]], [[1,1,1,1]]]);
+  let swapped = false;
+  tray.forEach((sh, i) => {
+    if(!sh || canPlaceAnywhere(sh)) return;
+    const options = pool.filter(canPlaceAnywhere).sort((a, b) => Math.abs(sizeOf(a) - sizeOf(sh)) - Math.abs(sizeOf(b) - sizeOf(sh)) || Math.random() - .5);
+    if(!options.length) return;
+    tray[i] = options[0]; swapped = true;
+    const box = $('tray-' + i).parentElement; box.classList.remove('swapped'); void box.offsetWidth; box.classList.add('swapped');
+  });
+  if(swapped) drawTray();
+}
+
 // --- Actions ---
 // --- Drag and drop ---
 let drag = null;
+// Live geometry of the 8x8 grid: size = the exact on-screen width of one cell, pitch = cell + gap.
+function gridMetrics(){
+  const k = $('board').children, a = k[0].getBoundingClientRect(), b = k[1].getBoundingClientRect(), z = k[N * N - 1].getBoundingClientRect();
+  return {left: a.left, top: a.top, size: a.width, pitch: b.left - a.left, right: z.right, bottom: z.bottom};
+}
+function clearPreview(){
+  document.querySelectorAll('#board .cell.pvc').forEach(x => x.classList.remove('pvc'));
+  const l = $('pv-layer'); if(l) l.style.display = 'none';
+}
+function lockGestures(on){   // no browser panning or zooming while a piece is held
+  document.documentElement.style.touchAction = on ? 'none' : ''; document.body.style.touchAction = on ? 'none' : '';
+}
 function startDrag(e, i, el){
   if(!playing || !tray[i] || drag) return;
   e.preventDefault();
   if(pickaxe) setPickaxe(false);
   sel = i; drawTray(); playSound('pick');
   try{ el.setPointerCapture(e.pointerId); }catch(_){}
-  const shape = tray[i], cells = document.querySelectorAll('#board .cell');
-  const a = cells[0].getBoundingClientRect(), pitch = cells[1].getBoundingClientRect().left - a.left, size = pitch - 4;
-  const type = tierFor(depth);
+  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){}
+  lockGestures(true);
+  const shape = tray[i], type = tierFor(depth), m = gridMetrics();
+  // The held piece uses exactly the size of the board cells from the first frame (1:1), so what you hold is what lands
   const g = document.createElement('div'); g.className = 'ghost shape-grid';
-  g.style.gridTemplateColumns = `repeat(${shape[0].length},${size}px)`; g.style.gap = '4px';
-  let gi = 0;
-  shape.forEach(row => row.forEach(v => {
-    const d = document.createElement('div');
-    d.className = v ? 'gcell t' + type + ' v' + ((i * 3 + (gi++)) % 4) : ''; d.style.cssText = `width:${size}px;height:${size}px;border-radius:4px;${v ? '' : 'visibility:hidden'}`;
+  g.style.gridTemplateColumns = `repeat(${shape[0].length},var(--cs))`;
+  g.style.setProperty('--cs', m.size + 'px'); g.style.gap = (m.pitch - m.size) + 'px';
+  const pv = $('pv-layer') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'pv-layer'}));
+  pv.textContent = ''; pv.style.display = 'none';
+  let gi = 0; const marks = [];
+  shape.forEach((row, dr) => row.forEach((v, dc) => {
+    const d = document.createElement('div'), k = 't' + type + ' v' + ((i * 3 + (gi++)) % 4);
+    d.className = v ? 'gcell ' + k : ''; d.style.cssText = `width:var(--cs);height:var(--cs);border-radius:4px;${v ? '' : 'visibility:hidden'}`;
     g.appendChild(d);
+    if(v){ const q = document.createElement('i'); q.className = 'gcell ' + k; pv.appendChild(q); marks.push([q, dr, dc]); }   // one target marker per block of the piece
   }));
   document.body.appendChild(g); el.classList.add('dragging');
-  drag = {i, shape, g, el, a, pitch, id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, moved: false, r: 0, c: 0};
+  const hc = shape.length, wc = shape[0].length, gap = m.pitch - m.size, w = wc * m.size + (wc - 1) * gap, h = hc * m.size + (hc - 1) * gap, tr = el.getBoundingClientRect();
+  drag = {i, shape, g, el, marks, hc, wc, m, mAt: performance.now(), cs: m.size, id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY,
+          moved: false, r: 0, c: 0, ok: false, hr: null, hc0: null, lastE: null, home: [tr.left + tr.width / 2 - w / 2, tr.top + tr.height / 2 - h / 2]};
+  // fallbacks in case pointer capture is refused: keep tracking on the window
+  window.addEventListener('pointermove', moveDrag); window.addEventListener('pointerup', onWinUp); window.addEventListener('pointercancel', onWinCancel);
   moveDrag(e);
 }
+const onWinUp = e => endDrag(e, false), onWinCancel = e => endDrag(e, true);
 function moveDrag(e){
-  if(!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  if(!d || e.pointerId !== d.id || e === d.lastE) return;   // the same event can arrive from both the piece and the window
+  d.lastE = e;
   if(e.cancelable) e.preventDefault();
-  const w = drag.g.offsetWidth, h = drag.g.offsetHeight;
-  const left = e.clientX - w / 2, top = drag.touch ? e.clientY - h - 24 : e.clientY - h / 2;
-  drag.g.style.left = left + 'px'; drag.g.style.top = top + 'px';
-  if(Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) drag.moved = true;
-  drag.r = Math.round((top - drag.a.top) / drag.pitch); drag.c = Math.round((left - drag.a.left) / drag.pitch);
-  document.querySelectorAll('#board .cell.pv').forEach(x => x.classList.remove('pv'));
-  if(!fits(drag.shape, drag.r, drag.c)) return;
-  const kids = $('board').children;
-  drag.shape.forEach((row, dr) => row.forEach((v, dc) => { if(v) kids[(drag.r + dr) * N + drag.c + dc].classList.add('pv'); }));
+  let m = d.m; const now = performance.now();
+  if(now - d.mAt > 160){ m = d.m = gridMetrics(); d.mAt = now; }   // refreshed a few times a second: cheap, and never stale after a resize or scroll
+  const gap = m.pitch - m.size;
+  if(Math.abs(m.size - d.cs) > .3){ d.cs = m.size; d.g.style.setProperty('--cs', m.size + 'px'); }
+  d.g.style.gap = gap + 'px';
+  const w = d.wc * m.size + (d.wc - 1) * gap, h = d.hc * m.size + (d.hc - 1) * gap;
+  // The piece sits centred over the pointer and, on touch, a full cell and more above the fingertip so the finger never covers the cells under it
+  const lift = d.touch ? Math.max(38, m.pitch * 1.05) : 0;
+  const wantL = e.clientX - w / 2, wantT = d.touch ? e.clientY - h - lift : e.clientY - h / 2;
+  d.g.style.transform = `translate3d(${wantL}px,${wantT}px,0)`;   // tracks the pointer immediately, no easing
+  // Nearest grid cell (with a tiny dead zone at cell boundaries), then pulled fully inside the board so edges never leave a piece half outside
+  const fr = (wantT - m.top) / m.pitch, fc = (wantL - m.left) / m.pitch;
+  let r = Math.round(fr), c = Math.round(fc);
+  if(d.hr !== null && Math.abs(fr - d.hr) < .54) r = d.hr;
+  if(d.hc0 !== null && Math.abs(fc - d.hc0) < .54) c = d.hc0;
+  d.hr = r; d.hc0 = c;
+  r = Math.max(0, Math.min(N - d.hc, r)); c = Math.max(0, Math.min(N - d.wc, c));
+  const reach = m.pitch * .75, cx = wantL + w / 2, cy = wantT + h / 2;
+  const near = cx > m.left - reach && cx < m.right + reach && cy > m.top - reach && cy < m.bottom + reach;   // dragging well away from the board cancels the drop
+  const ok = near && fits(d.shape, r, c), changed = ok !== d.ok || r !== d.r || c !== d.c;
+  d.ok = ok; d.r = r; d.c = c;
+  d.g.classList.toggle('off', !ok);
+  if(changed){
+    clearPreview();
+    if(ok){
+      // the exact cells the piece will fill, shown only when the spot is valid
+      const l = $('pv-layer'); l.style.display = 'block';
+      d.marks.forEach(([q, dr, dc]) => { q.style.left = (m.left + (c + dc) * m.pitch) + 'px'; q.style.top = (m.top + (r + dr) * m.pitch) + 'px'; q.style.width = q.style.height = m.size + 'px'; });
+      // lines this placement would complete glow, like a promise of the clear
+      const after = board.map(row => row.slice()), kids = $('board').children;
+      d.shape.forEach((row, dr) => row.forEach((v, dc) => { if(v) after[r + dr][c + dc] = 1; }));
+      for(let k = 0; k < N; k++){
+        if(after[k].every(v => v)) for(let x = 0; x < N; x++) kids[k * N + x].classList.add('pvc');
+        if(after.every(row => row[k])) for(let y = 0; y < N; y++) kids[y * N + k].classList.add('pvc');
+      }
+    }
+  }
+  if(Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) d.moved = true;
 }
 function endDrag(e, cancel){
-  if(!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  if(!d || e.pointerId !== d.id) return;
   if(e.cancelable) e.preventDefault();
-  const d = drag; drag = null;
-  d.g.remove(); d.el.classList.remove('dragging');
-  document.querySelectorAll('#board .cell.pv').forEach(x => x.classList.remove('pv'));
-  if(cancel || !d.moved) return;
-  if(fits(d.shape, d.r, d.c)){ sel = d.i; placeAt(d.r, d.c); } else toast('Does not fit there');
+  drag = null; lockGestures(false);
+  window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', onWinUp); window.removeEventListener('pointercancel', onWinCancel);
+  d.el.classList.remove('dragging'); clearPreview();
+  if(!cancel && d.moved && d.ok){ d.g.remove(); sel = d.i; placeAt(d.r, d.c); return; }   // lands exactly on the previewed cells: nothing moves on release
+  if(!cancel && d.moved) toast('Does not fit there');
+  // Not placed: the piece glides back into the tray instead of vanishing
+  d.g.style.transition = 'transform .16s ease-out, opacity .16s'; d.g.style.transform = `translate3d(${d.home[0]}px,${d.home[1]}px,0)`; d.g.style.opacity = '0';
+  setTimeout(() => d.g.remove(), 190);
 }
 function rotateSelected(){
   if(sel === null || !tray[sel]){ toast('Select a shape first'); return; }
@@ -768,7 +981,7 @@ function cellClick(r, c){
     crushFx = [{r, c, v: board[r][c], delay: 170}]; board[r][c] = 0; coins -= PICK_COST; pickaxe = false;
     hideToast(); const [px, py] = cellXY(r, c); floatText(`-${PICK_COST}<i class="cn"></i>`, px, py - 24, 'neg');
     PICK_COST *= 2;
-    playSound('pickaxe'); drawBoard(); runCrushFx(); swingPick(r, c); updateUI(); checkGameOver();
+    playSound('pickaxe'); drawBoard(); runCrushFx(); swingPick(r, c); updateUI(); gameEvent('place', {free: freeCells()}); checkGameOver();
     return;
   }
 }
@@ -782,9 +995,9 @@ function placeAt(r, c){
   const placePts = shape.flat().filter(Boolean).length * PLACE_PTS; score += placePts;
   { const [fx, fy] = cellXY(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2); floatText('+' + placePts, fx, fy, 'place'); }
   // Clear lines first, then deal: the new hand is always checked against the board the player will actually see
-  checkLines(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2);
-  if(tray.every(s => !s)) newTray();
-  drawBoard(fresh); runCrushFx(); drawTray(); updateUI(); trackBest(); checkGameOver();
+  const cleared = checkLines(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2);
+  if(tray.every(s => !s)) newTray(); else if(cleared) rescueStuck();
+  drawBoard(fresh); runCrushFx(); drawTray(); updateUI(); trackBest(); gameEvent('place', {free: freeCells()}); checkGameOver();
 }
 let crushFx = [], crushN = 1;
 // Order cleared blocks by distance from the placed piece, give each a 25-45ms step, and schedule the sound on the audio clock
@@ -816,6 +1029,9 @@ function runCrushFx(){
     setTimeout(() => burst(o), o.delay);
   });
 }
+// Lightweight notifications for optional add-ons (spectating character, gameplay music); the puzzle logic never depends on them
+function gameEvent(type, detail){ try{ document.dispatchEvent(new CustomEvent('game:' + type, {detail: detail || {}})); }catch(_){} }
+const freeCells = () => board.reduce((s, r) => s + r.filter(v => !v).length, 0);
 // Combo break feedback: short sound, shaking COMBO RESET tag where the badge sits, red flash on the board
 function comboBreak(m){
   playSound('comboBreak');
@@ -859,8 +1075,8 @@ function checkLines(or, oc){
   cols.forEach(c => { for(let r = 0; r < N; r++) board[r][c] = 0; });
   const n = rows.length + cols.length;
   if(!n){
-    if(streak > 0 && ++movesSinceLastClear >= COMBO_WINDOW){ const lost = chainMult; streak = 0; movesSinceLastClear = 0; chainMult = 1; if(lost >= 2) comboBreak(lost); }
-    return;
+    if(streak > 0 && ++movesSinceLastClear >= COMBO_WINDOW){ const lost = chainMult; streak = 0; movesSinceLastClear = 0; chainMult = 1; if(lost >= 2){ comboBreak(lost); gameEvent('break', {lost}); } }
+    return 0;
   }
   streak++; movesSinceLastClear = 0; if(streak > runCombo) runCombo = streak;
   const mult = streak, pts = Math.round(lineBase(n) * (1 + (mult - 1) * .85)), gain = n * 5 * (n + streak - 1); chainMult = mult;
@@ -876,6 +1092,8 @@ function checkLines(or, oc){
   if(n > 1) floatText(['', '', 'Double Clear', 'Triple Clear', 'Quad Clear'][n] || 'Mega Clear', x, y - 68, 'clear');
   if(mult > 1) floatText(`${BOLT}${mult}x Combo`, x, y - 34, 'combo' + (mult >= 10 ? ' huge' : mult >= 5 ? ' big' : ''));
   comboGain(mult); // crush layered with a rising chime on every clear that starts or extends a combo
+  gameEvent('clear', {lines: n, streak: mult});
+  return n;
 }
 // Runs after every placement (after line clears). Only the pieces still in the tray are checked, in every rotation.
 // The run ends only when none of them fits anywhere AND the player can't afford a pickaxe.
@@ -889,6 +1107,7 @@ function checkGameOver(){
   trackBest();
   $('go-score').textContent = score; $('go-depth').textContent = depth + 'm';
   $('gameover-overlay').classList.remove('hidden');
+  gameEvent('over');
 }
 
 // --- Menus ---
@@ -898,11 +1117,13 @@ function startGame(){
   score = 0; depth = 0; coins = 0; streak = 0; movesSinceLastClear = 0; chainMult = 1; runCombo = 0; dealN = 0; PICK_COST = PICK_BASE; startBest = best.score; pickaxe = false; playing = true;
   updateBiome(); buildBoard(); drawBoard(); newTray(); updateUI();
   ['main-menu','pause-menu','gameover-overlay','result-overlay','lb-overlay','ad-overlay','settings-overlay'].forEach(i => $(i).classList.add('hidden'));
+  gameEvent('start');
 }
 function openMenu(){ if(playing) $('pause-menu').classList.remove('hidden'); }
 function toMain(){
   playing = false; pickaxe = false; hideToast(); updateCombo();
   ['pause-menu','result-overlay','gameover-overlay','lb-overlay'].forEach(i => $(i).classList.add('hidden')); $('main-menu').classList.remove('hidden');
+  gameEvent('menu');
 }
 function toggleSound(){ soundOn = !soundOn; $('sound-btn').textContent = 'Sound Effects: ' + (soundOn ? 'ON' : 'OFF'); persist(); }
 function toggleMusic(){
@@ -1075,15 +1296,19 @@ const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catc
 const lsGet = k => { try{ const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; }catch(_){ return []; } };
 // Combo board: highest bestCombo first; ties go to the higher score, then the deeper run, then whoever got there first
 const comboCmp = (a, b) => b.bestCombo - a.bestCombo || b.score - a.score || b.depth - a.depth || a.updatedAt - b.updatedAt;
+// Depth board: deepest first; ties go to the higher score, then whoever got there first
+const depthCmp = (a, b) => b.depth - a.depth || b.score - a.score || a.updatedAt - b.updatedAt;
+const SORTS = {score: lbCmp, depth: depthCmp, combo: comboCmp};
 const nameKey = n => String(n || '').trim().toLowerCase();
 const idKey = x => x.playerId || 'n:' + nameKey(x.name); // rows from before player IDs fall back to the name
 const normRow = x => ({playerId: String(x.playerId || x.id || '').slice(0, 64), name: [...String(x.name || '')].slice(0, 16).join(''), score: num(x.score), depth: num(x.depth), country: /^[A-Za-z]{2}$/.test(x.country) ? x.country.toUpperCase() : 'ZZ', bestCombo: num(x.bestCombo), updatedAt: num(x.updatedAt || x.ts)});
 // One record per playerId: keep the highest score; on a tie keep the deeper run. Sorted by score (or by cmp, e.g. comboCmp), capped at 100.
 function dedupe(list, cmp){
   const best = new Map();
-  list.forEach(x => { // when two rows share a player, keep the better score row but never lose the higher best combo
+  list.forEach(x => { // when two rows share a player, keep the better score row but never lose the higher best combo or depth
     const k = idKey(x), cur = best.get(k), w = !cur || lbCmp(x, cur) < 0 ? x : cur, o = w === x ? cur : x;
     if(o && num(o.bestCombo) > num(w.bestCombo)) w.bestCombo = num(o.bestCombo);
+    if(o && num(o.depth) > num(w.depth)) w.depth = num(o.depth); // score, depth and combo are each the player's own best
     best.set(k, w);
   });
   return [...best.values()].sort(cmp || lbCmp).slice(0, 100);
@@ -1104,7 +1329,7 @@ function renameMyRow(){
 // fb() never rejects: it resolves to {m, db} when the SDK loads, or to null when the module import is blocked or fails
 // (preview frame, offline, content blocker). Every caller treats null as "use the on-device leaderboard".
 // A failed load is not retried for 30s (opening the Leaderboard retries at once).
-let fbPromise = null, fbFailAt = 0, fbNoted = false, comboLvl = 2; // comboLvl 2 = write bestCombo + comboKey, 1 = bestCombo only, 0 = neither (stricter database rules)
+let fbPromise = null, fbFailAt = 0, fbNoted = false, fieldLvl = 3; // 3 = write bestCombo + comboKey + depthKey, 2 = bestCombo + comboKey, 1 = bestCombo only, 0 = none (stricter database rules)
 const withTimeout = (p, ms) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms); })]).finally(() => clearTimeout(t)); };
 function fb(){
   if(fbPromise) return fbPromise;
@@ -1127,18 +1352,19 @@ function fb(){
 // Safety net: a blocked or failed Firebase request must never surface as an uncaught error or touch gameplay
 addEventListener('unhandledrejection', e => { const m = String((e.reason && (e.reason.message || e.reason.code)) || e.reason || ''); if(/firebase|importing a module|dynamically imported|gstatic|failed to fetch|timeout/i.test(m)) e.preventDefault(); });
 const Leaderboard = {
-  // This device's rows, sorted for the active board (combo board skips players with no combo)
-  local: sort => sort === 'combo' ? dedupe(lsGet(LB_KEY), comboCmp).filter(x => x.bestCombo > 0) : dedupe(lsGet(LB_KEY)),
-  isBest(run){ const cur = dedupe(lsGet(LB_KEY)).find(x => x.playerId === run.playerId); return !cur || lbCmp(run, cur) < 0 || num(run.bestCombo) > num(cur.bestCombo); },
+  // This device's rows, sorted for the active board (combo and depth boards skip players with none recorded)
+  local: sort => dedupe(lsGet(LB_KEY), SORTS[sort] || lbCmp).filter(x => sort === 'combo' ? x.bestCombo > 0 : sort === 'depth' ? x.depth > 0 : true),
+  isBest(run){ const cur = dedupe(lsGet(LB_KEY)).find(x => x.playerId === run.playerId); return !cur || lbCmp(run, cur) < 0 || num(run.bestCombo) > num(cur.bestCombo) || num(run.depth) > num(cur.depth); },
   addLocal(run){
     const l = dedupe(lsGet(LB_KEY)), cur = l.find(x => x.playerId === run.playerId);
-    if(cur && lbCmp(run, cur) >= 0){ cur.name = run.name; cur.bestCombo = Math.max(num(cur.bestCombo), num(run.bestCombo)); lsSet(LB_KEY, l); return l.indexOf(cur) + 1; }
-    run.bestCombo = Math.max(num(run.bestCombo), num(cur && cur.bestCombo));
+    if(cur && lbCmp(run, cur) >= 0){ cur.name = run.name; cur.bestCombo = Math.max(num(cur.bestCombo), num(run.bestCombo)); cur.depth = Math.max(num(cur.depth), num(run.depth)); lsSet(LB_KEY, l); return l.indexOf(cur) + 1; }
+    run.bestCombo = Math.max(num(run.bestCombo), num(cur && cur.bestCombo)); run.depth = Math.max(num(run.depth), num(cur && cur.depth));
     const list = dedupe([...l, run]); lsSet(LB_KEY, list);
     return list.indexOf(run) + 1;
   },
   // Writes leaderboard/{playerId}. Score and depth only change when the run beats the saved personal best; name, country and the highest best combo always merge in.
-  // bestCombo and comboKey (country + zero-padded combo + zero-padded score, for the indexed Local combo query) are the only fields beyond the original 7.
+  // bestCombo, comboKey and depthKey (country + zero-padded combo/depth + score, for the indexed Local queries) are the only fields beyond the original 7.
+  // Score, depth and combo are each the player's own best, so every board ranks a stat independently.
   // If the database rules reject them, the write is retried with fewer fields, so scores are never lost.
   // Resolves true when saved online and false otherwise (never throws); false leaves the record queued on the device.
   async post(run){
@@ -1151,7 +1377,7 @@ const Leaderboard = {
         const beats = !prev || run.score > ps || (run.score === ps && run.depth > pd);
         const sc = beats ? run.score : ps, cc = /^[A-Z]{2}$/.test(run.country) ? run.country : 'ZZ';
         const cleanScore = Math.max(0, Math.floor(Number(sc) || 0));
-        const cleanDepth = Math.max(0, Math.floor(Number(beats ? run.depth : pd) || 0));
+        const cleanDepth = Math.max(0, Math.floor(Math.max(Number(pd) || 0, Number(run.depth) || 0)));
         const payload = {
           playerId: run.playerId,
           name: String(run.name || 'Miner').slice(0, 40),
@@ -1164,13 +1390,14 @@ const Leaderboard = {
         };
         const bc = Math.max(num(prev && prev.bestCombo), num(run.bestCombo));
         if(lvl >= 1 && bc > 0) payload.bestCombo = bc;
+        if(lvl >= 3 && cleanDepth > 0) payload.depthKey = cc + '_' + String(Math.min(cleanDepth, 9999999)).padStart(7, '0');
         if(lvl >= 2 && bc > 0) payload.comboKey = cc + '_' + String(Math.min(bc, 9999)).padStart(4, '0') + '_' + String(Math.min(cleanScore, 9999999999)).padStart(10, '0');
         return payload;
       }), 10000);
       for(;;){
-        try{ await attempt(comboLvl); break; }
+        try{ await attempt(fieldLvl); break; }
         catch(e){
-          if(comboLvl > 0 && /permission|denied|validat/i.test(String((e && (e.code || e.message)) || e))){ comboLvl--; continue; }
+          if(fieldLvl > 0 && /permission|denied|validat/i.test(String((e && (e.code || e.message)) || e))){ fieldLvl--; continue; }
           throw e;
         }
       }
@@ -1188,26 +1415,28 @@ const Leaderboard = {
     const q = lsGet(PEND_KEY).filter(x => x.playerId !== run.playerId); q.push(normRow(run)); lsSet(PEND_KEY, q.slice(-20));
     return this.flush();
   },
-  // Top 100 for the whole world (cc empty) or for one country, by score or by combo (sort = 'score' | 'combo').
-  // Rows carry bestCombo for the COMBO column. Resolves null when the online board can't be reached (the caller shows the on-device list).
+  // Top 100 for the whole world (cc empty) or for one country, by score, depth or combo (sort = 'score' | 'depth' | 'combo').
+  // Resolves null when the online board can't be reached (the caller shows the on-device list).
   async fetchTop(cc, sort){
     const f = await fb(); if(!f) return null;
     try{
-      const {db, m} = f, r = m.ref(db, 'leaderboard'), combo = sort === 'combo', end = cc + '_\uf8ff';
+      const {db, m} = f, r = m.ref(db, 'leaderboard'), end = cc + '_\uf8ff', cmp = SORTS[sort] || lbCmp;
       const load = async q => {
         const snap = await withTimeout(m.get(q), 10000), out = [];
         snap.forEach(ch => { const v = ch.val(); if(v && typeof v === 'object') out.push(normRow(Object.assign({}, v, {playerId: v.playerId || ch.key}))); });
         return out;
       };
-      if(!combo) return dedupe(await load(cc ? m.query(r, m.orderByChild('countryKey'), m.startAt(cc + '_'), m.endAt(end), m.limitToLast(100)) : m.query(r, m.orderByChild('score'), m.limitToLast(100))));
+      const byCountry = field => m.query(r, m.orderByChild(field), m.startAt(cc + '_'), m.endAt(end), m.limitToLast(100));
+      if(sort !== 'depth' && sort !== 'combo') return dedupe(await load(cc ? byCountry('countryKey') : m.query(r, m.orderByChild('score'), m.limitToLast(100))));
+      const combo = sort === 'combo';
       let rows = [];
-      if(!cc) rows = await load(m.query(r, m.orderByChild('bestCombo'), m.limitToLast(100)));
+      if(!cc) rows = await load(m.query(r, m.orderByChild(combo ? 'bestCombo' : 'depth'), m.limitToLast(100)));
       else {
-        // Indexed by comboKey when available; players saved before comboKey existed are filled in from the country's score list
-        try{ rows = await load(m.query(r, m.orderByChild('comboKey'), m.startAt(cc + '_'), m.endAt(end), m.limitToLast(100))); }catch(_){}
-        if(rows.length < 100) try{ rows = rows.concat(await load(m.query(r, m.orderByChild('countryKey'), m.startAt(cc + '_'), m.endAt(end), m.limitToLast(100)))); }catch(_){}
+        // Indexed by comboKey / depthKey when available; players saved before those fields existed are filled in from the country's score list
+        try{ rows = await load(byCountry(combo ? 'comboKey' : 'depthKey')); }catch(_){}
+        if(rows.length < 100) try{ rows = rows.concat(await load(byCountry('countryKey'))); }catch(_){}
       }
-      return dedupe(rows.filter(x => x.bestCombo > 0), comboCmp);
+      return dedupe(rows.filter(x => combo ? x.bestCombo > 0 : x.depth > 0), cmp);
     }catch(_){ return null; }
   }
 };
@@ -1216,26 +1445,25 @@ function syncMine(){
   const mine = lsGet(LB_KEY).find(x => x.playerId === playerId);
   if(!mine) return;
   mine.country = country;
-  const sig = [mine.name, mine.score, mine.depth, mine.bestCombo, country].join('|');
+  const sig = ['k3', mine.name, mine.score, mine.depth, mine.bestCombo, country].join('|');
   try{ if(localStorage.getItem(SYNC_KEY) === sig) return; }catch(_){}
   Leaderboard.submitGlobal(mine).then(ok => { if(ok){ try{ localStorage.setItem(SYNC_KEY, sig); }catch(_){} } }).catch(() => {});
 }
-// Global and Local, by score or by combo, all use the same columns (#, Player, Score, Depth, Combo); the last one shows the player's best combo as x... ('-' when none is recorded)
+// Each board shows only its own stat: Top Score = SCORE, Top Depth = DEPTH (m), Top Combo = COMBO (x...)
 function renderLB(rows){
   const box = $('lb-list'); box.textContent = ''; box.className = 'by-' + lbSort;
   const row = (cells, cls) => { const d = document.createElement('div'); d.className = 'lb-row' + (cls || ''); cells.forEach(t => { const s = document.createElement('span'); s.textContent = t; d.appendChild(s); }); box.appendChild(d); };
-  row(['#', 'Player', 'Score', 'Depth', 'Combo'], ' h');
-  if(!rows.length) row(['', lbSort === 'combo' ? 'No combos yet' : 'No scores yet', '', '', '']);
-  rows.slice(0, 100).forEach((r, i) => {
-    row([i + 1, String(r.name || 'Miner'), r.score, (r.depth || 0) + 'm', r.bestCombo > 0 ? 'x' + r.bestCombo : '-'], r.playerId && r.playerId === playerId ? ' me' : '');
-  });
+  const stat = {score: ['Score', r => r.score], depth: ['Depth', r => (r.depth || 0) + 'm'], combo: ['Combo', r => 'x' + r.bestCombo]}[lbSort];
+  row(['#', 'Player', stat[0]], ' h');
+  if(!rows.length) row(['', {score: 'No scores yet', depth: 'No depths yet', combo: 'No combos yet'}[lbSort], '']);
+  rows.slice(0, 100).forEach((r, i) => row([i + 1, String(r.name || 'Miner'), stat[1](r)], r.playerId && r.playerId === playerId ? ' me' : ''));
 }
 // Your rank for the list that was just loaded from the server: exact when you are inside the Top 100,
 // "#100+" when the list is full and you are not in it. Nothing is shown when the server list can't confirm either.
 function myRankText(rows){
   const i = rows.findIndex(r => r.playerId === playerId);
   if(i >= 0) return 'Your rank: #' + (i + 1);
-  if(rows.length >= 100 && (lbSort === 'combo' ? best.combo : best.score) > 0) return 'Your rank: #100+';
+  if(rows.length >= 100 && (lbSort === 'combo' ? best.combo : lbSort === 'depth' ? best.depth : best.score) > 0) return 'Your rank: #100+';
   return '';
 }
 // ---- Country: auto-detected from the time zone (then browser language); the player can override it in Settings ----
@@ -1299,7 +1527,10 @@ function buildCountrySel(){
 }
 // Leaderboard heading: "<Country> Top 100" for the Local tab (falls back to "Local Top 100" when the country is unknown), "Global Top 100" otherwise
 const lbTitle = () => lbMode === 'local' ? (hasCountry() ? countryName(country) + ' Top 100' : 'Local Top 100') : 'Global Top 100';
+// Second scope button: the detected country's name, or plain "Local" while the country is unknown
 function updateCountryUI(){
+  const lbl = hasCountry() ? countryName(country) : 'Local', lb = $('lb-local');
+  lb.textContent = lbl; lb.title = lbl; lb.setAttribute('aria-label', lbl + ' leaderboard');
   $('lb-title').textContent = lbTitle();
   const sel = $('country-sel'); if(!sel.options.length) return;
   sel.value = countryChosen ? country : 'auto';
@@ -1313,9 +1544,9 @@ $('country-sel').addEventListener('change', e => {
 });
 async function showLB(mode){
   fbFailAt = 0; if(mode) lbMode = mode === 'local' ? 'local' : 'global';
-  const req = ++lbReq, note = $('lb-note'), me = $('lb-me'), local = lbMode === 'local', combo = lbSort === 'combo', what = combo ? 'combos' : 'scores';
+  const req = ++lbReq, note = $('lb-note'), me = $('lb-me'), local = lbMode === 'local', what = {score: 'scores', depth: 'depths', combo: 'combos'}[lbSort];
   $('lb-global').classList.toggle('on', !local); $('lb-local').classList.toggle('on', local);
-  $('lb-by-score').classList.toggle('on', !combo); $('lb-by-combo').classList.toggle('on', combo); updateCountryUI();
+  ['score', 'depth', 'combo'].forEach(k => $('lb-by-' + k).classList.toggle('on', lbSort === k)); updateCountryUI();
   let rows = Leaderboard.local(lbSort); note.textContent = ''; me.textContent = '';
   if(local && !hasCountry()){ note.textContent = 'Could not detect your country. Pick it in Settings for a local board. Showing ' + what + ' saved on this device.'; renderLB(rows); return; }
   note.textContent = 'Loading...'; $('lb-list').textContent = '';
@@ -1328,7 +1559,7 @@ async function showLB(mode){
   if(req !== lbReq) return;
   if(g){
     rows = g;
-    note.textContent = g.length ? '' : local ? 'No ' + what + ' from ' + countryName(country) + ' yet. Be the first!' : combo ? 'No combos yet. Chain line clears to set one!' : 'No global scores yet. Be the first!';
+    note.textContent = g.length ? '' : local ? 'No ' + what + ' from ' + countryName(country) + ' yet. Be the first!' : {score: 'No global scores yet. Be the first!', depth: 'No depth records yet. Dig deeper!', combo: 'No combos yet. Chain line clears to set one!'}[lbSort];
   } else note.textContent = 'Offline or unavailable. Showing ' + what + ' saved on this device.';
   renderLB(rows);
   me.textContent = g && g.length ? myRankText(g) : '';
@@ -1360,6 +1591,7 @@ function resumeRun(){
   crushFx = list; board = Array.from({length: N}, () => Array(N).fill(0));
   playing = true; $('gameover-overlay').classList.add('hidden');
   drawBoard(); runCrushFx(); drawTray(); updateUI(); playSound('crush', 4);
+  gameEvent('resume');
 }
 async function endRun(){
   $('gameover-overlay').classList.add('hidden');
@@ -1381,8 +1613,7 @@ $('main-btn2').addEventListener('click', toMain);
 ['lb-btn-main','lb-btn-result'].forEach(i => $(i).addEventListener('click', () => { $('lb-overlay').classList.remove('hidden'); lbSort = 'score'; showLB('global'); }));
 $('lb-back').addEventListener('click', () => $('lb-overlay').classList.add('hidden'));
 $('lb-local').addEventListener('click', () => showLB('local'));
-$('lb-by-score').addEventListener('click', () => { lbSort = 'score'; showLB(); });
-$('lb-by-combo').addEventListener('click', () => { lbSort = 'combo'; showLB(); });
+['score', 'depth', 'combo'].forEach(k => $('lb-by-' + k).addEventListener('click', () => { lbSort = k; showLB(); }));
 $('lb-global').addEventListener('click', () => showLB('global'));
 initSave();
 migrateLB();
@@ -1399,6 +1630,1463 @@ function buildMotes(){
 buildMotes();
 board = Array.from({length: N}, () => Array(N).fill(0));
 buildBoard(); updateUI();
+</script>
+<script id="character-module">
+/* =====================================================================
+   Mine Blast - modular character customizer
+   ---------------------------------------------------------------------
+   characterConfig  : one flat state object (skin, headShape, build, eyes, eyeColor, hair..., gear + gear colours), the only thing that is saved
+   CATALOG          : every option the UI offers (ids, labels, palette colours) - style independent
+   STYLES           : renderers. Each style turns a config into layered SVG. To change the art style later,
+                      call registerStyle('style2', {...}) and setStyle('style2'); the config and the UI stay as they are.
+   Public helpers   : initEntryFlow, initAvatarSection, initCustomizerUI, updateConfig, renderCharacter,
+                      saveCharacter, loadCharacter (all also exposed on window.MineCharacter)
+   This file never touches the 8x8 puzzle logic. It only adds an avatar card to #main-menu and its own overlay.
+   ===================================================================== */
+(function(){
+'use strict';
+
+/* ---------- settings ---------- */
+const STORE_KEY = 'mineblast:character:v1';
+const ALWAYS_OPEN_ON_ENTRY = false;   // false: open the customizer first only until the player has pressed Continue once; true: every launch
+const DEFAULT_STYLE = 'inkwash';
+
+/* ---------- catalog (style independent) ---------- */
+const GEAR_COLORS = [
+  {id:'amber', label:'Amber', color:'#e5a21c'}, {id:'red',   label:'Red',   color:'#c8412f'},
+  {id:'teal',  label:'Teal',  color:'#2c9aa3'}, {id:'green', label:'Green', color:'#5c9a3c'},
+  {id:'blue',  label:'Blue',  color:'#3b64c4'}, {id:'violet', label:'Violet', color:'#8a4fc0'},
+  {id:'pink',  label:'Rose',  color:'#d9709a'}, {id:'bone',  label:'Bone',  color:'#e8e2d2'},
+  {id:'steel', label:'Steel', color:'#8d95a3'}, {id:'charcoal', label:'Charcoal', color:'#3a3a42'}
+];
+const CATALOG = {
+  skin: [
+    {id:'pale',   label:'Pale',   color:'#f6dcc6'}, {id:'fair',  label:'Fair',   color:'#efc6a2'},
+    {id:'sand',   label:'Sand',   color:'#e0a878'}, {id:'tan',   label:'Tan',    color:'#c98d5c'},
+    {id:'bronze', label:'Bronze', color:'#a8683c'}, {id:'umber', label:'Umber',  color:'#7c4a2a'},
+    {id:'deep',   label:'Deep',   color:'#5a3420'}, {id:'ash',   label:'Ash',    color:'#b3aca3'}
+  ],
+  headShape: [
+    {id:'angular', label:'Angular'}, {id:'square', label:'Square'}, {id:'long', label:'Long'}, {id:'pointed', label:'Pointed'}, {id:'round', label:'Soft'}
+  ],
+  build: [
+    {id:'slim', label:'Slim'}, {id:'average', label:'Average'}, {id:'broad', label:'Broad'}, {id:'stocky', label:'Stocky'}
+  ],
+  eyes: [
+    {id:'sharp', label:'Sharp'}, {id:'wide', label:'Wide'}, {id:'calm', label:'Calm'}, {id:'fierce', label:'Fierce'}, {id:'spark', label:'Spark'}
+  ],
+  nose: [
+    {id:'straight', label:'Straight'}, {id:'button', label:'Button'}, {id:'pointed', label:'Pointed'}, {id:'wide', label:'Broad'}, {id:'upturned', label:'Upturned'}
+  ],
+  lashes: [
+    {id:'none', label:'None'}, {id:'subtle', label:'Subtle'}, {id:'defined', label:'Defined'}, {id:'wispy', label:'Wispy'}
+  ],
+  eyeColor: [
+    {id:'brown', label:'Brown', color:'#6a4426'}, {id:'hazel', label:'Hazel', color:'#9a7a2c'},
+    {id:'amber', label:'Amber', color:'#d08a1c'}, {id:'green', label:'Green', color:'#4f9a52'},
+    {id:'blue',  label:'Blue',  color:'#3f78c0'}, {id:'gray',  label:'Gray',  color:'#8a98a4'},
+    {id:'violet', label:'Violet', color:'#7e52b8'}, {id:'ink',  label:'Ink',   color:'#241a16'}
+  ],
+  brows: [
+    {id:'straight', label:'Straight'}, {id:'arched', label:'Arched'}, {id:'furrowed', label:'Furrowed'}, {id:'thin', label:'Thin'}, {id:'bushy', label:'Bushy'}
+  ],
+  mouth: [
+    {id:'smile', label:'Smile'}, {id:'grin', label:'Grin'}, {id:'neutral', label:'Neutral'}, {id:'smirk', label:'Smirk'}, {id:'open', label:'Open'}, {id:'frown', label:'Frown'}
+  ],
+  hairStyle: [
+    {id:'crop', label:'Crop'}, {id:'spiky', label:'Spiky'}, {id:'swept', label:'Swept'}, {id:'middle', label:'Middle part', full:'Middle part'},
+    {id:'mod', label:'Mod cut', full:'Mod cut'}, {id:'pixie', label:'Pixie'}, {id:'wolfS', label:'Short wolf', full:'Short wolf cut'}, {id:'shag', label:'Messy shag', full:'Messy shag'},
+    {id:'mohawk', label:'Mohawk'}, {id:'afro', label:'Afro'}, {id:'bald', label:'Bald'},
+    {id:'long', label:'Long'}, {id:'wolfL', label:'Long wolf', full:'Long wolf cut'}, {id:'bob', label:'Bob'}, {id:'mullet', label:'Mullet'},
+    {id:'ponytail', label:'Ponytail'}, {id:'braid', label:'Braid'}, {id:'bun', label:'Top knot'}, {id:'buns', label:'Space buns'}
+  ],
+  hairType: [
+    {id:'straight', label:'Straight'}, {id:'wavy', label:'Wavy'}, {id:'curly', label:'Curly'}
+  ],
+  hairColor: [
+    {id:'ink',    label:'Ink',    color:'#1f1714'}, {id:'brown',  label:'Brown',  color:'#5b3a26'},
+    {id:'auburn', label:'Auburn', color:'#8d3a22'}, {id:'ginger', label:'Ginger', color:'#c4631f'},
+    {id:'blond',  label:'Blond',  color:'#dcb85c'}, {id:'silver', label:'Silver', color:'#cfd0cf'},
+    {id:'teal',   label:'Teal',   color:'#2f8f9a'}, {id:'plum',   label:'Plum',   color:'#8a3a78'}
+  ],
+  hairAcc: [
+    {id:'none', label:'None'}, {id:'clip', label:'Clip', full:'Single clip'}, {id:'clips', label:'Twin clips', full:'Twin clips'}, {id:'pins', label:'Pins', full:'Crossed pins'},
+    {id:'band', label:'Thin band', full:'Thin band'}, {id:'wide', label:'Wide band', full:'Wide band'}, {id:'scrunchie', label:'Scrunchie'}, {id:'bow', label:'Bow'}, {id:'charm', label:'Charm', full:'Charm clip'}
+  ],
+  hairAccColor: GEAR_COLORS,
+  hairAccDetail: GEAR_COLORS,
+  outfit: [
+    {id:'tunic', label:'Overalls'}, {id:'vest', label:'Vest'}, {id:'hoodie', label:'Hoodie'}, {id:'armor', label:'Armor'}, {id:'jacket', label:'Jacket'}, {id:'tank', label:'Tank'}
+  ],
+  outfitColor: [
+    {id:'ochre',   label:'Ochre',   color:'#c28a2b'}, {id:'rust',  label:'Rust',   color:'#a84a2a'},
+    {id:'moss',    label:'Moss',    color:'#566b3a'}, {id:'slate', label:'Slate',  color:'#4f6478'},
+    {id:'indigo',  label:'Indigo',  color:'#34428a'}, {id:'crimson', label:'Crimson', color:'#a02a3a'},
+    {id:'violet',  label:'Violet',  color:'#6b3d7a'}, {id:'bone',  label:'Bone',   color:'#cfc3a8'}
+  ],
+  headgear: [
+    {id:'none', label:'None'}, {id:'hardhat', label:'Hard hat'}, {id:'bandana', label:'Bandana'}, {id:'beanie', label:'Beanie'}, {id:'flatcap', label:'Flat cap'}, {id:'helm', label:'Helm'}
+  ],
+  headgearColor: GEAR_COLORS,
+  eyewear: [
+    {id:'none', label:'None'}, {id:'goggles', label:'Goggles'}, {id:'glasses', label:'Glasses'}, {id:'visor', label:'Visor'}, {id:'eyepatch', label:'Eyepatch'}
+  ],
+  eyewearColor: GEAR_COLORS,
+  neckgear: [
+    {id:'none', label:'None'}, {id:'scarf', label:'Scarf'}, {id:'kerchief', label:'Kerchief'}, {id:'pack', label:'Pack'}, {id:'pickaxe', label:'Pickaxe'}
+  ],
+  neckgearColor: GEAR_COLORS
+};
+
+// Sensible defaults: a friendly miner in overalls, so "Continue" works straight away
+const DEFAULT_CONFIG = {
+  skin:'tan', headShape:'angular', build:'average',
+  nose:'straight', eyes:'sharp', eyeColor:'brown', lashes:'subtle', brows:'straight', mouth:'smile',
+  hairStyle:'swept', hairType:'straight', hairColor:'brown', hairAcc:'none', hairAccColor:'teal', hairAccDetail:'amber',
+  outfit:'tunic', outfitColor:'ochre',
+  headgear:'none', headgearColor:'amber', eyewear:'none', eyewearColor:'charcoal', neckgear:'none', neckgearColor:'red'
+};
+
+// UI layout: tabs -> sections. "view" tells the renderer which crop to use for the little preview tiles.
+// "when" hides a colour row while its item is set to None
+const CATEGORIES = [
+  {id:'body',   label:'Body',   icon:'body',   sections:[
+    {key:'skin', label:'Skin tone', type:'swatch'},
+    {key:'headShape', label:'Head shape', type:'thumb', view:'head'},
+    {key:'build', label:'Build', type:'thumb', view:'bust'}]},
+  {id:'face',   label:'Face',   icon:'face',   sections:[
+    {key:'eyes', label:'Eyes', type:'thumb', view:'eyes'},
+    {key:'eyeColor', label:'Eye colour', type:'swatch'},
+    {key:'lashes', label:'Eyelashes', type:'thumb', view:'eyes'},
+    {key:'brows', label:'Brows', type:'thumb', view:'eyes'},
+    {key:'nose', label:'Nose', type:'thumb', view:'nose'},
+    {key:'mouth', label:'Mouth', type:'thumb', view:'mouth'}]},
+  {id:'hair',   label:'Hair',   icon:'hair',   sections:[
+    {key:'hairStyle', label:'Style', type:'thumb', view:'head'},
+    {key:'hairType', label:'Hair type', type:'thumb', view:'head'},
+    {key:'hairColor', label:'Colour', type:'swatch'},
+    {key:'hairAcc', label:'Hair accessory', type:'thumb', view:'head'},
+    {key:'hairAccColor', label:'Accessory colour', type:'swatch', when:c => c.hairAcc !== 'none'},
+    {key:'hairAccDetail', label:'Accent colour', type:'swatch', when:c => c.hairAcc !== 'none'}]},
+  {id:'outfit', label:'Outfit', icon:'outfit', sections:[
+    {key:'outfit', label:'Top', type:'thumb', view:'bust'},
+    {key:'outfitColor', label:'Colour', type:'swatch'}]},
+  {id:'gear',   label:'Gear',   icon:'gear',   sections:[
+    {key:'headgear', label:'Headgear', type:'thumb', view:'head'},
+    {key:'headgearColor', label:'Headgear colour', type:'swatch', when:c => c.headgear !== 'none'},
+    {key:'eyewear', label:'Eyewear', type:'thumb', view:'eyes'},
+    {key:'eyewearColor', label:'Eyewear colour', type:'swatch', when:c => c.eyewear !== 'none'},
+    {key:'neckgear', label:'Neck and back', type:'thumb', view:'bust'},
+    {key:'neckgearColor', label:'Neck and back colour', type:'swatch', when:c => c.neckgear !== 'none'}]}
+];
+
+/* ---------- state ---------- */
+let characterConfig = Object.assign({}, DEFAULT_CONFIG);
+let onboarded = false;
+let activeStyleId = DEFAULT_STYLE;
+let ui = null;   // customizer DOM references, built by initCustomizerUI()
+
+const STYLES = {};
+const registerStyle = (id, def) => { STYLES[id] = Object.assign({id}, def); };
+const setStyle = id => { if(STYLES[id]){ activeStyleId = id; refreshAll(); } };
+
+const optOf = (key, id) => (CATALOG[key] || []).find(o => o.id === id);
+const colorOf = (key, id) => (optOf(key, id) || CATALOG[key][0]).color;
+
+/* =====================================================================
+   storage: loadCharacter / saveCharacter
+   ===================================================================== */
+function sanitize(cfg){
+  const src = cfg && typeof cfg === 'object' ? cfg : {}, out = {};
+  Object.keys(DEFAULT_CONFIG).forEach(k => { out[k] = optOf(k, src[k]) ? src[k] : DEFAULT_CONFIG[k]; });
+  return out;
+}
+function loadCharacter(){
+  let raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(_){ raw = null; }
+  if(raw && typeof raw === 'object'){
+    const old = raw.config && typeof raw.config === 'object' ? Object.assign({}, raw.config) : {};
+    if(old.accent && !old.headgearColor){ old.headgearColor = old.accent; old.neckgearColor = old.accent; old.hairAccColor = old.accent; }   // saves from before gear colours were split
+    delete old.accent;
+    if(old.hairAcc === 'tie') old.hairAcc = 'scrunchie';   // saves from before the accessory list was expanded
+    characterConfig = sanitize(old);
+    onboarded = raw.onboarded === true;
+  }else{
+    characterConfig = Object.assign({}, DEFAULT_CONFIG);
+    onboarded = false;
+  }
+  return characterConfig;
+}
+function saveCharacter(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({v:1, onboarded, config:characterConfig})); return true; }
+  catch(_){ return false; }   // private mode or full storage: the look still works for this session
+}
+
+/* =====================================================================
+   updateConfig: the single place where characterConfig changes
+   ===================================================================== */
+function updateConfig(patch){
+  const next = sanitize(Object.assign({}, characterConfig, patch));
+  if(Object.keys(next).every(k => next[k] === characterConfig[k])) return characterConfig;
+  characterConfig = next;
+  saveCharacter();
+  refreshAll();
+  document.dispatchEvent(new CustomEvent('character:change', {detail:{config:characterConfig}}));
+  return characterConfig;
+}
+
+/* =====================================================================
+   renderCharacter(config, container[, opts]) - draws the character as layered SVG using the active style.
+   opts.view : 'portrait' (default) | 'head' | 'bust' | 'eyes' | 'mouth'
+   opts.thumb: true removes the backdrop (used for the small option tiles)
+   Returns the SVG markup; if a container is given it is filled with it.
+   ===================================================================== */
+function renderCharacter(config, container, opts){
+  opts = opts || {};
+  const style = STYLES[opts.style || activeStyleId] || STYLES[DEFAULT_STYLE];
+  const svg = style.render(sanitize(config), opts);
+  if(container){ container.innerHTML = svg; container.setAttribute('data-style', style.id); }
+  return svg;
+}
+
+/* =====================================================================
+   STYLE 1: angular ink and wash
+   Crisp mitered outlines in near-black ink, flat colour fills, and a layered wash (dark right side,
+   lighter left edge, ragged brush edge) clipped to every shape. Drawn back to front as named layers.
+   Options read by the renderer: opts.view, opts.thumb, opts.blink (closed eyes), opts.look ({x,y} eye direction)
+   ===================================================================== */
+(function(){
+  const INK = '#140c0a', HALO = '#f6ecd6';
+  let uid = 0;
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const rgbHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const dark = (c, t) => mix(c, '#0d0705', t), light = (c, t) => mix(c, '#ffffff', t);
+
+  const WASH =
+    '<polygon points="104,-10 112,40 100,80 110,120 98,160 108,200 100,250 210,250 210,-10" fill="#0d0705" opacity=".24"/>' +
+    '<polygon points="152,-10 158,60 148,130 158,200 150,250 210,250 210,-10" fill="#0d0705" opacity=".16"/>' +
+    '<polygon points="-10,-10 66,-10 58,60 70,120 58,180 64,250 -10,250" fill="#fff" opacity=".07"/>';
+
+  const VIEWS = {portrait:'0 0 200 240', head:'34 4 132 134', bust:'0 78 200 174', eyes:'62 52 76 66', mouth:'70 90 60 52', nose:'66 70 68 60', spectator:'16 0 168 170', scene:'-6 0 232 240'};
+
+  // one inked polygon: fill, optional clipped wash (+ o.inner shapes clipped to it), mitered outline on top
+  function poly(c, pts, fill, o){
+    o = o || {};
+    const sw = o.sw === undefined ? 4 : o.sw, op = o.op ? ` opacity="${o.op}"` : '';
+    const line = `stroke="${INK}" stroke-width="${sw}" stroke-linejoin="miter" stroke-miterlimit="5"`;
+    if(!o.wash) return `<polygon points="${pts}" fill="${fill}"${op}${sw ? ' ' + line : ''}/>`;
+    const id = `iw${c.id}_${c.n++}`;
+    return `<clipPath id="${id}"><polygon points="${pts}"/></clipPath>` +
+           `<polygon points="${pts}" fill="${fill}"${op}/>` +
+           `<g clip-path="url(#${id})">${WASH}${o.inner || ''}</g>` +
+           (sw ? `<polygon points="${pts}" fill="none" ${line}/>` : '');
+  }
+  const stroke = (d, col, w, extra) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="miter" stroke-linecap="butt"${extra || ''}/>`;
+  const halo = (pts, w) => `<polygon points="${pts}" fill="none" stroke="${HALO}" stroke-width="${w || 9}" stroke-linejoin="miter" opacity=".5"/>`;   // light rim so eyewear reads on any skin tone and at small sizes
+  // local eye coordinates: x grows away from the nose, so one drawing serves both eyes
+  const loc = (cx, cy, side, pts, dx, dy) => pts.map(p => (cx + side * (p[0] + (dx || 0) * side)) + ',' + (cy + p[1] + (dy || 0))).join(' ');
+  const poly2 = a => a.map(p => p.join(',')).join(' ');
+
+  const FACE = {
+    angular: '64,52 100,44 136,52 140,92 122,122 100,134 78,122 60,92',
+    square:  '64,52 100,44 136,52 142,100 136,124 100,132 64,124 58,100',
+    long:    '66,52 100,42 134,52 138,90 126,126 100,142 74,126 62,90',
+    pointed: '64,52 100,44 136,52 140,88 116,124 100,140 84,124 60,88',
+    round:   '64,52 100,44 136,52 142,86 134,114 114,132 100,134 86,132 66,114 58,86'
+  };
+  const BUILD = {slim:[.86, .97], average:[1, 1], broad:[1.16, 1.05], stocky:[1.1, 1.1]};   // [shoulder/neck width, torso height], anchored at the bottom centre
+
+  // front hair, optional back hair (array of polygons), and the style used under a hat
+  const CROP = '58,72 58,42 80,24 120,24 142,42 142,72 134,58 116,50 100,58 84,50 66,58';
+  const SWEPT = '56,76 56,44 80,22 124,20 148,46 142,78 136,58 112,48 86,52 70,66';
+  const WOLF = '54,60 56,38 72,20 100,12 128,20 144,38 146,60 152,72 144,86 138,72 132,58 116,46 100,54 84,46 68,58 62,72 56,86 48,72';
+  const HAIR = {
+    crop:    {F:CROP, tex:'fan'},
+    spiky:   {tex:'spiky', F:'58,72 54,44 68,40 66,14 84,32 100,6 116,32 134,14 132,40 146,44 142,72 134,58 116,50 100,58 84,50 66,58', hat:'crop'},
+    swept:   {tex:'fan', F:SWEPT},
+    middle:  {tex:'fan', F:'56,84 54,46 70,26 100,18 130,26 146,46 144,84 134,66 118,50 100,46 82,50 66,66', B:['50,64 58,36 100,22 142,36 150,64 150,122 134,128 130,96 70,96 66,128 50,122']},
+    mod:     {tex:'fan', F:'52,86 50,50 60,30 80,20 120,20 140,30 150,50 148,86 142,84 140,66 134,58 66,58 60,66 58,84'},
+    pixie:   {tex:'wavy', F:'56,76 54,46 68,28 92,20 116,20 138,30 148,48 144,76 138,66 126,54 104,46 88,52 74,60 66,70', hat:'crop', B:['54,72 50,92 60,96 62,82', '146,72 150,92 140,96 138,82']},
+    wolfS:   {tex:'wavy', F:WOLF, hat:'crop', B:['52,70 44,98 56,106 60,84', '148,70 156,98 144,106 140,84']},
+    shag:    {tex:'wavy', F:'54,74 50,48 62,28 80,14 100,22 120,12 140,28 150,48 146,74 140,60 128,64 118,50 106,60 96,48 84,60 72,52 62,66', hat:'crop',
+              B:['48,64 56,34 100,22 144,34 152,64 156,112 146,126 142,108 136,132 128,112 72,112 64,132 58,108 54,126 44,112']},
+    mohawk:  {tex:'spiky', F:'86,56 82,24 92,6 108,6 118,24 114,56 100,48', hat:'crop'},
+    afro:    {tex:'curly', F:'40,70 36,44 50,22 76,8 100,4 124,8 150,22 164,44 160,70 150,86 144,70 134,60 118,52 100,58 82,52 66,60 56,70 50,86', hat:'crop'},
+    long:    {tex:'fan', F:'58,72 58,42 80,24 120,24 142,42 142,72 130,54 108,40 100,48 92,40 70,54',
+              B:['50,62 58,32 100,20 142,32 150,62 158,150 148,196 130,176 128,132 72,132 70,176 52,196 42,150']},
+    wolfL:   {tex:'wavy', F:WOLF, hat:'crop', B:['46,60 52,30 100,16 148,30 154,60 162,120 152,150 146,134 140,168 130,148 126,132 74,132 70,148 60,168 54,134 48,150 38,120']},
+    bob:     {tex:'fan', F:'56,72 58,40 80,24 120,24 142,40 144,72 142,62 60,62', B:['50,64 58,34 100,22 142,34 150,64 154,124 136,130 130,102 70,102 64,130 46,124']},
+    mullet:  {tex:'wavy', F:'58,72 56,42 74,24 100,18 126,24 144,42 142,72 134,56 116,48 100,56 84,48 66,56',
+              B:['52,64 58,40 100,24 142,40 148,64 150,110 154,150 140,186 126,150 120,112 80,112 74,150 60,186 46,150 50,110']},
+    ponytail:{tex:'fan', F:CROP, B:['112,24 140,18 164,34 172,70 170,120 160,168 150,196 144,160 146,110 140,76 122,56']},
+    braid:   {tex:'fan', F:SWEPT, hat:'crop'},
+    bun:     {tex:'fan', F:CROP},
+    buns:    {tex:'fan', F:CROP}
+  };
+  // where a hair accessory sits for each style (c = clip/pins/bow, t = tie), and the same spots when a hat covers the crown
+  const ANCHOR = {ponytail:{t:[128,32]}, bun:{t:[100,30]}, braid:{t:[147,206]}, mohawk:{c:[100,26]}, afro:{c:[124,26]}, spiky:{c:[118,30]}};
+  const ANCHOR_DEFAULT = {c:[116,34], hat:[142,76]};
+
+  function eyeShape(kind){   // [white, iris, highlight]; local coords
+    switch(kind){
+      case 'wide':   return [[[-8,0],[-4,-6],[5,-6],[9,0],[5,5],[-4,5]],            [[-2,-4.5],[4,-4.5],[5,0],[4,4.5],[-2,4.5]], [[0,-3],[2.5,-3],[2.5,-0.5],[0,-0.5]]];
+      case 'calm':   return [[[-9,0],[-2,-2.5],[9,-1],[6,3],[-3,3.5]],              [[-2,-1.5],[4,-1.5],[4,3],[-2,3]],           [[0,-0.5],[2,-0.5],[2,1],[0,1]]];
+      case 'fierce': return [[[-9,1],[-2,-1],[9,-4],[8,2],[-2,4]],                  [[-2,-1],[4,-2],[4,3],[-2,3.5]],             [[0,0],[2,-0.5],[2,1],[0,1.5]]];
+      case 'spark':  return [[[-9,0],[-5,-7],[5,-7],[10,0],[5,6],[-5,6]],           [[-3,-5],[4,-5],[6,0],[4,5],[-3,5]],         [[-1,-4],[2.5,-4],[2.5,-1],[-1,-1]]];
+      default:       return [[[-9,1],[-3,-4],[9,-2],[7,3],[-3,3]],                  [[-2,-3.5],[3.5,-3],[3.5,2.5],[-2,3]],       [[0,-2],[2,-2],[2,0],[0,0]]];
+    }
+  }
+  function browShape(kind){
+    switch(kind){
+      case 'arched':   return [[-9,2],[0,-5],[11,-1],[10,3],[0,-1],[-9,5]];
+      case 'furrowed': return [[-10,4],[11,-5],[11,-1],[-10,9]];
+      case 'thin':     return [[-10,1],[10,-1],[10,1.5],[-10,3.5]];
+      case 'bushy':    return [[-10,-1],[-2,-5],[11,-3],[11,3],[-2,2],[-10,5]];
+      default:         return [[-10,0],[10,-2],[10,2],[-10,4]];
+    }
+  }
+
+  /* ---- hair: type (straight / wavy / curly) reshapes the silhouette, layered locks give structure, strands and bands give tone ---- */
+  const parsePts = str => str.split(' ').map(p => p.split(',').map(Number));
+  const ptsStr = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const mirrorPts = str => ptsStr(parsePts(str).map(p => [200 - p[0], p[1]]).reverse());
+  // Straight keeps the sharp pointed outline. Wavy turns each edge into an S-wave zigzag. Curly scallops the outline into coils and adds volume.
+  function morph(str, type){
+    if(type === 'straight') return str;
+    const pts = parsePts(str), n = pts.length;
+    let area = 0; for(let i = 0; i < n; i++){ const a = pts[i], b = pts[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+    const sg = area > 0 ? 1 : -1, out = [];
+    for(let i = 0; i < n; i++){
+      const a = pts[i], b = pts[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      out.push(a);
+      if(len < 9) continue;
+      const nx = dy / len * sg, ny = -dx / len * sg, seg = Math.max(2, Math.round(len / (type === 'curly' ? 8 : 10)));
+      if(type === 'wavy'){
+        for(let k = 1; k < seg; k++){ const t = k / seg, off = (k % 2 ? 1 : -1) * (2.2 + (i % 3) * .4); out.push([a[0] + dx * t + nx * off, a[1] + dy * t + ny * off]); }
+      }else{
+        for(let k = 0; k < seg; k++){
+          const t = (k + .5) / seg; out.push([a[0] + dx * t + nx * 4.4, a[1] + dy * t + ny * 4.4]);
+          if(k < seg - 1){ const u = (k + 1) / seg; out.push([a[0] + dx * u - nx * .6, a[1] + dy * u - ny * .6]); }
+        }
+      }
+    }
+    return ptsStr(type === 'curly' ? out.map(p => [100 + (p[0] - 100) * 1.05, 60 + (p[1] - 60) * 1.04]) : out);
+  }
+  const oct = (x, y, r) => { const p = []; for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4 + Math.PI / 8; p.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } return p; };
+  const lk = (pts, fill) => `<polygon points="${pts}" fill="${fill}" stroke="${INK}" stroke-opacity=".72" stroke-width="2" stroke-linejoin="miter"/>`;
+  function leaf(rx, ry, tx, ty, w, bend){   // one pointed lock from the crown down to a sharp tip (bend adds the S of a wave)
+    const dx = tx - rx, dy = ty - ry, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, at = (t, o) => [rx + dx * t + nx * o, ry + dy * t + ny * o];
+    return [at(0, -w / 2), at(.35, -w * .62 + bend), at(.7, -w * .34 - bend), [tx, ty], at(.7, w * .3 - bend), at(.35, w * .55 + bend), at(0, w / 2)];
+  }
+  const LOCKS = {crop:'center', swept:'side', middle:'center', mod:'blunt', pixie:'side', wolfS:'center', shag:'center', long:'center', wolfL:'center', bob:'blunt', mullet:'center', ponytail:'side', braid:'side', bun:'center', buns:'center'};
+  const FRAME = new Set(['swept', 'middle', 'pixie', 'wolfS', 'shag', 'long', 'wolfL', 'ponytail', 'braid', 'bun', 'buns', 'mullet']);
+  // overlapping front locks in alternating tones, drawn inside the front hair shape so the outline stays clean
+  function lockSvg(kind, type, hc){
+    const tones = [light(hc, .1), dark(hc, .16), hc, light(hc, .05), dark(hc, .1)];
+    const list = kind === 'side' ? [[124,24,60,74,18],[122,24,74,72,17],[120,24,88,66,17],[118,24,102,60,16],[116,24,114,56,15]]
+               : kind === 'blunt' ? [70,82,94,106,118,130].map(x => [x,24,x,60,15])
+               : [[98,24,62,72,17],[98,24,72,78,16],[98,24,84,66,15],[102,24,138,72,17],[102,24,128,78,16],[102,24,116,66,15]];
+    let out = '';
+    list.forEach((l, i) => {
+      const bend = type === 'wavy' ? (i % 2 ? 3.4 : -3.4) : 0, tone = tones[i % 5];
+      if(type === 'curly'){
+        const mx = (l[0] + l[2]) / 2, my = (l[1] + l[3]) / 2;
+        out += lk(ptsStr(oct(mx, my, 9)), tone) + lk(ptsStr(oct(l[2], l[3] - 3, 8)), tones[(i + 2) % 5]) + `<polygon points="${ptsStr(oct(l[2], l[3] - 3, 3.6))}" fill="${dark(hc, .4)}" opacity=".6"/>`;
+      }else if(kind === 'blunt'){
+        out += lk(`${l[0] - 7.5},${l[1]} ${l[0] + 7.5},${l[1]} ${l[0] + 6.5 + bend / 2},${l[3]} ${l[0] - 6.5 - bend / 2},${l[3] - 1.5}`, tone);
+      }else out += lk(ptsStr(leaf(l[0], l[1], l[2], l[3], l[4], bend)), tone);
+    });
+    return out;
+  }
+  // strand lines (dark and light pairs), a shadowed root/hairline, darker tips and curved highlight bands
+  function strandSvg(kind, hc, back){
+    const dk = dark(hc, .5), lt = light(hc, .42);
+    let d1 = '', d2 = '';
+    const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    const add = pts => { d1 += path(pts); d2 += path(pts.map(p => [p[0] + 2.6, p[1]])); };
+    const ringPath = (x, y, r) => path(oct(x, y, r).concat([oct(x, y, r)[0]]));
+    if(back){
+      if(kind === 'curly'){ for(let y = 40; y <= 210; y += 15) for(let x = 36; x <= 168; x += 16){ const o = (y / 15 | 0) % 2 ? 8 : 0; d1 += ringPath(x + o, y, 6.2); d2 += ringPath(x + o + 1.6, y, 6.2); } }
+      else for(let x = 36; x <= 164; x += 8){
+        const dx = (x - 100) * .12;
+        add(kind === 'wavy' ? [[x, 24], [x + dx * .2 + 4, 66], [x + dx * .5 - 4, 108], [x + dx * .9 + 4, 150], [x + dx * 1.5 - 3, 190], [x + dx * 1.8, 212]]
+                            : [[x, 24], [x + dx * .3, 80], [x + dx * .7, 140], [x + dx * 1.6, 210]]);
+      }
+      return `<polygon points="30,112 170,112 170,240 30,240" fill="#0d0705" opacity=".16"/><polygon points="30,170 170,170 170,240 30,240" fill="#0d0705" opacity=".14"/><polygon points="58,30 70,30 64,210 52,210" fill="#fff" opacity=".1"/>` +
+        `<path d="${d1}" fill="none" stroke="${dk}" stroke-width="1.5" opacity=".34"/><path d="${d2}" fill="none" stroke="${lt}" stroke-width="1.1" opacity=".26"/>`;
+    }
+    if(kind === 'spiky'){ for(let a = -80; a <= 80; a += 13){ const r = a * Math.PI / 180; add([[100 + Math.sin(r) * 8, 56], [100 + Math.sin(r) * 34, 56 - Math.cos(r) * 26], [100 + Math.sin(r) * 62, 56 - Math.cos(r) * 52]]); } }
+    else if(kind === 'curly'){ for(let y = 18; y <= 86; y += 14) for(let x = 36; x <= 164; x += 16){ const o = (y / 14 | 0) % 2 ? 8 : 0; d1 += ringPath(x + o, y, 5.8); d2 += ringPath(x + o + 1.5, y, 5.8); } }
+    else for(let x = 48; x <= 152; x += 7){
+      const dx = (x - 100) * .55;
+      add(kind === 'wavy' ? [[x, 16], [x + dx * .22 + 4, 34], [x + dx * .45 - 4, 52], [x + dx * .7 + 4, 70], [x + dx, 88]] : [[x, 16], [x + dx * .3, 38], [x + dx * .65, 60], [x + dx, 86]]);
+    }
+    return `<polygon points="40,52 160,52 160,92 40,92" fill="#0d0705" opacity=".16"/><polygon points="40,70 160,70 160,100 40,100" fill="#0d0705" opacity=".12"/>` +
+      `<polygon points="58,40 84,25 118,21 134,28 102,28 76,40" fill="#fff" opacity=".22"/><polygon points="66,50 92,34 116,31 94,41" fill="#fff" opacity=".14"/>` +
+      `<path d="${d1}" fill="none" stroke="${dk}" stroke-width="1.5" opacity=".36"/><path d="${d2}" fill="none" stroke="${lt}" stroke-width="1.1" opacity=".3"/>`;
+  }
+
+  function render(cfg, opts){
+    const c = {id: ++uid, n: 0};
+    const col = (k, id) => colorOf(k, id);
+    const skin = col('skin', cfg.skin), hair = col('hairColor', cfg.hairColor), cloth = col('outfitColor', cfg.outfitColor), eyeC = col('eyeColor', cfg.eyeColor);
+    const hg = col('headgearColor', cfg.headgearColor), ew = col('eyewearColor', cfg.eyewearColor), nk = col('neckgearColor', cfg.neckgearColor), ha = col('hairAccColor', cfg.hairAccColor);
+    const skinD = dark(skin, .38), hairD = dark(hair, .45), hairL = light(hair, .3), clothD = dark(cloth, .35), clothL = light(cloth, .25);
+    const hgD = dark(hg, .38), hgL = light(hg, .32), nkD = dark(nk, .38), nkL = light(nk, .32), haD = dark(ha, .38), haL = light(ha, .32), ewD = dark(ew, .45), ewL = light(ew, .3);
+    const steel = '#8d95a3', steelL = '#b5bcc8', leather = '#3a281c';
+    const P = (pts, fill, o) => poly(c, pts, fill, o);
+    const hat = cfg.headgear !== 'none';
+    const H = HAIR[cfg.hairStyle] || HAIR.crop;
+    const typed = !['spiky', 'mohawk', 'bald'].includes(cfg.hairStyle), hType = cfg.hairStyle === 'afro' ? 'curly' : (typed ? cfg.hairType : 'straight');
+    const frontPts = morph(hat && H.hat ? HAIR[H.hat].F : H.F, hType);
+    const texKind = hType === 'straight' ? ((H.tex === 'spiky' && !hat) ? 'spiky' : 'fan') : hType;
+    const bald = cfg.hairStyle === 'bald';
+    const T = '34,242 38,184 58,160 86,150 114,150 142,160 162,184 166,242';   // shoulders and torso silhouette
+    const [sx, sy] = BUILD[cfg.build] || BUILD.average;
+    const bodyT = ` transform="translate(100,240) scale(${sx},${sy}) translate(-100,-240)"`;
+    const layers = [], L = (name, body, attr) => { if(body) layers.push(`<g data-layer="${name}"${attr || ''}>${body}</g>`); };
+
+    /* 1 backdrop: angular crystal shards and a warm lamp glow */
+    if(!opts.thumb) L('backdrop',
+      '<polygon points="100,-6 154,70 100,196 46,70" fill="#4a3558" opacity=".35"/>' +
+      '<polygon points="20,246 20,150 50,108 82,172 72,246" fill="#35263d" opacity=".7"/>' +
+      '<polygon points="196,246 184,140 160,118 128,182 140,246" fill="#3a2a44" opacity=".7"/>' +
+      '<polygon points="100,24 146,64 100,150 54,64" fill="#e59400" opacity=".10"/>');
+
+    /* 1b flashlight beam (behind the body). It lives in the same rotating group as the arm, so the light follows the hand.
+       The class "prop-sweep" is the hook the scene's animation uses; another style only has to keep that convention. */
+    const FL = 'transform-box:view-box;transform-origin:150px 178px';
+    if(opts.prop === 'flashlight') L('prop-beam',
+      `<defs><linearGradient id="bg${c.id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b8" stop-opacity=".62"/><stop offset=".45" stop-color="#ffe49a" stop-opacity=".2"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>` +
+      `<g transform="translate(180 148) rotate(25)"><polygon points="-9,-47 9,-47 150,-640 -150,-640" fill="url(#bg${c.id})"/><polygon points="-6,-47 6,-47 46,-520 -46,-520" fill="#fff6cf" opacity=".14"/></g>`,
+      ` class="prop-sweep" style="${FL}"`);
+
+    /* 2 back gear: pickaxe over the shoulder, a big pack with bedroll and side pockets behind the shoulders */
+    let back = '';
+    if(cfg.neckgear === 'pickaxe') back += P('132,244 144,244 160,50 148,46', '#8a5a2b', {wash:true}) +
+      P('118,56 142,36 172,28 196,42 184,44 166,42 152,56 140,52 126,62', steel, {wash:true}) +
+      P('146,150 160,148 161,158 147,160', nk, {sw:2.5}) + P('143,190 157,188 158,198 144,200', nk, {sw:2.5});
+    if(cfg.neckgear === 'pack') back +=
+      P('20,152 30,146 32,186 22,188', nkD, {wash:true, sw:3.5}) + P('180,152 170,146 168,186 178,188', nkD, {wash:true, sw:3.5}) +   // side pockets
+      P('28,180 30,124 54,98 146,98 170,124 172,180', nk, {wash:true}) +                                                            // pack body
+      P('44,112 156,112 150,140 50,140', nkD, {wash:true, sw:3.5}) +                                                                  // top flap
+      P('34,92 166,92 166,108 34,108', '#cdb88a', {wash:true}) + P('54,92 62,92 62,108 54,108', leather, {sw:2.5}) + P('138,92 146,92 146,108 138,108', leather, {sw:2.5}) +   // bedroll
+      P('36,150 44,150 44,176 36,176', nkL, {sw:0, op:.5});
+    L('back-gear', back, bodyT);
+
+    /* 3 hair behind the head and shoulders */
+    if(!bald && H.B) L('hair-back', H.B.map(pts => P(morph(pts, hType), hair, {wash:true, inner:strandSvg(hType === 'straight' ? 'straight' : hType, hair, true)})).join(''));
+    if(!hat && cfg.hairStyle === 'bun') L('hair-bun', P('86,26 90,6 110,6 114,26 100,32', hair, {wash:true}));
+    if(!hat && cfg.hairStyle === 'buns') L('hair-bun', P('60,24 66,10 80,10 86,24 80,38 66,38', hair, {wash:true}) + P('114,24 120,10 134,10 140,24 134,38 120,38', hair, {wash:true}));
+
+    /* 4 hood behind the neck, neck */
+    if(cfg.outfit === 'hoodie') L('hood-back', P('68,140 82,124 118,124 132,140 142,172 58,172', clothD, {wash:true}), bodyT);
+    L('neck', P('86,120 114,120 116,154 84,154', skin, {wash:true}) +
+      `<polygon points="86,122 114,122 114,138 100,144 86,138" fill="${dark(skin, .5)}" opacity=".45"/>`, bodyT);
+
+    /* 5 outfit */
+    let o = '';
+    const shirt = mix(cloth, '#e6dcc8', .7);
+    switch(cfg.outfit){
+      case 'vest':
+        o = P(T, shirt, {wash:true}) + P('88,150 112,150 100,172', skin, {sw:3}) +
+          P('52,244 56,184 68,160 86,150 98,176 94,244', cloth, {wash:true}) + P('148,244 144,184 132,160 114,150 102,176 106,244', cloth, {wash:true}) +
+          P('108,196 114,196 114,202 108,202', '#d9c27a', {sw:2.5}) + P('108,216 114,216 114,222 108,222', '#d9c27a', {sw:2.5}) +
+          P('62,214 82,214 82,222 62,222', clothD, {sw:3, wash:true});
+        break;
+      case 'hoodie':
+        o = P(T, cloth, {wash:true}) + P('88,150 112,150 100,172', skin, {sw:3}) +
+          P('68,208 132,208 142,244 58,244', clothD, {wash:true}) +
+          P('92,168 96,168 98,200 94,200', clothL, {sw:2.5}) + P('104,168 108,168 106,200 102,200', clothL, {sw:2.5}) +
+          P('64,150 86,148 98,174 88,180 62,164', cloth, {wash:true}) + P('136,150 114,148 102,174 112,180 138,164', cloth, {wash:true});
+        break;
+      case 'armor':
+        o = P(T, cloth, {wash:true}) +
+          P('72,160 128,160 126,214 100,230 74,214', mix(steel, cloth, .3), {wash:true}) +
+          P('98,162 102,162 102,226 98,226', steelL, {sw:0, op:.55}) +
+          P('78,168 84,168 84,174 78,174', '#2a2f38', {sw:0}) + P('116,168 122,168 122,174 116,174', '#2a2f38', {sw:0}) +
+          P('28,184 36,158 66,148 78,168 62,190 36,194', steel, {wash:true}) + P('172,184 164,158 134,148 122,168 138,190 164,194', steel, {wash:true}) +
+          P('40,170 50,164 56,168 46,176', steelL, {sw:0, op:.6});
+        break;
+      case 'jacket':
+        o = P(T, cloth, {wash:true}) + P('88,150 112,150 108,176 100,184 92,176', dark(cloth, .55), {sw:3}) +
+          P('72,132 88,148 92,178 66,172 62,146', clothD, {wash:true}) + P('128,132 112,148 108,178 134,172 138,146', clothD, {wash:true}) +
+          P('99,184 101,184 101,242 99,242', clothL, {sw:0}) +
+          P('62,206 82,206 82,224 62,224', clothD, {sw:3, wash:true}) + P('118,206 138,206 138,224 118,224', clothD, {sw:3, wash:true});
+        break;
+      case 'tank':
+        o = P('30,244 34,184 56,160 66,166 62,244', skin, {wash:true}) + P('170,244 166,184 144,160 134,166 138,244', skin, {wash:true}) +
+          P('62,166 138,166 134,244 66,244', skin, {wash:true}) +
+          P('66,160 80,150 90,152 90,176 100,184 110,176 110,152 120,150 134,160 132,244 68,244', cloth, {wash:true}) +
+          P('74,206 126,206 126,214 74,214', clothD, {sw:3});
+        break;
+      default:   // overalls
+        o = P(T, shirt, {wash:true}) + P('88,150 112,150 100,168', skin, {sw:3}) +
+          P('70,178 130,178 134,244 66,244', cloth, {wash:true}) +
+          P('68,154 82,150 90,180 72,180', cloth, {wash:true}) + P('132,154 118,150 110,180 128,180', cloth, {wash:true}) +
+          P('86,198 114,198 114,218 86,218', clothD, {wash:true, sw:3}) +
+          P('73,170 80,170 80,176 73,176', '#d9c27a', {sw:2.5}) + P('120,170 127,170 127,176 120,176', '#d9c27a', {sw:2.5});
+    }
+    L('outfit', o, bodyT);
+
+    /* 5b the arm and flashlight in front of the body (scene use) */
+    if(opts.prop === 'flashlight') L('prop-flashlight',
+      P('142,172 162,194 192,166 178,142', cloth, {wash:true}) + P('174,146 195,169 200,163 180,139', clothD, {wash:true, sw:3}) +
+      `<g transform="translate(180 148) rotate(25)">` +
+      P('-7,2 7,2 8,-32 -8,-32', '#8d95a3', {wash:true, sw:3.5}) + P('-12,-32 12,-32 14,-46 -14,-46', '#5a6270', {wash:true, sw:3.5}) +
+      P('-9,-46 9,-46 7,-50 -7,-50', '#fff3b0', {sw:2}) + P('-6,-20 6,-20 6,-17 -6,-17', INK, {sw:0, op:.6}) + P('-6,-12 6,-12 6,-9 -6,-9', INK, {sw:0, op:.6}) +
+      P('-11,8 11,8 12,-12 -12,-12', skin, {wash:true, sw:3.5}) + stroke('M-6 -12 L-6 -4 M0 -12 L0 -4 M6 -12 L6 -4', INK, 2) +
+      `</g>`, ` class="prop-sweep" style="${FL}"`);
+    // a fixed shoulder cap on top of the swinging sleeve hides the joint, so the arm reads as coming from the shoulder and chest
+    if(opts.prop === 'flashlight') L('prop-shoulder', P('134,170 148,158 166,164 170,182 152,196 136,186', cloth, {wash:true}));
+
+    /* 6 neck gear in front of the body (pack straps are wide and stitched so the pack reads from the front too) */
+    let n = '';
+    if(cfg.neckgear === 'scarf') n = P('100,156 126,160 132,214 112,208 104,180', nk, {wash:true}) +
+      P('68,136 100,148 132,136 140,156 100,170 60,156', nk, {wash:true}) + P('60,156 100,170 96,180 64,168', nkD, {wash:true, sw:3}) +
+      P('108,184 128,188 129,196 109,192', nkL, {sw:0, op:.6});
+    if(cfg.neckgear === 'kerchief') n = P('66,138 134,138 100,188', nk, {wash:true}) + P('62,134 138,134 134,144 66,144', nkD, {wash:true}) +
+      P('92,150 97,150 97,155 92,155', nkL, {sw:0}) + P('104,150 109,150 109,155 104,155', nkL, {sw:0}) + P('98,162 103,162 103,167 98,167', nkL, {sw:0});
+    if(cfg.neckgear === 'pack') n = P('58,156 82,150 92,244 62,244', leather, {wash:true}) + P('142,156 118,150 108,244 138,244', leather, {wash:true}) +
+      stroke('M72 160 L80 244 M128 160 L120 244', '#8a6a48', 2, ' stroke-dasharray="6 5"') +
+      P('70,186 130,186 130,194 70,194', leather, {wash:true, sw:3}) + P('92,180 108,180 108,200 92,200', '#b8b2a0', {sw:3}) + P('96,185 104,185 104,195 96,195', nk, {sw:2});
+    if(cfg.neckgear === 'pickaxe') n = P('60,156 72,152 140,216 128,224', leather, {wash:true}) + P('96,184 106,190 102,198 92,192', '#b8b2a0', {sw:3});
+    L('neck-gear', n, bodyT);
+
+    /* 6b braid hangs over the shoulder in front of the body */
+    if(cfg.hairStyle === 'braid'){
+      let b = '';
+      for(let i = 0; i < 5; i++){ const cx = 146 + (i % 2 ? 3 : -3), cy = 112 + i * 20; b += P(`${cx},${cy - 12} ${cx + 11},${cy} ${cx},${cy + 12} ${cx - 11},${cy}`, hair, {wash:true, sw:3.5}); }
+      b += P('140,198 154,198 152,214 142,214', hairD, {wash:true, sw:3});
+      L('hair-braid', b);
+    }
+
+    /* 7 head: ears, face, nose, shading */
+    const noseSvg = () => {
+      const d = dark(skin, .5), sh = dark(skin, .32), hi = light(skin, .32);
+      switch(cfg.nose){
+        case 'button':   return `<polygon points="100,93 105,106 102,108 97,108 95,106" fill="${sh}" opacity=".35"/>` + stroke('M96 106 L99 108 L104 106', d, 2.4) + `<polygon points="97,99 99,98 98,103" fill="${hi}" opacity=".55"/>`;
+        case 'pointed':  return `<polygon points="100,86 104,108 99,110 93,108" fill="${sh}" opacity=".32"/>` + stroke('M100 86 L93 109 L101 110', d, 2.6) + `<polygon points="97,92 99,91 96,104" fill="${hi}" opacity=".5"/>`;
+        case 'wide':     return `<polygon points="100,92 108,106 112,109 88,109 92,106" fill="${sh}" opacity=".3"/>` + stroke('M99 92 L97 105 M88 108 L95 110 L105 110 L112 108', d, 2.6) + `<polygon points="89,106 93,107 91,110" fill="${d}" opacity=".8"/><polygon points="111,106 107,107 109,110" fill="${d}" opacity=".8"/>`;
+        case 'upturned': return `<polygon points="100,94 105,105 103,107 97,107 95,105" fill="${sh}" opacity=".3"/>` + stroke('M99 94 L96 104 L98 106 M104 106 L102 104', d, 2.4) + `<polygon points="96,106 104,106 103,109 97,109" fill="${d}" opacity=".85"/>` + `<polygon points="97,96 99,95 98,101" fill="${hi}" opacity=".5"/>`;
+        default:         return `<polygon points="100,88 103,107 99,108 94,107" fill="${sh}" opacity=".3"/>` + stroke('M99 90 L94 107 L101 108', d, 2.5);
+      }
+    };
+    L('ears', P('60,84 48,90 52,102 61,104', skin, {wash:true}) + P('140,84 152,90 148,102 139,104', skin, {wash:true}));
+    L('face', P(FACE[cfg.headShape] || FACE.angular, skin, {wash:true,
+        inner: `<polygon points="40,104 100,122 160,104 160,160 40,160" fill="${skinD}" opacity=".3"/><polygon points="66,84 76,88 72,98" fill="${light(skin, .35)}" opacity=".4"/>`}) +
+      noseSvg());
+
+    /* 8 expression: eyes (lash line, lid crease, iris ring and depth, catchlights, eyelashes), brows, mouth */
+    let f = '';
+    const look = opts.look || {x:0, y:0}, lx = Math.max(-2, Math.min(2, look.x || 0)), ly = Math.max(-1.5, Math.min(1.5, look.y || 0));
+    const TOPN = {sharp:3, wide:4, calm:3, fierce:3, spark:4};   // how many outline points make up the upper lid
+    const along = (poly, t) => {   // point at fraction t along a polyline
+      const seg = []; let tot = 0;
+      for(let k = 1; k < poly.length; k++){ const d = Math.hypot(poly[k][0] - poly[k - 1][0], poly[k][1] - poly[k - 1][1]); seg.push(d); tot += d; }
+      let want = t * tot;
+      for(let k = 0; k < seg.length; k++){ if(want <= seg[k] || k === seg.length - 1){ const u = seg[k] ? Math.min(1, want / seg[k]) : 0; return [poly[k][0] + (poly[k + 1][0] - poly[k][0]) * u, poly[k][1] + (poly[k + 1][1] - poly[k][1]) * u]; } want -= seg[k]; }
+      return poly[0];
+    };
+    const pathLoc = (cx, cy, side, pts) => 'M' + loc(cx, cy, side, pts).split(' ').join(' L');
+    [[82, -1], [118, 1]].forEach(([cx, side]) => {
+      const [w, i, h] = eyeShape(cfg.eyes), cy = 90, top = w.slice(0, TOPN[cfg.eyes] || 3), lash = cfg.lashes, end = top[top.length - 1];
+      if(opts.blink){
+        f += stroke(pathLoc(cx, cy + 1, side, [[-9,1],[0,2.6],[9,.4]]), INK, 3.6);
+        if(lash !== 'none') f += stroke(pathLoc(cx, cy + 1, side, [[7,1],[9.5,3.6]]) + pathLoc(cx, cy + 1, side, lash === 'subtle' ? [[7,1],[7,1]] : [[1.5,2.6],[2.4,5.4]] ), INK, 1.8);
+      }else{
+        const cid = `ey${c.id}_${c.n++}`;
+        const mxI = i.reduce((t, p) => t + p[0], 0) / i.length, myI = i.reduce((t, p) => t + p[1], 0) / i.length;
+        const grow = (pts, k, dy) => pts.map(p => [mxI + (p[0] - mxI) * k, myI + (p[1] - myI) * k + (dy || 0)]);
+        const iris = grow(i, 1.26);
+        const L2 = pts => loc(cx, cy, side, pts, lx, ly);
+        f += `<clipPath id="${cid}"><polygon points="${loc(cx, cy, side, w)}"/></clipPath>` +
+          `<polygon points="${loc(cx, cy, side, w)}" fill="#f3efe6"/>` +
+          `<g clip-path="url(#${cid})">` +
+            `<polygon points="${L2(iris)}" fill="${eyeC}"/>` +
+            `<polygon points="${L2(grow(i, .82, 1.6))}" fill="${light(eyeC, .4)}" opacity=".5"/>` +
+            `<polygon points="${L2(iris)}" fill="none" stroke="${dark(eyeC, .62)}" stroke-width="1.7"/>` +
+            `<polygon points="${L2(grow(i, .62))}" fill="${dark(eyeC, .88)}"/>` +
+            `<polygon points="${loc(cx, cy, side, top.concat(top.slice().reverse().map(p => [p[0], p[1] + 3.4])))}" fill="#0d0705" opacity=".22"/>` +
+            `<polygon points="${L2(h.map(p => [p[0] * 1.15 - .3, p[1] * 1.15 - .6]))}" fill="#ffffff"/>` +
+            `<polygon points="${L2([[mxI + 1.4, myI + 1.8], [mxI + 3, myI + 1.8], [mxI + 3, myI + 3.4], [mxI + 1.4, myI + 3.4]])}" fill="#ffffff" opacity=".8"/>` +
+          `</g>`;
+        // lower lid (thin), upper lash line (bold, longer with lashes on), lid crease above it
+        f += stroke(pathLoc(cx, cy, side, [end].concat(w.slice(TOPN[cfg.eyes] || 3), [w[0]])), INK, 1.9);
+        f += stroke(pathLoc(cx, cy, side, top.concat([[end[0] + (lash === 'none' ? 1 : 3), end[1] - (lash === 'none' ? .5 : 1.8)]])), INK, lash === 'none' ? 2.6 : 3.4);
+        f += stroke(pathLoc(cx, cy, side, top.map(p => [p[0] * 1.04, p[1] - 3.4])), dark(skin, .55), 1.5, ' opacity=".85"');
+        // eyelashes: flicks that fan outward from the upper lid
+        const spec = {subtle:{ts:[], len:0, flick:4}, defined:{ts:[.55, .75, .92], len:4.6, flick:5}, wispy:{ts:[.18, .34, .5, .66, .82, .95], len:6.4, flick:6.5}}[lash];
+        if(spec){
+          let d = '';
+          spec.ts.forEach((t, k) => { const p = along(top, t), len = spec.len * (.85 + (k % 2) * .25); d += pathLoc(cx, cy, side, [p, [p[0] + (.35 + .7 * t) * len, p[1] - len]]); });
+          d += pathLoc(cx, cy, side, [[end[0] + 1, end[1] - 1], [end[0] + spec.flick, end[1] - spec.flick * .62]]);
+          f += stroke(d, INK, lash === 'wispy' ? 1.4 : 1.9);
+        }
+      }
+      f += P(loc(cx, 74, side, browShape(cfg.brows)), hairD, {sw:1.6});
+    });
+    const mx = 100, my = 116, mp = a => a.map(p => (mx + p[0]) + ',' + (my + p[1])).join(' ');
+    switch(cfg.mouth){
+      case 'grin':    f += P(mp([[-13,-3],[13,-3],[9,7],[-9,7]]), '#1a0c0a', {sw:3}) + P(mp([[-11,-2],[11,-2],[8,2],[-8,2]]), '#f0ebe0', {sw:0}); break;
+      case 'neutral': f += stroke(`M${mx - 9} ${my + 2} L${mx + 9} ${my + 2}`, INK, 3.5); break;
+      case 'smirk':   f += stroke(`M${mx - 10} ${my + 3} L${mx + 2} ${my + 3} L${mx + 11} ${my - 3}`, INK, 3.5); break;
+      case 'open':    f += P(mp([[-8,-3],[8,-3],[10,3],[4,9],[-4,9],[-10,3]]), '#2a0d0d', {sw:3}) + P(mp([[-4,9],[4,9],[2,5],[-2,5]]), '#b04b45', {sw:0}); break;
+      case 'frown':   f += stroke(`M${mx - 10} ${my + 6} L${mx - 4} ${my} L${mx + 4} ${my} L${mx + 10} ${my + 6}`, INK, 3.5); break;
+      default:        f += stroke(`M${mx - 12} ${my - 2} L${mx - 4} ${my + 5} L${mx + 4} ${my + 5} L${mx + 12} ${my - 2}`, INK, 3.5);
+    }
+    L('expression', f);
+
+    /* 9 hair in front */
+    if(!bald){
+      const locks = !hat && LOCKS[cfg.hairStyle] ? lockSvg(LOCKS[cfg.hairStyle], hType, hair) : '';
+      let h = P(frontPts, hair, {wash:true, inner: locks + strandSvg(texKind, hair, false)});
+      if(cfg.hairStyle === 'mohawk' && !hat) h = `<polygon points="62,64 64,46 100,38 136,46 138,64 128,52 100,46 72,52" fill="${hair}" opacity=".4"/>` + h;
+      L('hair-front', h);
+      // tapered locks that frame the face, mirrored left and right; they follow the hair type too
+      if(!hat && FRAME.has(cfg.hairStyle)){
+        const left = morph('64,56 54,78 56,100 65,122 68,94 70,70', hType);
+        L('hair-frame', [left, mirrorPts(left)].map(pts => P(pts, hair, {wash:true, sw:3.2, inner:strandSvg(hType === 'curly' ? 'curly' : hType, hair, true)})).join(''));
+      }
+    }else{
+      L('scalp', P('74,50 96,46 88,54', '#ffffff', {sw:0, op:.25}));
+    }
+    if(hat && !bald) L('hair-tufts', P('58,64 52,86 63,80 64,66', hair, {wash:true, sw:3}) + P('142,64 148,86 137,80 136,66', hair, {wash:true, sw:3}));
+
+    /* 9b hair accessory: detailed pieces in two colours (body + accent); each sits on the hair, or at the temples under a hat.
+       A scrunchie goes where the hair is gathered (ponytail, knot, buns, braid end). */
+    {
+      const an = ANCHOR[cfg.hairStyle] || {}, cpos = hat ? ANCHOR_DEFAULT.hat : (an.c || ANCHOR_DEFAULT.c);
+      const det = col('hairAccDetail', cfg.hairAccDetail), detD = dark(det, .4), detL = light(det, .4);
+      // absolute points from local shape coordinates: rotate, scale, then move to p
+      const T = (p, pts, deg, sc) => { const a = (deg || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), k = sc || 1; return pts.map(q => { const x = q[0] * k, y = q[1] * k; return (p[0] + x * co - y * si).toFixed(1) + ',' + (p[1] + x * si + y * co).toFixed(1); }).join(' '); };
+      const gem = (p, r, deg) => P(T(p, [[0,-r],[r,0],[0,r],[-r,0]], deg), det, {sw:1.8}) + P(T(p, [[0,-r * .5],[r * .5,0],[0,0]], deg), detL, {sw:0, op:.8});
+      const clip = (p, deg, sc) => P(T(p, [[-13,-5],[13,-5],[15,0],[13,5],[-13,5],[-15,0]], deg, sc), ha, {wash:true, sw:3.5}) +
+        stroke('M' + T(p, [[-8,-3]], deg, sc) + ' L' + T(p, [[-8,3]], deg, sc) + ' M' + T(p, [[8,-3]], deg, sc) + ' L' + T(p, [[8,3]], deg, sc), haD, 1.6) + gem(p, 3.6 * (sc || 1), deg);
+      const pin = (p, deg) => P(T(p, [[-13,-1.6],[11,-1.6],[11,1.6],[-13,1.6]], deg), ha, {sw:2}) + P(T(p, [[11,-3.6],[16,0],[11,3.6],[8,0]], deg), det, {sw:1.8});
+      const ruffle = (p, r1, r2) => { const pts = []; for(let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2, r = i % 2 ? r2 : r1; pts.push([Math.cos(a) * r, Math.sin(a) * r * .82]); } return pts; };
+      const scrunchie = (p, k) => P(T(p, ruffle(p, 13, 9.5), 0, k), ha, {wash:true, sw:3.4}) + P(T(p, ruffle(p, 7.5, 5.5), 0, k), haD, {sw:0, op:.8}) +
+        [[-8,-3],[3,-6],[8,2],[-2,6]].map(q => P(T(p, [[q[0] - 1.6,q[1] - 1.6],[q[0] + 1.6,q[1] - 1.6],[q[0] + 1.6,q[1] + 1.6],[q[0] - 1.6,q[1] + 1.6]], 0, k), det, {sw:0})).join('');
+      const bow = p => P(T(p, [[-4,-2],[-24,-12],[-27,0],[-24,12],[-4,2]], 0, .85), ha, {wash:true, sw:3.4}) + P(T(p, [[4,-2],[24,-12],[27,0],[24,12],[4,2]], 0, .85), ha, {wash:true, sw:3.4}) +
+        P(T(p, [[-4,-1],[-17,-6],[-19,0],[-17,6],[-4,1]], 0, .85), haD, {sw:0, op:.7}) + P(T(p, [[4,-1],[17,-6],[19,0],[17,6],[4,1]], 0, .85), haD, {sw:0, op:.7}) +
+        P(T(p, [[-3,5],[-13,22],[-6,20],[-1,9]], 0, .85), ha, {wash:true, sw:3}) + P(T(p, [[3,5],[13,22],[6,20],[1,9]], 0, .85), ha, {wash:true, sw:3}) +
+        P(T(p, [[-5.5,-5.5],[5.5,-5.5],[5.5,5.5],[-5.5,5.5]], 0, .85), haD, {sw:3}) + gem(p, 2.8, 0);
+      const tieAt = an.t || (cfg.hairStyle === 'buns' && !hat ? null : cpos);
+      let a = '';
+      switch(cfg.hairAcc){
+        case 'clip':  a = clip(cpos, hat ? 70 : -10); break;
+        case 'clips': a = hat ? clip([60,78], 80, .85) + clip([140,78], -80, .85) : clip([82,35], -14, .9) + clip([118,35], 14, .9); break;
+        case 'pins':  a = pin([cpos[0], cpos[1] - 1], 28) + pin([cpos[0], cpos[1] + 1], -28); break;
+        case 'bow':   a = bow(cpos); break;
+        case 'charm': {
+          const cx = cpos[0], cy = cpos[1];
+          a = clip(cpos, hat ? 70 : -10, .85) + stroke(`M${cx + 6} ${cy + 5} L${cx + 9} ${cy + 17} L${cx + 7} ${cy + 27}`, detD, 2) +
+            [[cx + 7.5, cy + 11], [cx + 8.2, cy + 21]].map(q => P(T(q, [[-2,-2],[2,-2],[2,2],[-2,2]], 20), det, {sw:1.6})).join('') +
+            P(T([cx + 6, cy + 36], [[0,-9],[7,0],[0,10],[-7,0]], 8), det, {wash:true, sw:3}) + P(T([cx + 6, cy + 36], [[0,-5],[3,0],[0,0],[-3,0]], 8), detL, {sw:0, op:.85});
+          break; }
+        case 'band': if(!hat) a = P('56,60 100,49 144,60 144,64.5 100,53.5 56,64.5', ha, {wash:true, sw:3}) + [76,100,124].map(x => P(`${x - 2.4},${57 - Math.abs(x - 100) * .12} ${x + 2.4},${57 - Math.abs(x - 100) * .12} ${x + 2.4},${61 - Math.abs(x - 100) * .12} ${x - 2.4},${61 - Math.abs(x - 100) * .12}`, det, {sw:1.6})).join(''); break;
+        case 'wide':  if(!hat){
+          let z = ''; for(let x = 60; x <= 140; x += 8) z += (z ? ' L' : 'M') + x + ' ' + (60 - 12 * (1 - Math.abs(x - 100) / 46) + ((x / 8 | 0) % 2 ? 3 : -3)).toFixed(1);
+          a = P('54,56 100,42 146,56 146,70 100,56 54,70', ha, {wash:true, sw:3.5}) + stroke(z, det, 2.2) + stroke('M54 59 L100 45 L146 59', detD, 1.2, ' opacity=".5"'); }
+          break;
+        case 'scrunchie':
+          if(cfg.hairStyle === 'buns' && !hat) a = scrunchie([73,30], .85) + scrunchie([127,30], .85);
+          else a = scrunchie(tieAt || cpos, cfg.hairStyle === 'braid' ? .7 : (an.t ? 1 : .85));
+      }
+      L('hair-accessory', a);
+    }
+
+    /* 10 eyewear: bold frames in the chosen colour with a light rim, drawn over the hair so it always shows */
+    let e = '';
+    const evenodd = (outer, inner, fill) => `<path d="M${outer.replace(/ /g, ' L')} Z M${inner.replace(/ /g, ' L')} Z" fill="${fill}" fill-rule="evenodd" stroke="${INK}" stroke-width="4.5" stroke-linejoin="miter"/>`;
+    switch(cfg.eyewear){
+      case 'goggles':
+        e = halo('65,88 73,76 91,76 99,88 91,104 73,104') + halo('101,88 109,76 127,76 135,88 127,104 109,104') +
+          P('48,82 66,84 66,96 48,94', leather, {sw:3.5}) + P('152,82 134,84 134,96 152,94', leather, {sw:3.5}) + P('98,86 102,86 102,94 98,94', ewD, {sw:3}) +
+          P('65,88 73,76 91,76 99,88 91,104 73,104', ew, {wash:true, sw:4.5}) + P('101,88 109,76 127,76 135,88 127,104 109,104', ew, {wash:true, sw:4.5}) +
+          P('70,88 76,80 88,80 94,88 88,100 76,100', '#8fe0ee', {sw:3, op:.62}) + P('106,88 112,80 124,80 130,88 124,100 112,100', '#8fe0ee', {sw:3, op:.62}) +
+          P('76,82 83,82 78,90 72,90', '#ffffff', {sw:0, op:.7}) + P('112,82 119,82 114,90 108,90', '#ffffff', {sw:0, op:.7});
+        break;
+      case 'glasses':
+        e = halo('62,78 100,78 98,104 66,106') + halo('100,78 138,78 134,106 102,104') +
+          P('48,84 62,84 62,92 48,92', ew, {sw:3.5}) + P('152,84 138,84 138,92 152,92', ew, {sw:3.5}) +
+          `<polygon points="68,84 94,84 93,99 71,100" fill="#d8f2f8" opacity=".42"/><polygon points="106,84 132,84 129,100 107,99" fill="#d8f2f8" opacity=".42"/>` +
+          evenodd('62,78 100,78 98,104 66,106', '68,84 94,84 93,99 71,100', ew) + evenodd('100,78 138,78 134,106 102,104', '106,84 132,84 129,100 107,99', ew) +
+          P('98,82 102,82 102,90 98,90', ew, {sw:3}) + P('72,86 80,86 76,94 70,94', '#ffffff', {sw:0, op:.55}) + P('110,86 118,86 114,94 108,94', '#ffffff', {sw:0, op:.55});
+        break;
+      case 'visor':
+        e = halo('52,76 148,76 142,104 100,110 58,104') +
+          P('44,82 54,80 54,98 44,96', ewD, {sw:3.5}) + P('156,82 146,80 146,98 156,96', ewD, {sw:3.5}) +
+          P('52,76 148,76 142,104 100,110 58,104', dark(ew, .62), {wash:true, sw:4.5}) + P('52,76 148,76 147,83 53,83', ew, {sw:0}) +
+          P('66,86 88,86 78,102 60,102', '#7fd8ea', {sw:0, op:.5}) + P('96,86 106,86 98,104 88,104', '#7fd8ea', {sw:0, op:.38});
+        break;
+      case 'eyepatch':
+        e = halo('62,76 98,74 102,106 66,110') +
+          P('52,66 148,62 148,72 52,78', ew, {wash:true, sw:3.5}) +
+          P('62,76 98,74 102,106 66,110', '#17100d', {wash:true, sw:4.5}) + P('68,82 94,80 96,100 72,104', 'none', {sw:2}) +
+          stroke('M68 82 L94 80 L96 100 L72 104 Z', ew, 2.2) + P('76,86 86,85 88,92 78,94', '#4a3a32', {sw:0, op:.7});
+    }
+    L('eyewear', e);
+
+    /* 11 headgear */
+    let g = '';
+    switch(cfg.headgear){
+      case 'hardhat':
+        g = P('54,64 58,36 80,16 120,16 142,36 146,64 100,56', hg, {wash:true}) + P('93,16 107,16 109,54 91,54', hgL, {sw:3}) +
+          P('44,64 100,56 156,64 152,72 100,66 48,72', hgD, {wash:true}) +
+          P('100,30 114,24 122,34 114,46 100,48 86,46 78,34 86,24', '#ffe9a0', {sw:0, op:.28}) +
+          P('88,30 112,30 114,46 86,46', '#d9d2c0', {sw:3}) + P('93,34 107,34 108,42 92,42', '#fff3b0', {sw:2.5});
+        break;
+      case 'bandana':
+        g = P('150,64 166,78 156,84 146,72', hgD, {wash:true}) + P('56,58 100,48 144,58 144,70 100,62 56,70', hg, {wash:true}) +
+          P('142,56 158,48 166,60 150,68', hgD, {wash:true}) +
+          P('68,60 73,60 73,65 68,65', hgL, {sw:0}) + P('88,56 93,56 93,61 88,61', hgL, {sw:0}) + P('110,57 115,57 115,62 110,62', hgL, {sw:0}) + P('128,60 133,60 133,65 128,65', hgL, {sw:0});
+        break;
+      case 'beanie':
+        g = P('56,66 58,40 80,22 120,22 142,40 144,66 100,58', hg, {wash:true}) + P('90,22 94,10 106,10 110,22', hgL, {wash:true, sw:3}) +
+          P('54,68 100,60 146,68 144,80 100,72 56,80', hgD, {wash:true}) +
+          stroke('M68 66 L68 78 M82 63 L82 75 M96 61 L96 73 M110 62 L110 74 M124 64 L124 76 M136 66 L136 78', INK, 2, ' opacity=".4"');
+        break;
+      case 'flatcap':
+        g = P('56,62 62,36 100,26 138,36 144,62 100,54', hg, {wash:true}) + P('96,26 104,26 104,32 96,32', hgL, {sw:2.5}) +
+          P('52,60 100,52 148,60 162,70 100,66 38,70', hgD, {wash:true}) + stroke('M100 32 L100 54', INK, 2, ' opacity=".4"');
+        break;
+      case 'helm':
+        g = P('52,70 56,38 78,16 122,16 144,38 148,70 138,70 136,50 100,44 64,50 62,70', steel, {wash:true}) +
+          P('95,4 105,4 108,30 92,30', hg, {wash:true}) + P('62,50 138,50 138,58 62,58', dark(steel, .15), {wash:true, sw:3}) +
+          P('96,44 104,44 104,86 96,86', steel, {wash:true, sw:3}) + P('52,70 62,70 66,108 56,100', steel, {wash:true, sw:3}) + P('148,70 138,70 134,108 144,100', steel, {wash:true, sw:3}) +
+          P('70,52 76,52 76,56 70,56', hg, {sw:0}) + P('124,52 130,52 130,56 124,56', hg, {sw:0});
+    }
+    L('headgear', g);
+
+    const vb = VIEWS[opts.view] || VIEWS.portrait;
+    const open = opts.prop ? ';overflow:visible' : '';   // a prop's light beam may leave the picture
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Miner portrait" style="display:block;width:100%;height:100%${open}">${layers.join('')}</svg>`;
+  }
+  registerStyle('inkwash', {label:'Ink and wash', views:VIEWS, render});
+})();
+
+/* =====================================================================
+   UI icons (angular line icons, no emoji)
+   ===================================================================== */
+const ICON = {
+  body:   '<path d="M12 3 L16 6 L16 11 L12 14 L8 11 L8 6 Z"/><path d="M3 21 L5 17 L9 15 L15 15 L19 17 L21 21 Z"/>',
+  face:   '<path d="M6 5 L18 5 L19 13 L14 20 L10 20 L5 13 Z"/><path d="M8 11 L10 11 M14 11 L16 11 M9 16 L15 16"/>',
+  hair:   '<path d="M4 17 L5 7 L9 11 L12 3 L15 11 L19 7 L20 17 Z"/>',
+  outfit: '<path d="M8 4 L4 8 L7 11 L8 10 L8 20 L16 20 L16 10 L17 11 L20 8 L16 4 L14 6 L10 6 Z"/>',
+  gear:   '<path d="M4 18 L4 12 L8 6 L16 6 L20 12 L20 18 Z"/><path d="M10 6 L10 12 L14 12 L14 6"/>',
+  random: '<path d="M3 7 L8 7 L16 17 L21 17 M18 14 L21 17 L18 20 M3 17 L8 17 L10 14 M14 10 L16 7 L21 7 M18 4 L21 7 L18 10"/>',
+  reset:  '<path d="M20 12 L17 6 L10 5 L5 9 L5 15 L10 19 L17 18"/><path d="M4 3 L4 9 L10 9"/>',
+  next:   '<path d="M5 12 L19 12 M13 6 L19 12 L13 18"/>',
+  edit:   '<path d="M4 20 L5 15 L16 4 L20 8 L9 19 Z M14 6 L18 10"/>',
+  close:  '<path d="M5 5 L19 19 M19 5 L5 19"/>'
+};
+const icon = (name, size) => `<svg class="cz-ico" viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt" aria-hidden="true">${ICON[name]}</svg>`;
+
+/* =====================================================================
+   initCustomizerUI: builds the full-screen customizer (stage, tabs, option grid, footer buttons)
+   ===================================================================== */
+function initCustomizerUI(){
+  if(ui) return ui;
+  const root = document.createElement('div');
+  root.id = 'char-overlay';
+  root.className = 'overlay hidden';
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', 'Customize your miner');
+  root.innerHTML =
+    '<div class="cz">' +
+      '<div class="cz-stage">' +
+        '<h2 class="cz-title"></h2>' +
+        '<button type="button" class="cz-cancel hidden">' + icon('close', 18) + '<span>Cancel</span></button>' +
+        '<div class="cz-portrait" id="cz-portrait"></div>' +
+      '</div>' +
+      '<div class="cz-panel">' +
+        '<div class="cz-tabs" role="tablist"></div>' +
+        '<div class="cz-body"></div>' +
+      '</div>' +
+      '<div class="cz-foot">' +
+        '<button type="button" class="cz-btn cz-random">' + icon('random') + '<span>Random</span></button>' +
+        '<button type="button" class="cz-btn cz-reset">' + icon('reset') + '<span>Reset</span></button>' +
+        '<button type="button" class="cz-btn cz-primary"><span class="cz-primary-label">Continue</span>' + icon('next') + '</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(root);
+
+  ui = {
+    root,
+    title: root.querySelector('.cz-title'),
+    portrait: root.querySelector('#cz-portrait'),
+    tabs: root.querySelector('.cz-tabs'),
+    body: root.querySelector('.cz-body'),
+    cancel: root.querySelector('.cz-cancel'),
+    primary: root.querySelector('.cz-primary'),
+    primaryLabel: root.querySelector('.cz-primary-label'),
+    activeTab: CATEGORIES[0].id, mode: 'edit', snapshot: null, refs: []
+  };
+
+  CATEGORIES.forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cz-tab'; b.id = 'cz-tab-' + cat.id; b.dataset.tab = cat.id;
+    b.setAttribute('role', 'tab');
+    b.innerHTML = icon(cat.icon, 22) + '<span>' + cat.label + '</span>';
+    b.addEventListener('click', () => showTab(cat.id));
+    ui.tabs.appendChild(b);
+  });
+
+  root.querySelector('.cz-random').addEventListener('click', () => updateConfig(randomConfig()));
+  root.querySelector('.cz-reset').addEventListener('click', () => updateConfig(DEFAULT_CONFIG));
+  ui.primary.addEventListener('click', closeCustomizer);
+  ui.cancel.addEventListener('click', () => { updateConfig(ui.snapshot || characterConfig); closeCustomizer(true); });
+  root.addEventListener('keydown', e => { if(e.key === 'Escape' && ui.mode === 'edit') ui.cancel.click(); });
+  return ui;
+}
+
+function randomConfig(){
+  const cfg = {}, pick = a => a[Math.floor(Math.random() * a.length)].id;
+  Object.keys(DEFAULT_CONFIG).forEach(k => { cfg[k] = pick(CATALOG[k]); });
+  ['headgear', 'eyewear', 'neckgear'].forEach(k => { if(Math.random() < .35) cfg[k] = 'none'; });   // keep some plain looks in the mix
+  return cfg;
+}
+
+// which overrides a preview tile uses, so a tile shows the option itself and not what happens to be worn on top of it
+function tileConfig(key, id){
+  const cfg = Object.assign({}, characterConfig, {[key]: id});
+  if(key === 'headShape'){ cfg.hairStyle = 'bald'; cfg.headgear = 'none'; cfg.eyewear = 'none'; cfg.hairAcc = 'none'; }
+  if(key === 'hairStyle' || key === 'hairType'){ cfg.headgear = 'none'; cfg.eyewear = 'none'; cfg.hairAcc = 'none'; }
+  if(key === 'hairAcc'){ cfg.headgear = 'none'; cfg.eyewear = 'none'; if(cfg.hairStyle === 'bald') cfg.hairStyle = 'crop'; }
+  if(key === 'eyes' || key === 'lashes' || key === 'brows' || key === 'mouth' || key === 'nose' || key === 'eyewear'){ cfg.headgear = 'none'; if(key !== 'eyewear') cfg.eyewear = 'none'; }
+  if(key === 'build' || key === 'outfit' || key === 'neckgear'){ cfg.headgear = 'none'; }
+  return cfg;
+}
+
+function showTab(tabId){
+  const cat = CATEGORIES.find(c => c.id === tabId) || CATEGORIES[0];
+  ui.activeTab = cat.id;
+  ui.tabs.querySelectorAll('.cz-tab').forEach(b => { const on = b.dataset.tab === cat.id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  ui.body.textContent = '';
+  ui.refs = []; ui.secs = [];
+  cat.sections.forEach(sec => {
+    const wrap = document.createElement('section'), h = document.createElement('h3'), grid = document.createElement('div');
+    wrap.className = 'cz-sec'; h.textContent = sec.label;
+    grid.className = 'cz-grid ' + (sec.type === 'swatch' ? 'cz-swatches' : 'cz-tiles');
+    grid.setAttribute('role', 'radiogroup'); grid.setAttribute('aria-label', sec.label);
+    CATALOG[sec.key].forEach(opt => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cz-opt ' + (sec.type === 'swatch' ? 'cz-sw' : 'cz-tile');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-label', opt.full || opt.label); b.title = opt.full || opt.label;
+      let thumb = null;
+      if(sec.type === 'swatch'){ b.style.setProperty('--sw', opt.color); }
+      else{
+        thumb = document.createElement('span'); thumb.className = 'cz-thumb';
+        const lab = document.createElement('span'); lab.className = 'cz-lab'; lab.textContent = opt.label;
+        b.appendChild(thumb); b.appendChild(lab);
+      }
+      b.addEventListener('click', () => updateConfig({[sec.key]: opt.id}));
+      grid.appendChild(b);
+      ui.refs.push({key:sec.key, id:opt.id, btn:b, thumb, view:sec.view});
+    });
+    wrap.appendChild(h); wrap.appendChild(grid); ui.body.appendChild(wrap);
+    if(sec.when) ui.secs.push({when:sec.when, wrap});
+  });
+  ui.body.scrollTop = 0;
+  refreshPanel();
+}
+
+// update selection marks and preview tiles in place (keeps scroll position and keyboard focus)
+function refreshPanel(){
+  if(!ui) return;
+  (ui.secs || []).forEach(x => { x.wrap.hidden = !x.when(characterConfig); });
+  ui.refs.forEach(r => {
+    const on = characterConfig[r.key] === r.id;
+    r.btn.classList.toggle('on', on); r.btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if(r.thumb) renderCharacter(tileConfig(r.key, r.id), r.thumb, {view:r.view, thumb:true});
+  });
+}
+
+function refreshAll(){
+  if(ui){ renderCharacter(characterConfig, ui.portrait, {view:'portrait'}); refreshPanel(); }
+  const ap = document.getElementById('avatar-portrait');
+  if(ap) renderCharacter(characterConfig, ap, {view:'portrait'});
+}
+
+/* ---------- open / close ---------- */
+function openCustomizer(o){
+  initCustomizerUI();
+  o = o || {};
+  ui.mode = o.mode === 'entry' ? 'entry' : 'edit';
+  ui.snapshot = Object.assign({}, characterConfig);
+  ui.title.textContent = ui.mode === 'entry' ? 'Create your miner' : 'Customize your miner';
+  ui.primaryLabel.textContent = ui.mode === 'entry' ? 'Continue' : 'Save';
+  ui.cancel.classList.toggle('hidden', ui.mode === 'entry');
+  ui.root.classList.remove('hidden');
+  showTab(ui.activeTab);
+  refreshAll();
+  ui.primary.focus({preventScroll:true});
+  document.dispatchEvent(new CustomEvent('character:open', {detail:{mode:ui.mode}}));
+}
+function closeCustomizer(cancelled){
+  if(!ui) return;
+  if(cancelled !== true){ onboarded = true; saveCharacter(); }
+  ui.root.classList.add('hidden');
+  document.dispatchEvent(new CustomEvent('character:close', {detail:{config:characterConfig, cancelled:cancelled === true}}));
+}
+
+/* =====================================================================
+   initAvatarSection: portrait card on the main screen with a Re-customize button
+   ===================================================================== */
+function initAvatarSection(){
+  const menu = document.getElementById('main-menu');
+  if(!menu || document.getElementById('avatar-section')) return;
+  const card = document.createElement('div');
+  card.id = 'avatar-section'; card.className = 'avatar-card';
+  card.innerHTML =
+    '<div class="avatar-in">' +
+      '<button type="button" class="avatar-portrait" id="avatar-portrait" aria-label="Re-customize your miner"></button>' +
+      '<div class="avatar-side">' +
+        '<div class="avatar-kicker">Your miner</div>' +
+        '<div class="avatar-name" id="avatar-name">Miner</div>' +
+        '<svg class="avatar-rule" viewBox="0 0 120 6" aria-hidden="true"><polygon points="0,3 10,0 120,2 108,6"/></svg>' +
+        '<button type="button" class="avatar-btn" id="recustomize-btn">' + icon('edit', 16) + '<span>Re-customize</span></button>' +
+      '</div>' +
+    '</div>';
+  const anchor = menu.querySelector('.name-input');
+  menu.insertBefore(card, anchor || menu.querySelector('#start-btn'));
+  const open = () => openCustomizer({mode:'edit'});
+  card.querySelector('#avatar-portrait').addEventListener('click', open);
+  card.querySelector('#recustomize-btn').addEventListener('click', open);
+  // show the player's name under the portrait (the name field belongs to the game; we only read it)
+  const nameEl = card.querySelector('#avatar-name');
+  const syncName = () => { const f = menu.querySelector('.name-input'), v = f && f.value ? f.value.trim() : ''; nameEl.textContent = v || 'Miner'; };
+  document.addEventListener('input', syncName, true);
+  document.addEventListener('click', () => setTimeout(syncName, 0), true);
+  syncName();
+  renderCharacter(characterConfig, card.querySelector('#avatar-portrait'), {view:'portrait'});
+}
+
+/* =====================================================================
+   initEntryFlow: the customizer is the first thing a new player sees
+   ===================================================================== */
+function initEntryFlow(){
+  if(ALWAYS_OPEN_ON_ENTRY || !onboarded) openCustomizer({mode:'entry'});
+}
+
+/* ---------- boot ---------- */
+window.MineCharacter = {
+  get config(){ return Object.assign({}, characterConfig); },
+  CATALOG, DEFAULT_CONFIG, STYLES, registerStyle, setStyle,
+  initEntryFlow, initAvatarSection, initCustomizerUI, updateConfig, renderCharacter, saveCharacter, loadCharacter, openCustomizer, closeCustomizer
+};
+loadCharacter();
+initCustomizerUI();
+initAvatarSection();
+initEntryFlow();
+})();
+</script>
+<script id="spectator-module">
+/* =====================================================================
+   Mine Blast - in-game spectating character
+   ---------------------------------------------------------------------
+   Draws the player's customized character (through MineCharacter.renderCharacter, so any art style works) in a small
+   spot that sits in empty space on the play screen, and reacts lightly to what happens. It is not interactive
+   (pointer-events: none), never moves the layout, and only listens to the game:* events the game emits.
+   Reactions are expression overrides on a copy of the config (style independent) plus a few CSS motions.
+   ===================================================================== */
+(function(){
+'use strict';
+if(!window.MineCharacter) return;
+const MC = window.MineCharacter;
+
+const MIN_GAP = 40, MAX_H = 84, SIDE_MIN = 120, ROOM_TARGET = 46, TENSE_BELOW = 14, CALM_ABOVE = 20;   // px of free space needed / cells free when the mood changes
+// expression overrides per mood; anything not listed keeps the player's own choice
+const MOODS = {
+  idle:  {},
+  happy: {eyes:'wide',  brows:'arched',   mouth:'smile'},
+  cheer: {eyes:'spark', brows:'arched',   mouth:'open'},
+  tense: {eyes:'wide',  brows:'furrowed', mouth:'frown'},
+  wince: {eyes:'calm',  brows:'furrowed', mouth:'frown'},
+  sad:   {eyes:'calm',  brows:'arched',   mouth:'frown'}
+};
+
+let el = null, body = null, active = false, mood = 'idle', tense = false, moodTimer = 0, blinkTimer = 0, lookTimer = 0, layoutTimer = 0, blinking = false;
+let look = {x:0, y:1};
+
+/* ---------- DOM ---------- */
+function initSpectator(){
+  if(el) return;
+  el = document.createElement('div');
+  el.id = 'spectator'; el.setAttribute('aria-hidden', 'true');
+  body = document.createElement('div'); body.className = 'sp-body';
+  el.appendChild(body); document.body.appendChild(el);
+  document.addEventListener('game:start', () => start());
+  document.addEventListener('game:resume', () => start());
+  document.addEventListener('game:menu', stop);
+  document.addEventListener('game:over', () => { tense = false; stop(); });   // the lose screen has its own character; the spectator steps out
+  document.addEventListener('game:clear', e => onClear(e.detail || {}));
+  document.addEventListener('game:break', () => setMood('wince', 900, 'shake'));
+  document.addEventListener('game:place', e => onPlace(e.detail || {}));
+  document.addEventListener('character:change', () => { if(active) draw(); });
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', () => { setTimeout(layout, 120); setTimeout(layout, 450); });
+  try{ const mq = window.matchMedia('(orientation: landscape)'); (mq.addEventListener ? mq.addEventListener('change', () => { setTimeout(layout, 120); setTimeout(layout, 450); }) : mq.addListener(() => setTimeout(layout, 200))); }catch(_){}
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+  if(!el) return;
+  try{ MC.renderCharacter(Object.assign({}, MC.config, MOODS[mood] || {}), body, {view:'spectator', thumb:true, blink:blinking, look}); }catch(_){}
+}
+
+/* ---------- layout: sit in the largest empty strip beside the play area, resting on the element below it ---------- */
+// Landscape: always inside the green container. On short landscape screens the board is narrower than the container, so the free gutter
+// beside it (under the HUD) is used; on tall landscape screens a strip is opened above the board's top-right corner. Returns false if neither fits.
+const GUTTER_MIN = 76, LAND_TARGET = 72;
+function layoutLandscape(b, hud, board, tray, r){
+  const bd = r(board), hd = r(hud);
+  el.classList.remove('side');
+  const rightRoom = b.right - bd.right, leftRoom = bd.left - b.left, room = Math.max(rightRoom, leftRoom);
+  if(room >= GUTTER_MIN){
+    hud.style.marginBottom = '';
+    const h = Math.min(120, Math.round(room - 16), Math.round(bd.bottom - hd.bottom - 10)), w = Math.round(h * 168 / 170);
+    if(h >= 56){
+      const onRight = rightRoom >= leftRoom, gutterLeft = onRight ? bd.right : b.left;
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.left = Math.round(gutterLeft + (room - w) / 2) + 'px';
+      el.style.top = Math.round(hd.bottom + 6) + 'px';
+      return true;
+    }
+  }
+  const m = parseFloat(hud.style.marginBottom) || 0, g2 = r(tray).top - bd.bottom, slack = 3 * g2 + m;
+  let want = slack / 3 < LAND_TARGET ? Math.max(0, Math.round(1.5 * LAND_TARGET - slack / 2)) : 0;
+  want = Math.max(0, Math.min(want, 60, slack - 20));
+  if(Math.abs(want - m) >= 1) hud.style.marginBottom = want + 'px';
+  const bd2 = r(board), gap = bd2.top - r(hud).bottom;
+  if(gap < MIN_GAP) return false;
+  const h = Math.min(MAX_H, Math.round(gap - 2)), w = Math.round(h * 168 / 170);
+  el.style.width = w + 'px'; el.style.height = h + 'px';
+  el.style.left = Math.round(b.right - w - 14) + 'px';
+  el.style.top = Math.round(bd2.top - h) + 'px';
+  return true;
+}
+
+function layout(){
+  if(!el || !active) return;
+  const q = id => document.getElementById(id);
+  const hud = q('hud'), board = q('board'), tray = q('tray'), controls = q('controls'), box = q('game-container');
+  if(!hud || !board || !tray || !controls || !box) return;
+  const r = e => e.getBoundingClientRect(), b = r(box), sideRoom = Math.max(innerWidth - b.right, b.left);
+  if(innerWidth > innerHeight){ if(layoutLandscape(b, hud, board, tray, r)) el.classList.add('on'); else el.classList.remove('on'); return; }
+  // Narrow screens: if the strip above the board is too thin, move a little of the spare vertical space there
+  // (the game spaces its four rows evenly, so a bigger margin under the HUD only shifts spare room, never adds height).
+  const m = parseFloat(hud.style.marginBottom) || 0, g2 = r(tray).top - r(board).bottom, slack = 3 * g2 + m;
+  let want = 0;
+  if(sideRoom < SIDE_MIN && slack / 3 < ROOM_TARGET) want = Math.min(40, Math.max(0, Math.round(1.5 * ROOM_TARGET - slack / 2)));
+  want = Math.max(0, Math.min(want, slack - 30));   // always leave at least 10px in the other gaps
+  if(Math.abs(want - m) >= 1) hud.style.marginBottom = want + 'px';
+  // gaps between neighbours; "rest" is the element the character leans on
+  const gaps = [
+    {top: r(hud).bottom,   bottom: r(board).top},
+    {top: r(board).bottom, bottom: r(tray).top},
+    {top: r(tray).bottom,  bottom: r(controls).top}
+  ].map(g => Object.assign(g, {size: g.bottom - g.top}));
+  const best = gaps[0].size >= MIN_GAP ? gaps[0] : gaps.slice().sort((a, c) => c.size - a.size)[0];
+  el.classList.remove('side');
+  if(best && best.size >= 70 || (best && best.size >= MIN_GAP && sideRoom < SIDE_MIN)){
+    // sit in the strip between two elements, leaning on the one below
+    const h = Math.min(MAX_H, best.size - 2), w = Math.round(h * 168 / 170);
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.left = Math.round(b.right - w - 14) + 'px';
+    el.style.top = Math.round(best.bottom - h) + 'px';
+  }else if(sideRoom >= SIDE_MIN){
+    // wide screens (iPad landscape): stand right beside the green play area, on a little rock ledge against its edge, level with the bottom of the board
+    // (never floating out in the middle of the empty margin)
+    el.classList.add('side');
+    const h = Math.min(120, Math.round(sideRoom - 24)), w = Math.round(h * 168 / 170), right = innerWidth - b.right >= b.left;
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.left = Math.round(right ? b.right - 4 : b.left - w + 4) + 'px';   // overlaps the container's edge padding a little so it reads as attached
+    el.style.top = Math.round(r(board).bottom - h - 8) + 'px';
+  }else{ el.classList.remove('on'); return; }
+  el.classList.add('on');
+}
+
+/* ---------- moods and motion ---------- */
+function setMood(m, ms, motion){
+  clearTimeout(moodTimer);
+  mood = m;
+  el.classList.remove('hop', 'shake', 'slump');
+  if(motion){ void el.offsetWidth; el.classList.add(motion); }
+  draw();
+  if(ms) moodTimer = setTimeout(() => { el.classList.remove('hop', 'shake'); mood = tense ? 'tense' : 'idle'; if(tense) el.classList.add('shake'); draw(); }, ms);
+}
+function onClear(d){
+  const lines = d.lines || 1, streak = d.streak || 1;
+  if(lines >= 2 || streak >= 3) setMood('cheer', 1100, 'hop');
+  else setMood('happy', 800, 'hop');
+}
+function onPlace(d){
+  if(!active || typeof d.free !== 'number') return;
+  const was = tense;
+  if(!tense && d.free < TENSE_BELOW) tense = true;
+  else if(tense && d.free >= CALM_ABOVE) tense = false;
+  if(tense !== was && mood !== 'cheer' && mood !== 'happy'){
+    clearTimeout(moodTimer); el.classList.remove('hop', 'shake', 'slump');
+    mood = tense ? 'tense' : 'idle'; if(tense) el.classList.add('shake');
+    draw();
+  }
+}
+
+/* idle life: an occasional blink and a glance around the board (small timers, stopped when the game is not running) */
+function schedule(){
+  clearTimeout(blinkTimer); clearTimeout(lookTimer);
+  const blink = () => {
+    if(!active) return;
+    blinking = true; draw();
+    setTimeout(() => { blinking = false; if(active) draw(); }, 130);
+    blinkTimer = setTimeout(blink, 2600 + Math.random() * 3200);
+  };
+  const glance = () => {
+    if(!active) return;
+    look = [{x:0, y:1}, {x:-1.6, y:1}, {x:1.6, y:.6}, {x:-1, y:1.4}][Math.floor(Math.random() * 4)];
+    if(mood === 'idle') draw();
+    lookTimer = setTimeout(glance, 1800 + Math.random() * 2600);
+  };
+  blinkTimer = setTimeout(blink, 2200); lookTimer = setTimeout(glance, 1500);
+}
+function start(){
+  initSpectator(); active = true; tense = false; mood = 'idle'; blinking = false; look = {x:0, y:1};
+  el.classList.remove('hop', 'shake', 'slump');
+  draw(); schedule();
+  const gc = document.getElementById('game-container'); if(gc) gc.classList.add('sp-room');   // on short screens the game makes a little room above the board
+  clearInterval(layoutTimer); layoutTimer = setInterval(layout, 1500);                          // keeps the spot correct if the browser bars or the window change
+  requestAnimationFrame(() => requestAnimationFrame(layout));   // after the game has laid out the new run
+  setTimeout(layout, 400);
+}
+function stop(){
+  active = false; clearTimeout(moodTimer); clearTimeout(blinkTimer); clearTimeout(lookTimer); clearInterval(layoutTimer);
+  const gc = document.getElementById('game-container'); if(gc) gc.classList.remove('sp-room');
+  const hd = document.getElementById('hud'); if(hd) hd.style.marginBottom = '';
+  if(el) el.classList.remove('on', 'hop', 'shake', 'slump');
+}
+
+initSpectator();
+window.MineSpectator = {start, stop, layout, setMood};
+})();
+</script>
+<script id="music-module">
+/* =====================================================================
+   Mine Blast - gameplay music
+   ---------------------------------------------------------------------
+   One fitting sound per area, all synthesised with Web Audio (no files):
+   - Main / Menu ........ the game's existing ambient pad (unchanged)
+   - Avatar / Profile ... "Velvet Lounge", a relaxed swing jazz track (customizer screen: first-time entry and Re-customize)
+   - In-Game ............ Drill Rush, Gem Run and Deep Dive (active expeditions only)
+   A "Gameplay Music" button in Settings picks Auto (rotates), a specific track, or Off (ambient keeps playing in-game).
+   Everything follows the game's Music on/off switch; gameplay ducks under pause/settings. Uses the game:* and character:* events.
+   ===================================================================== */
+(function(){
+'use strict';
+const KEY = 'mineblast:gameTrack';
+const VOL = .17;
+
+// bars: root = bass note, c = chord tones (MIDI). Patterns are 16 steps per bar (x = hit, X = accent, . = rest).
+const TRACKS = {
+  drill: {name:'Drill Rush', bpm:148,
+    bars:[{r:45, c:[57,60,64]}, {r:41, c:[53,57,60]}, {r:48, c:[55,60,64]}, {r:43, c:[55,59,62]}],
+    k:'x...x...x...x...', s:'....x.......x...', h:'x.x.x.x.x.x.x.x.', o:'..x.......x.....',
+    bass:'x.x.x.x.x.x.x.x.', bassJump:[6, 14], arp:[0,1,2,1,0,1,2,1,0,1,2,3,2,1,0,1], bassType:'sawtooth'},
+  gem: {name:'Gem Run', bpm:126,
+    bars:[{r:38, c:[62,66,69]}, {r:45, c:[61,64,69]}, {r:47, c:[62,66,71]}, {r:43, c:[62,67,71]}],
+    k:'x...x...x...x...', s:'....x.......x...', h:'x.x.x.x.x.x.x.x.', o:'..x...x...x...x.',
+    bass:'..x...x...x...x.', bassJump:[], stabs:[0, 6, 10], bassType:'sawtooth',
+    lead:[[74,0,76,0,78,0,81,0,78,0,76,0,74,0,0,0], [76,0,78,0,81,0,83,0,81,0,78,0,76,0,0,0], [74,0,78,0,83,0,81,0,78,0,74,0,78,0,0,0], [71,0,74,0,78,0,76,0,74,0,71,0,74,0,76,78]], leadType:'sawtooth'},
+  dive: {name:'Deep Dive', bpm:108,
+    bars:[{r:40, c:[64,67,71]}, {r:36, c:[64,67,72]}, {r:43, c:[62,67,71]}, {r:38, c:[62,66,69]}],
+    k:'x..x..x...x.x...', s:'....x.......x...', h:'x.x.xxx.x.x.xxx.', o:'',
+    bass:'x..x..x.x..x..x.', bassJump:[8], stabs:[4, 10, 14], bassType:'square',
+    lead:[[76,0,0,79,0,81,0,0,83,0,81,0,79,0,76,0]], leadType:'triangle'}
+};
+const ORDER = ['drill', 'gem', 'dive'];
+
+// Avatar / profile screen: slow swing jazz on a triplet grid (3 steps per beat). Warm electric piano, walking upright bass,
+// soft brushes and a gentle flute line - sine/triangle voices only, low-passed, nothing bright or beepy.
+const LOUNGE = {name:'Velvet Lounge', bpm:76, sub:3, vol:1.6, jazz:true,
+  chords:[{pc:0, third:4, v:[64,67,71,74]}, {pc:9, third:3, v:[60,64,67,71]}, {pc:2, third:3, v:[65,69,72,76]}, {pc:7, third:4, v:[65,71,74,76]},
+          {pc:4, third:3, v:[67,71,74,76]}, {pc:9, third:4, v:[64,67,73,76]}, {pc:2, third:3, v:[65,69,72,76]}, {pc:7, third:4, v:[62,65,71,74]}],
+  comp:[[0, 5], [2, 8]],   // "Charleston" comping, alternating bars
+  mel:[[[0,79,5],[6,76,3],[9,74,3]], [[0,72,6],[6,76,3],[9,79,3]], [[0,77,5],[6,76,3],[9,74,3]], [[0,76,6],[6,74,3],[9,71,3]],
+       [[2,79,3],[5,76,3],[9,74,3]], [[0,73,6],[6,76,3],[9,79,3]], [[0,77,3],[3,76,3],[6,74,6]], [[0,71,9]]]};
+const ALL = Object.assign({lounge: LOUNGE}, TRACKS);
+const CHOICES = ['auto', 'drill', 'gem', 'dive', 'off'];
+
+let choice = 'auto', lastTrack = '', gameActive = false, ducked = false, customizerOpen = false;
+let run = null;       // {id, T, bus, step, next, timer}
+let noise = null;
+
+const hasGame = () => typeof audio === 'function' && typeof musicOn !== 'undefined';
+const load = () => { try{ const v = localStorage.getItem(KEY); if(CHOICES.includes(v)) choice = v; }catch(_){} };
+const save = () => { try{ localStorage.setItem(KEY, choice); }catch(_){} };
+const label = () => 'Gameplay Music: ' + (choice === 'auto' ? 'Auto' : choice === 'off' ? 'Off' : TRACKS[choice].name);
+
+/* ---------- instruments ---------- */
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function noiseBuf(c){
+  if(noise && noise.sampleRate === c.sampleRate) return noise;
+  noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return noise;
+}
+function tone(c, out, type, m, t, dur, vol, o){
+  o = o || {};
+  const osc = c.createOscillator(), g = c.createGain();
+  osc.type = type; osc.frequency.value = hz(m); if(o.det) osc.detune.value = o.det;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  let node = osc;
+  if(o.lp){ const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(o.lp, t); f.frequency.exponentialRampToValueAtTime(Math.max(160, o.lp * (o.sweep || .35)), t + dur); osc.connect(f); node = f; }
+  node.connect(g); g.connect(out); osc.start(t); osc.stop(t + dur + .05);
+}
+function hit(c, out, t, o){   // filtered noise burst
+  const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = noiseBuf(c); f.type = o.type; f.frequency.value = o.freq; if(o.q) f.Q.value = o.q;
+  g.gain.setValueAtTime(o.vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + o.dur);
+  src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + o.dur + .02);
+}
+function kick(c, out, t){
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+  g.gain.setValueAtTime(.95, t); g.gain.exponentialRampToValueAtTime(.001, t + .26);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + .3);
+}
+const snare = (c, out, t, v) => { hit(c, out, t, {type:'bandpass', freq:1900, q:.8, vol:.38 * (v || 1), dur:.16}); tone(c, out, 'triangle', 55, t, .1, .18 * (v || 1)); };
+const hat = (c, out, t, open, acc) => hit(c, out, t, {type:'highpass', freq:7500, vol:(acc ? .15 : .1), dur:open ? .17 : .04});
+
+// jazz voices
+const epiano = (c, out, m, t, dur, vol) => { tone(c, out, 'sine', m, t, dur, vol, {lp:2600, sweep:.6, a:.004}); tone(c, out, 'sine', m + 12, t, dur * .5, vol * .28, {a:.003}); };
+const upright = (c, out, m, t, dur, vol) => { tone(c, out, 'sine', m, t, dur, vol, {lp:620, sweep:.5, a:.012}); tone(c, out, 'triangle', m, t, dur * .6, vol * .4, {lp:520, a:.012}); };
+const flute = (c, out, m, t, dur, vol) => { tone(c, out, 'sine', m, t, dur, vol, {a:.07, lp:2200, det:4}); tone(c, out, 'sine', m, t, dur, vol * .7, {a:.07, lp:2200, det:-4}); };
+function softKick(c, out, t){
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(48, t + .14);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .24);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + .28);
+}
+// walking bass: root, third, fifth, then a chromatic step into the next chord's root; kept in a warm low register (MIDI 34-53)
+function walk(T, i){
+  const ch = T.chords[i % T.chords.length], nx = T.chords[(i + 1) % T.chords.length], root = 36 + ch.pc;
+  const fit = n => { while(n > 52) n -= 12; while(n < 34) n += 12; return n; };
+  return [root, root + ch.third, root + 7, 36 + nx.pc - 1].map(fit);
+}
+function playJazz(c, r, t){
+  const T = r.T, out = r.bus, st = r.step, bar = Math.floor(st / 12), s = st % 12, bi = bar % T.chords.length, ch = T.chords[bi], cycle = Math.floor(bar / T.chords.length);
+  const stepDur = 60 / T.bpm / 3, beat = s / 3;
+  if(s % 3 === 0){
+    upright(c, out, walk(T, bi)[beat], t, .72, .26);
+    softKick(c, out, t);
+  }
+  if([0, 3, 5, 6, 9, 11].includes(s)) hit(c, out, t, {type:'bandpass', freq:5200, q:.6, vol:s % 3 === 0 ? .03 : .02, dur:.14});   // soft ride
+  if(s === 3 || s === 9) hit(c, out, t, {type:'bandpass', freq:2200, q:.5, vol:.045, dur:.17});                                       // brush on 2 and 4
+  if(T.comp[bar % 2].includes(s)) ch.v.forEach((m, i) => epiano(c, out, m, t + i * .012, .85, .05));
+  if(s === 0) ch.v.forEach(m => tone(c, out, 'sine', m - 12, t, stepDur * 11, .02, {a:.5, lp:900}));                                   // warm pad under the chord
+  if(cycle % 2 === 1){ const n = T.mel[bi].find(x => x[0] === s); if(n) flute(c, out, n[1], t, n[2] * stepDur * .95, .05); }          // melody on every second pass
+}
+
+/* ---------- sequencer ---------- */
+function playStep(c, r, t){
+  if(r.T.jazz) return playJazz(c, r, t);
+  const T = r.T, out = r.bus, st = r.step, bar = Math.floor(st / 16), s = st % 16, ch = T.bars[bar % T.bars.length];
+  const on = (pat, i) => pat && pat[i] && pat[i] !== '.';
+  const fill = bar % 4 === 3 && s >= 12;   // snare roll at the end of every fourth bar
+  if(on(T.k, s) && !(fill && s >= 14)) kick(c, out, t);
+  if(fill) snare(c, out, t, .5 + (s - 12) * .2); else if(on(T.s, s)) snare(c, out, t);
+  if(on(T.h, s)) hat(c, out, t, false, s % 4 === 2);
+  if(on(T.o, s)) hat(c, out, t, true, true);
+  if(on(T.bass, s)) tone(c, out, T.bassType, ch.r + (T.bassJump.includes(s) ? 12 : 0), t, .2, .2, {lp:900, sweep:.3, a:.004});
+  if(T.arp){ const i = T.arp[s], m = ch.c[i % 3] + (i >= 3 ? 12 : 0) + 12; tone(c, out, 'square', m, t, .13, .06, {lp:3600, sweep:.5}); }
+  if(T.stabs && T.stabs.includes(s)) ch.c.forEach(m => tone(c, out, 'sawtooth', m, t, .16, .035, {lp:2600, sweep:.4, det:s % 2 ? 6 : -6}));
+  if(T.lead){ const m = T.lead[bar % T.lead.length][s]; if(m){ tone(c, out, T.leadType, m, t, .2, .075, {lp:3200, sweep:.5, det:-5}); tone(c, out, T.leadType, m, t, .2, .06, {lp:3200, sweep:.5, det:5}); } }
+}
+function tick(){
+  if(!run) return;
+  // the game's own ambient pad must not run on top of an active gameplay track (it can restart on the first touch or on the Music switch)
+  try{ if(typeof music !== 'undefined' && music) stopMusic(); }catch(_){}
+  if(!hasGame() || !musicOn){ stopTrack(); return; }
+  const c = audio(), spb = 60 / run.T.bpm / (run.T.sub || 4);
+  if(run.next < c.currentTime - .5) run.next = c.currentTime + .05;   // after a long stall, resync instead of bursting
+  while(run.next < c.currentTime + .28){ playStep(c, run, run.next); run.next += spb; run.step++; }
+}
+function startTrack(id){
+  if(run || !hasGame() || !ALL[id]) return;
+  try{
+    const T = ALL[id], c = audio(), bus = c.createGain(), comp = c.createDynamicsCompressor(), vol = VOL * (T.vol || 1);
+    comp.threshold.value = T.jazz ? -22 : -16; comp.ratio.value = T.jazz ? 2.5 : 4; comp.attack.value = .004; comp.release.value = .12;
+    bus.gain.setValueAtTime(0, c.currentTime); bus.gain.linearRampToValueAtTime(ducked ? vol * .4 : vol, c.currentTime + (T.jazz ? 1.6 : .9));
+    let tail = null;
+    if(T.jazz){ tail = c.createBiquadFilter(); tail.type = 'lowpass'; tail.frequency.value = 6000; bus.connect(tail); tail.connect(comp); }   // rounds off anything bright
+    else bus.connect(comp);
+    comp.connect(c.destination);
+    run = {id, T, bus, comp, tail, vol, step:0, next:c.currentTime + .12, timer:setInterval(tick, 40)};
+    if(!T.jazz) lastTrack = id;
+  }catch(_){ run = null; }
+}
+function stopTrack(){
+  if(!run) return;
+  const r = run; run = null; clearInterval(r.timer);
+  try{ const t = audio().currentTime; r.bus.gain.cancelScheduledValues(t); r.bus.gain.setValueAtTime(r.bus.gain.value, t); r.bus.gain.linearRampToValueAtTime(0, t + (r.T.jazz ? 1.2 : .6)); setTimeout(() => { try{ r.bus.disconnect(); if(r.tail) r.tail.disconnect(); r.comp.disconnect(); }catch(_){} }, 1500); }catch(_){}
+}
+function pickTrack(){
+  if(choice !== 'auto') return choice;
+  const others = ORDER.filter(t => t !== lastTrack);
+  return others[Math.floor(Math.random() * others.length)];
+}
+
+/* ---------- which music should be playing right now ---------- */
+const ctxReady = () => typeof ctx !== 'undefined' && !!ctx;   // the game creates its AudioContext on the first touch; never create one earlier
+let armed = false;
+function armFirstGesture(){
+  if(armed) return; armed = true;
+  ['pointerdown', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => setTimeout(sync, 60), {once:true}));   // runs after the game's own first-touch handler
+}
+function sync(){
+  if(!hasGame()) return;
+  // area -> music: in-game tracks during a run, the jazz track on the avatar/customizer screen, otherwise the game's ambient pad
+  const mode = !musicOn ? '' : gameActive ? (choice !== 'off' ? 'game' : '') : customizerOpen ? 'jazz' : '';
+  const keep = run && ((mode === 'game' && !run.T.jazz) || (mode === 'jazz' && run.T.jazz));
+  if(run && !keep) stopTrack();
+  if(!run && mode){
+    if(!ctxReady()){ armFirstGesture(); return; }
+    try{ if(music) stopMusic(); }catch(_){}
+    startTrack(mode === 'jazz' ? 'lounge' : pickTrack());
+  }
+  if(!run && !mode && musicOn && !gameActive){ try{ startMusic(); }catch(_){} }    // menus and game over: back to the ambient pad
+  else if(!run && !mode && musicOn && gameActive){ try{ startMusic(); }catch(_){} }  // gameplay music set to Off: ambient keeps playing
+}
+function setDuck(on){
+  ducked = on;
+  if(run){ try{ const c = audio(); run.bus.gain.setTargetAtTime(on ? run.vol * .4 : run.vol, c.currentTime, .15); }catch(_){} }
+}
+
+/* ---------- settings button and wiring ---------- */
+function initGameplayMusic(){
+  load();
+  const music = document.getElementById('music-btn');
+  if(music && !document.getElementById('track-btn')){
+    const b = document.createElement('button');
+    b.id = 'track-btn'; b.type = 'button'; b.textContent = label();
+    music.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', () => {
+      choice = CHOICES[(CHOICES.indexOf(choice) + 1) % CHOICES.length]; save(); b.textContent = label();
+      if(run) stopTrack();            // switch to the new choice right away
+      setTimeout(sync, 650);
+    });
+    music.addEventListener('click', () => setTimeout(sync, 0));
+  }
+  document.addEventListener('game:start',  () => { gameActive = true;  if(run) stopTrack(); setTimeout(sync, 0); setTimeout(sync, 120); });
+  document.addEventListener('game:resume', () => { gameActive = true;  setTimeout(sync, 0); });
+  document.addEventListener('game:over',   () => { gameActive = false; setTimeout(sync, 0); });
+  document.addEventListener('game:menu',   () => { gameActive = false; setTimeout(sync, 0); });
+  document.addEventListener('character:open',  () => { customizerOpen = true;  setTimeout(sync, 0); });
+  document.addEventListener('character:close', () => { customizerOpen = false; setTimeout(sync, 0); });
+  const cz = document.getElementById('char-overlay');
+  if(cz && !cz.classList.contains('hidden')) customizerOpen = true;    // the first-time entry screen is already open when this script loads
+  if(customizerOpen) armFirstGesture();
+  // quieter under the pause and settings screens
+  const watch = ['pause-menu', 'settings-overlay'].map(id => document.getElementById(id)).filter(Boolean);
+  const check = () => setDuck(gameActive && watch.some(e => !e.classList.contains('hidden')));
+  const mo = new MutationObserver(check); watch.forEach(e => mo.observe(e, {attributes:true, attributeFilter:['class']}));
+  document.addEventListener('visibilitychange', () => { if(document.hidden) setDuck(true); else check(); });
+}
+
+initGameplayMusic();
+// Renders a track offline for a number of bars and reports its loudness and how much of it is high-pitched (used to check the sound design)
+async function renderOffline(id, bars){
+  const T = ALL[id], rate = 22050, sub = T.sub || 4, stepsPerBar = 4 * sub, secs = bars * stepsPerBar * 60 / T.bpm / sub + 1.5;
+  const c = new OfflineAudioContext(1, Math.ceil(rate * secs), rate), bus = c.createGain(), comp = c.createDynamicsCompressor();
+  comp.threshold.value = T.jazz ? -22 : -16; comp.ratio.value = T.jazz ? 2.5 : 4; bus.gain.value = VOL * (T.vol || 1);
+  if(T.jazz){ const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000; bus.connect(lp); lp.connect(comp); } else bus.connect(comp);
+  comp.connect(c.destination);
+  const r = {T, bus, step:0}, spb = 60 / T.bpm / sub;
+  for(let i = 0; i < bars * stepsPerBar; i++){ r.step = i; playStep(c, r, i * spb + .05); }
+  const d = (await c.startRendering()).getChannelData(0);
+  let peak = 0, e = 0, ed = 0; for(let i = 1; i < d.length; i++){ peak = Math.max(peak, Math.abs(d[i])); e += d[i] * d[i]; const x = d[i] - d[i - 1]; ed += x * x; }
+  return {peak, rms:Math.sqrt(e / d.length), brightness:Math.sqrt(ed / Math.max(e, 1e-12))};   // brightness: ~0.1 is mellow, 1+ is buzzy
+}
+window.MineMusic = {TRACKS, LOUNGE, renderOffline, sync, get choice(){ return choice; }, get running(){ return run ? run.id : ''; }};
+})();
+</script>
+<script id="scene-module">
+/* =====================================================================
+   Mine Blast - cave-in lose scene
+   ---------------------------------------------------------------------
+   Fills the lose screen (#gameover-overlay, markup and CSS live with the game) when a run ends: the headline and subline,
+   a shower of falling rock, drifting dust motes, and the player's own character (through MineCharacter.renderCharacter,
+   so any art style works) holding a flashlight whose beam sweeps the cave. Listens to the game:* events only.
+   The "prop: flashlight" option and the "prop-sweep" class are the contract a future art style has to provide.
+   ===================================================================== */
+(function(){
+'use strict';
+const MC = window.MineCharacter;
+if(!MC) return;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const TITLES = {shallow:'Trapped Below', deep:'Cut Off in the Deep'};
+const SUB = 'Out of moves underground. The tunnel sealed behind you.';
+const DEEP_FROM = 3000;   // metres: from the second depth band down the headline changes
+
+function rockShape(){   // an angular, slightly irregular rock outline for clip-path
+  const n = 6 + Math.floor(Math.random() * 2), pts = [];
+  for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + rnd(-.25, .25), r = rnd(38, 50); pts.push((50 + Math.cos(a) * r).toFixed(0) + '% ' + (50 + Math.sin(a) * r * .9).toFixed(0) + '%'); }
+  return 'polygon(' + pts.join(',') + ')';
+}
+function buildRocks(){
+  const box = $('cv-rocks'); if(!box) return;
+  box.textContent = '';
+  // most of the falling rock crashes through and settles into dust; a few stay in the rubble along the bottom edge, behind the buttons
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement('i'), w = rnd(20, 60), keep = i >= 10;
+    e.className = keep ? '' : 'gone';
+    e.style.cssText = `--l:${rnd(keep ? 52 : 4, 96).toFixed(0)}%;--b:${keep ? rnd(-1, 4).toFixed(1) : rnd(2, 70).toFixed(1)}vh;--w:${w.toFixed(0)}px;--h:${(w * rnd(.6, .95)).toFixed(0)}px;--cp:${rockShape()};--t:${rnd(.55, .9).toFixed(2)}s;--d:${(i * .05 + rnd(0, .35)).toFixed(2)}s;--r:${rnd(-200, 200).toFixed(0)}deg`;
+    box.appendChild(e);
+  }
+}
+function buildMotes(){
+  const box = $('cv-motes'); if(!box) return;
+  box.textContent = '';
+  for(let i = 0; i < 16; i++){
+    const e = document.createElement('i');
+    e.style.cssText = `--l:${rnd(8, 92).toFixed(0)}%;--tp:${rnd(24, 82).toFixed(0)}%;--t:${rnd(2.6, 5).toFixed(1)}s;--d:${rnd(1.2, 4).toFixed(1)}s`;
+    box.appendChild(e);
+  }
+}
+function drawCharacter(){
+  const box = $('cv-char'); if(!box) return;
+  // a worried, wide-eyed look, glancing along the beam
+  const cfg = Object.assign({}, MC.config, {eyes:'wide', brows:'furrowed', mouth:'frown'});
+  try{ MC.renderCharacter(cfg, box, {view:'scene', prop:'flashlight', thumb:true, look:{x:1.8, y:-1.2}}); }catch(_){ box.textContent = ''; }
+}
+function show(){
+  const ov = $('gameover-overlay'); if(!ov) return;
+  const depth = parseInt(($('go-depth') || {}).textContent, 10) || 0;
+  if($('go-title')) $('go-title').textContent = depth >= DEEP_FROM ? TITLES.deep : TITLES.shallow;
+  if($('go-sub')) $('go-sub').textContent = SUB;
+  buildRocks(); buildMotes(); drawCharacter();
+  // restart the one-shot entrance animations every time the screen opens
+  const parts = ov.querySelectorAll('.cv-banner, .cv-banner *, .cv-dock, .cv-actions button, .cv-vig, .cv-dust, .cv-ceil');
+  parts.forEach(e => { e.style.animation = 'none'; });
+  void ov.offsetWidth;
+  parts.forEach(e => { e.style.animation = ''; });
+  // the board itself shakes under the cave-in, then stays visible through the translucent cave
+  const box = $('game-container');
+  if(box){ box.classList.remove('cv-quake'); void box.offsetWidth; box.classList.add('cv-quake'); setTimeout(() => box.classList.remove('cv-quake'), 700); }
+}
+function hide(){ const box = $('game-container'); if(box) box.classList.remove('cv-quake'); const c = $('cv-char'); if(c) c.textContent = ''; }
+
+document.addEventListener('game:over', show);
+['game:start', 'game:resume', 'game:menu'].forEach(ev => document.addEventListener(ev, hide));
+document.addEventListener('character:change', () => { const ov = $('gameover-overlay'); if(ov && !ov.classList.contains('hidden')) drawCharacter(); });
+window.MineScene = {show, hide};
+})();
 </script>
 </body>
 </html>
