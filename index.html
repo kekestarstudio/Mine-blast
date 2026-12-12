@@ -196,6 +196,7 @@ button:disabled{opacity:.45;cursor:default}
 .lb-row span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-row.h{color:#a19588;font-size:.7rem;text-transform:uppercase}
 .lb-row.me{color:#ffd9a0;font-weight:700}
+.lb-cc{display:inline-block;min-width:22px;box-sizing:border-box;margin-right:7px;padding:0 4px;font-size:.6rem;font-weight:700;letter-spacing:.06em;text-align:center;line-height:1.5;color:#d9c9a8;border:1px solid rgba(214,170,96,.5);border-radius:2px;vertical-align:1px}
 .sel{position:relative;z-index:1;width:220px;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #6b4a2b;background:#1f1812;color:var(--text-color);font-size:16px}
 #lb-overlay{background:linear-gradient(180deg,#1a1510,#120d09)}
 #lb-title{max-width:92%;text-align:center;overflow-wrap:anywhere}
@@ -1301,7 +1302,7 @@ const depthCmp = (a, b) => b.depth - a.depth || b.score - a.score || a.updatedAt
 const SORTS = {score: lbCmp, depth: depthCmp, combo: comboCmp};
 const nameKey = n => String(n || '').trim().toLowerCase();
 const idKey = x => x.playerId || 'n:' + nameKey(x.name); // rows from before player IDs fall back to the name
-const normRow = x => ({playerId: String(x.playerId || x.id || '').slice(0, 64), name: [...String(x.name || '')].slice(0, 16).join(''), score: num(x.score), depth: num(x.depth), country: /^[A-Za-z]{2}$/.test(x.country) ? x.country.toUpperCase() : 'ZZ', bestCombo: num(x.bestCombo), updatedAt: num(x.updatedAt || x.ts)});
+const normRow = x => ({playerId: String(x.playerId || x.id || '').slice(0, 64), name: [...String(x.name || '')].slice(0, 16).join(''), score: num(x.score), depth: num(x.depth), country: /^[A-Za-z]{2}$/.test(x.country) ? x.country.toUpperCase() : 'ZZ', bestCombo: Math.max(num(x.combo), num(x.bestCombo)), updatedAt: num(x.updatedAt || x.ts)});   // combo defaults to 0 for players saved before it existed
 // One record per playerId: keep the highest score; on a tie keep the deeper run. Sorted by score (or by cmp, e.g. comboCmp), capped at 100.
 function dedupe(list, cmp){
   const best = new Map();
@@ -1329,7 +1330,7 @@ function renameMyRow(){
 // fb() never rejects: it resolves to {m, db} when the SDK loads, or to null when the module import is blocked or fails
 // (preview frame, offline, content blocker). Every caller treats null as "use the on-device leaderboard".
 // A failed load is not retried for 30s (opening the Leaderboard retries at once).
-let fbPromise = null, fbFailAt = 0, fbNoted = false, fieldLvl = 3; // 3 = write bestCombo + comboKey + depthKey, 2 = bestCombo + comboKey, 1 = bestCombo only, 0 = none (stricter database rules)
+let fbPromise = null, fbFailAt = 0, fbNoted = false, writeCombo = true;   // writeCombo: the combo field is sent unless the database rules reject it (then scores still sync without it)
 const withTimeout = (p, ms) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms); })]).finally(() => clearTimeout(t)); };
 function fb(){
   if(fbPromise) return fbPromise;
@@ -1362,17 +1363,17 @@ const Leaderboard = {
     const list = dedupe([...l, run]); lsSet(LB_KEY, list);
     return list.indexOf(run) + 1;
   },
-  // Writes leaderboard/{playerId}. Score and depth only change when the run beats the saved personal best; name, country and the highest best combo always merge in.
-  // bestCombo, comboKey and depthKey (country + zero-padded combo/depth + score, for the indexed Local queries) are the only fields beyond the original 7.
-  // Score, depth and combo are each the player's own best, so every board ranks a stat independently.
-  // If the database rules reject them, the write is retried with fewer fields, so scores are never lost.
+  // Writes leaderboard/{playerId} with the fields playerId, name, score, depth, country, countryKey, updatedAt and combo.
+  // Score only changes when the run beats the saved personal best (a tie goes to the deeper run); depth and combo are each the player's own all-time best,
+  // so every leaderboard tab ranks its stat independently. combo is a non-negative integer, 0 for players saved before it existed.
+  // If the database rules do not accept combo yet, the write is retried once without it so score and depth still reach the global board.
   // Resolves true when saved online and false otherwise (never throws); false leaves the record queued on the device.
   async post(run){
     const f = await fb(); if(!f) return false;
     const {db, m} = f;
     try{
       const ref = m.ref(db, 'leaderboard/' + run.playerId);
-      const attempt = lvl => withTimeout(m.runTransaction(ref, cur => {
+      const attempt = withCombo => withTimeout(m.runTransaction(ref, cur => {
         const prev = cur && typeof cur === 'object' ? cur : null, ps = num(prev && prev.score), pd = num(prev && prev.depth);
         const beats = !prev || run.score > ps || (run.score === ps && run.depth > pd);
         const sc = beats ? run.score : ps, cc = /^[A-Z]{2}$/.test(run.country) ? run.country : 'ZZ';
@@ -1388,18 +1389,13 @@ const Leaderboard = {
           countryKey: cc + '_' + String(Math.min(cleanScore, 9999999999)).padStart(10, '0'),
           updatedAt: Date.now()
         };
-        const bc = Math.max(num(prev && prev.bestCombo), num(run.bestCombo));
-        if(lvl >= 1 && bc > 0) payload.bestCombo = bc;
-        if(lvl >= 3 && cleanDepth > 0) payload.depthKey = cc + '_' + String(Math.min(cleanDepth, 9999999)).padStart(7, '0');
-        if(lvl >= 2 && bc > 0) payload.comboKey = cc + '_' + String(Math.min(bc, 9999)).padStart(4, '0') + '_' + String(Math.min(cleanScore, 9999999999)).padStart(10, '0');
+        if(withCombo) payload.combo = Math.max(num(prev && prev.combo), num(prev && prev.bestCombo), num(run.bestCombo));
         return payload;
       }), 10000);
-      for(;;){
-        try{ await attempt(fieldLvl); break; }
-        catch(e){
-          if(fieldLvl > 0 && /permission|denied|validat/i.test(String((e && (e.code || e.message)) || e))){ fieldLvl--; continue; }
-          throw e;
-        }
+      try{ await attempt(writeCombo); }
+      catch(e){
+        if(writeCombo && /permission|denied|validat/i.test(String((e && (e.code || e.message)) || e))){ writeCombo = false; await attempt(false); }
+        else throw e;
       }
       return true;
     }catch(_){ return false; }
@@ -1415,28 +1411,29 @@ const Leaderboard = {
     const q = lsGet(PEND_KEY).filter(x => x.playerId !== run.playerId); q.push(normRow(run)); lsSet(PEND_KEY, q.slice(-20));
     return this.flush();
   },
-  // Top 100 for the whole world (cc empty) or for one country, by score, depth or combo (sort = 'score' | 'depth' | 'combo').
-  // Resolves null when the online board can't be reached (the caller shows the on-device list).
+  // Top 100 from the global Firebase leaderboard (cc empty) or for one country, ranked by score, depth or combo (sort = 'score' | 'depth' | 'combo').
+  // All three tabs read the same leaderboard dataset; only the ordering field differs. For best speed add .indexOn ["score","depth","combo","countryKey"] to the leaderboard rules.
+  // Resolves null only when the online board can't be reached at all (the caller then shows the on-device list).
   async fetchTop(cc, sort){
     const f = await fb(); if(!f) return null;
     try{
       const {db, m} = f, r = m.ref(db, 'leaderboard'), end = cc + '_\uf8ff', cmp = SORTS[sort] || lbCmp;
+      const field = sort === 'depth' ? 'depth' : sort === 'combo' ? 'combo' : 'score';
+      const keep = x => sort === 'combo' ? x.bestCombo > 0 : sort === 'depth' ? x.depth > 0 : true;   // a board lists only players who have that stat
       const load = async q => {
         const snap = await withTimeout(m.get(q), 10000), out = [];
         snap.forEach(ch => { const v = ch.val(); if(v && typeof v === 'object') out.push(normRow(Object.assign({}, v, {playerId: v.playerId || ch.key}))); });
         return out;
       };
-      const byCountry = field => m.query(r, m.orderByChild(field), m.startAt(cc + '_'), m.endAt(end), m.limitToLast(100));
-      if(sort !== 'depth' && sort !== 'combo') return dedupe(await load(cc ? byCountry('countryKey') : m.query(r, m.orderByChild('score'), m.limitToLast(100))));
-      const combo = sort === 'combo';
-      let rows = [];
-      if(!cc) rows = await load(m.query(r, m.orderByChild(combo ? 'bestCombo' : 'depth'), m.limitToLast(100)));
-      else {
-        // Indexed by comboKey / depthKey when available; players saved before those fields existed are filled in from the country's score list
-        try{ rows = await load(byCountry(combo ? 'comboKey' : 'depthKey')); }catch(_){}
-        if(rows.length < 100) try{ rows = rows.concat(await load(byCountry('countryKey'))); }catch(_){}
+      let rows;
+      if(!cc){
+        try{ rows = await load(m.query(r, m.orderByChild(field), m.limitToLast(100))); }
+        catch(_){ rows = await load(m.query(r, m.limitToLast(1000))); }   // degraded mode if the ordered query is refused: newest 1000 records, sorted here
+      }else{
+        // a country's records come from the countryKey range, then are ranked by the active stat here (wider window for depth and combo)
+        rows = await load(m.query(r, m.orderByChild('countryKey'), m.startAt(cc + '_'), m.endAt(end), m.limitToLast(field === 'score' ? 100 : 400)));
       }
-      return dedupe(rows.filter(x => combo ? x.bestCombo > 0 : x.depth > 0), cmp);
+      return dedupe(rows.filter(keep), cmp);
     }catch(_){ return null; }
   }
 };
@@ -1445,18 +1442,19 @@ function syncMine(){
   const mine = lsGet(LB_KEY).find(x => x.playerId === playerId);
   if(!mine) return;
   mine.country = country;
-  const sig = ['k3', mine.name, mine.score, mine.depth, mine.bestCombo, country].join('|');
+  mine.bestCombo = Math.max(num(mine.bestCombo), num(best.combo));
+  const sig = ['k4', mine.name, mine.score, mine.depth, mine.bestCombo, country].join('|');   // k4: every device re-sends its record once so existing players get a combo
   try{ if(localStorage.getItem(SYNC_KEY) === sig) return; }catch(_){}
   Leaderboard.submitGlobal(mine).then(ok => { if(ok){ try{ localStorage.setItem(SYNC_KEY, sig); }catch(_){} } }).catch(() => {});
 }
 // Each board shows only its own stat: Top Score = SCORE, Top Depth = DEPTH (m), Top Combo = COMBO (x...)
 function renderLB(rows){
   const box = $('lb-list'); box.textContent = ''; box.className = 'by-' + lbSort;
-  const row = (cells, cls) => { const d = document.createElement('div'); d.className = 'lb-row' + (cls || ''); cells.forEach(t => { const s = document.createElement('span'); s.textContent = t; d.appendChild(s); }); box.appendChild(d); };
+  const row = (cells, cls) => { const d = document.createElement('div'); d.className = 'lb-row' + (cls || ''); cells.forEach(t => { const s = document.createElement('span'); if(t && typeof t === 'object'){ const b = document.createElement('b'); b.className = 'lb-cc'; b.textContent = t.cc; s.appendChild(b); s.appendChild(document.createTextNode(t.name)); } else s.textContent = t; d.appendChild(s); }); box.appendChild(d); };
   const stat = {score: ['Score', r => r.score], depth: ['Depth', r => (r.depth || 0) + 'm'], combo: ['Combo', r => 'x' + r.bestCombo]}[lbSort];
   row(['#', 'Player', stat[0]], ' h');
   if(!rows.length) row(['', {score: 'No scores yet', depth: 'No depths yet', combo: 'No combos yet'}[lbSort], '']);
-  rows.slice(0, 100).forEach((r, i) => row([i + 1, String(r.name || 'Miner'), stat[1](r)], r.playerId && r.playerId === playerId ? ' me' : ''));
+  rows.slice(0, 100).forEach((r, i) => row([i + 1, {cc: r.country && r.country !== 'ZZ' ? r.country : '--', name: String(r.name || 'Miner')}, stat[1](r)], r.playerId && r.playerId === playerId ? ' me' : ''));
 }
 // Your rank for the list that was just loaded from the server: exact when you are inside the Top 100,
 // "#100+" when the list is full and you are not in it. Nothing is shown when the server list can't confirm either.
@@ -1597,7 +1595,7 @@ async function endRun(){
   $('gameover-overlay').classList.add('hidden');
   losses++;
   if(score > 0){
-    const run = {playerId, name: getName(), score, depth, country, bestCombo: runCombo, updatedAt: Date.now()};
+    const run = {playerId, name: getName(), score, depth, country, bestCombo: Math.max(runCombo, best.combo), updatedAt: Date.now()};   // best.combo is the all-time best, saved with best score and best depth
     const pb = Leaderboard.isBest(run); Leaderboard.addLocal(run);
     if(pb) lastSubmit = Leaderboard.submitGlobal(run).catch(() => false);
   }
