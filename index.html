@@ -2709,7 +2709,7 @@ function previewVoice(g){   // explicit click: plays regardless of Sound on/off,
 let biomeAudio = null;
 function unlockBiomeAudio(){
   if(biomeAudio) return;
-  try{ biomeAudio = new Audio('data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=='); const p = biomeAudio.play(); if(p && p.catch) p.catch(() => {}); }catch(_){ biomeAudio = null; }
+  // no play() warm-up: an <audio> element is never started to unlock it (iOS bursts it); biome lines use the shared path in speak/loadSpeech
 }
 // One shared, gesture-unlocked element for every miner line (a fresh Audio() created later from a timer is blocked on iOS Safari / Chrome iOS)
 let speechEl = null, audioPrimed = false;
@@ -2718,7 +2718,7 @@ function primeAudio(e){   // runs on the first real gesture(s): resume Web Audio
   try{ audio(); }catch(_){}
   try{ if(soundOn) vbWarm(voiceGender()); }catch(_){}   // silent preload of the active voice pack, only after a real gesture
   if(e && /^(touchend|click|keydown)$/.test(e.type)) try{ unlockBiomeAudio(); }catch(_){}
-  if(!speechEl){ try{ speechEl = new Audio(SILENT_WAV); speechEl.volume = 0; const p = speechEl.play(); const ok = () => { try{ speechEl.pause(); speechEl.removeAttribute('src'); speechEl.load(); speechEl.volume = VOICE_VOL; }catch(_){} audioPrimed = true; ['pointerup', 'touchend', 'click'].forEach(ev => removeEventListener(ev, primeAudio, true)); }; if(p && p.then) p.then(ok).catch(() => { speechEl = null; if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] audio unlock rejected; will retry on the next tap'); }); else ok(); }catch(_){ speechEl = null; } }
+  audioPrimed = true;   // Web Audio (audio() above) is the only thing unlocked on a gesture; no <audio> element is ever play()ed here
   try{ loadVoices(); }catch(_){}   // preload only (preload='auto' + load()); NEVER play() a callout/voice element to unlock it: on iOS the 'silent' snippets become audible all at once
 }
 ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, primeAudio, {capture: true, passive: true}));
