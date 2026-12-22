@@ -9,9 +9,12 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d97706'/></svg>">
 <style>
 :root{--bg-color:#0c0d10;--grid-bg:#1c1f26;--slate-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .66 0 0 0 0 .74 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='460' fill='none'%3E%3Cg stroke='%239aa5b8' stroke-opacity='.04'%3E%3Cpath d='M0 64C120 50 210 82 330 68S530 46 640 64'/%3E%3Cpath d='M0 211C150 230 250 190 380 208S560 228 640 211'/%3E%3Cpath d='M0 367C100 349 240 384 370 364S550 346 640 367'/%3E%3C/g%3E%3Cg stroke='%23000' stroke-opacity='.28'%3E%3Cpath d='M0 65.5C120 51.5 210 83.5 330 69.5S530 47.5 640 65.5'/%3E%3Cpath d='M0 212.5C150 231.5 250 191.5 380 209.5S560 229.5 640 212.5'/%3E%3Cpath d='M0 368.5C100 350.5 240 385.5 370 365.5S550 347.5 640 368.5'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse 120% 90% at 50% 42%,#16181d 0%,#111317 55%,#0c0d10 100%);--board-shadow:inset 0 2px 7px rgba(0,0,0,.55),0 0 0 1px #2b303a,0 10px 30px rgba(0,0,0,.5);--text-color:#f4ece1;--accent:#e59400}
+:root{--ad:50px}   /* reserved bottom banner strip: phone 320x50 */
+@media (min-width:601px) and (max-width:1024px){:root{--ad:72px}}   /* iPad / tablet leaderboard-size slot */
+@media (min-width:1025px),(max-height:520px) and (orientation:landscape){:root{--ad:0px}}   /* desktop frame and sideways phone: no strip */
 html,body{height:100%;height:100dvh;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{background:var(--slate-bg),var(--bg-color);color:var(--text-color);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
-#game-container{width:100%;max-width:500px;height:100%;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));box-sizing:border-box;background:linear-gradient(to bottom,color-mix(in srgb,var(--tint-a,transparent) 28%,transparent),color-mix(in srgb,var(--tint-b,transparent) 28%,transparent)),var(--slate-bg),var(--bg-color);transition:--tint-a .8s,--tint-b .8s,--biome-rim .8s,--biome-cell-tint .8s}
+#game-container{width:100%;max-width:500px;height:100%;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(12px + var(--ad,0px) + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));box-sizing:border-box;background:linear-gradient(to bottom,color-mix(in srgb,var(--tint-a,transparent) 28%,transparent),color-mix(in srgb,var(--tint-b,transparent) 28%,transparent)),var(--slate-bg),var(--bg-color);transition:--tint-a .8s,--tint-b .8s,--biome-rim .8s,--biome-cell-tint .8s}
 @property --tint-a{syntax:'<color>';inherits:false;initial-value:transparent}
 @property --tint-b{syntax:'<color>';inherits:false;initial-value:transparent}
 #hud{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(0,0,0,.4);padding:10px 12px;border-radius:12px}
@@ -528,7 +531,7 @@ button{line-height:1.2}
 /* iPhone sizes: the stats bar runs flush into the top edge and covers the safe area, so no green band shows above it */
 @media (max-width:480px) and (orientation:portrait){
   #game-container{padding-top:0;justify-content:flex-start}   /* pack the stack under the stats bar */
-  #game-container{--ad:96px;padding-bottom:calc(var(--ad) + env(safe-area-inset-bottom,0px))}   /* empty strip under the buttons, kept free for a banner ad */
+  #game-container{padding-bottom:calc(var(--ad) + env(safe-area-inset-bottom,0px))}   /* --ad: strip under the buttons reserved for the banner slot (#ad-slot) */
   #game-container #tray{flex:none;height:88px;box-sizing:border-box;padding:6px 10px}   /* compact shape spawner; 88px still fits a 5-block line */
   #game-container .shape-block{width:18px;height:18px;border-radius:3px}   /* bigger previews; 1 and 2 block pieces keep their own larger inline size */
   #game-container #hud,#game-container #controls{margin-bottom:0}
@@ -538,28 +541,39 @@ button{line-height:1.2}
 @media (max-width:480px) and (min-aspect-ratio:10/19) and (orientation:portrait){#game-container .shape-block{width:15px;height:15px}}
 /* In a run (.sp-room): the miner stands in #miner-stage, between the HUD and the grid, in the game column.
    --chrome = everything except miner and grid; --bw = widest the grid can be; --mh = miner height; --bs = grid size */
-#game-container.sp-room{--chrome:245px;--bw:calc(100vw - 12px);--mh:clamp(56px,calc(100vh - var(--chrome) - var(--bw)),170px);--mh:clamp(56px,calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bw)),170px);--bs:calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--mh))}
+#game-container.sp-room{--chrome:calc(245px + var(--ad));--bw:calc(100vw - 12px);--mh:clamp(56px,calc(100vh - var(--chrome) - var(--bw)),170px);--mh:clamp(56px,calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bw)),170px);--bs:calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--mh))}
 #game-container.sp-room #miner-stage{display:block;margin-bottom:-8px;align-self:center;width:min(100%,var(--bs))}   /* as wide as the grid, so the miner stands on its right edge */
 #game-container.sp-room #board{width:min(100%,var(--bs))}
-@media (max-width:699px) and (min-height:830px) and (orientation:portrait){#game-container.sp-room{--chrome:259px}}
-@media (max-width:699px) and (min-height:900px) and (orientation:portrait){#game-container.sp-room{--chrome:271px}}
-@media (max-width:699px) and (max-height:700px) and (orientation:portrait){#game-container.sp-room{--chrome:229px}}
-@media (max-width:699px) and (max-height:600px) and (orientation:portrait){#game-container.sp-room{--chrome:221px}}
+@media (max-width:699px) and (min-height:830px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(259px + var(--ad))}}
+@media (max-width:699px) and (min-height:900px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(271px + var(--ad))}}
+@media (max-width:699px) and (max-height:700px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(229px + var(--ad))}}
+@media (max-width:699px) and (max-height:600px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(221px + var(--ad))}}
 @media (min-width:700px) and (orientation:portrait){#game-container.sp-room{--bw:calc(100vw - 20px)}}
-@media (min-width:700px) and (min-height:900px) and (orientation:portrait){#game-container.sp-room{--chrome:279px;--mh:clamp(130px,calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bw)),240px)}}
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(279px + var(--ad));--mh:clamp(130px,calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bw)),240px)}}
 /* Phone upright: a smaller miner, so the grid keeps the room */
 @media (max-width:699px) and (orientation:portrait){#game-container.sp-room{--mh:clamp(48px,calc(100vh - var(--chrome) - var(--bw)),76px);--mh:clamp(48px,calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bw)),76px)}}
 /* Phone upright: --chrome counts the compact spawner and the ad strip; short phones get a slightly thinner strip */
-@media (max-width:480px) and (orientation:portrait){#game-container.sp-room{--chrome:268px}}
-@media (max-width:480px) and (max-height:700px) and (orientation:portrait){#game-container{--ad:56px}#game-container.sp-room{--chrome:252px}}
+@media (max-width:480px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(172px + var(--ad))}}
+@media (max-width:480px) and (max-height:700px) and (orientation:portrait){#game-container.sp-room{--chrome:calc(214px + var(--ad))}}
 /* Phone upright: grid trimmed to 86.5% (miner stage matches its width); the spawner has a capped height and any leftover goes under the buttons */
 @media (max-width:480px) and (orientation:portrait){
-  #game-container.sp-room :is(#board,#miner-stage){width:min(86.5%,calc(var(--bs) * .865))}
+  #game-container.sp-room :is(#board,#miner-stage){width:min(100%,var(--bs))}
   #game-container.sp-room #tray{flex:0 1 auto;height:150px;min-height:88px}   /* capped; on tight screens it gives up height before the strip under the buttons does */
+}
+/* Banner ad slot: pinned to the very bottom, above the home-indicator inset; the game column reserves --ad for it. SHOW_AD_BANNER_PROTO only toggles the placeholder pill */
+#ad-slot{position:fixed;z-index:3;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:var(--ad);display:flex;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box}
+#ad-slot .ad-proto{display:none;align-items:center;justify-content:center;width:min(320px,calc(100% - 12px));height:calc(var(--ad) - 8px);border-radius:999px;background:rgba(10,8,6,.72);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);font-size:.7rem;letter-spacing:.06em}
+#ad-slot.proto .ad-proto{display:flex}
+/* Phone only (iPad, desktop untouched): bigger miner, edge-to-edge board, roomy tap target, bubble kept inside the stage so it never covers the HUD */
+@media (max-width:600px) and (orientation:portrait){
+  #game-container.sp-room{--mh:clamp(64px,calc(100vh - var(--chrome) - var(--bw)),118px);--mh:clamp(64px,calc(100dvh - var(--chrome) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bw)),118px)}
+  #game-container.sp-room :is(#board,#miner-stage){width:min(100%,var(--bs))}
+  #spectator .sp-hit{left:-14%;right:-10%;top:-6%;bottom:0}
+  #spectator .sp-say{top:0;bottom:auto!important;max-height:100%;max-width:min(58vw,230px);font-size:.74rem;padding:4px 9px;overflow:hidden}
 }
 /* Sideways iPad and Mac */
 @media (min-width:700px) and (min-height:600px) and (orientation:landscape){
-  #game-container.sp-room{--chrome:273px;--mh:clamp(60px,9vh,110px);--mh:clamp(60px,9dvh,110px)}
+  #game-container.sp-room{--chrome:calc(273px + var(--ad));--mh:clamp(60px,9vh,110px);--mh:clamp(60px,9dvh,110px)}
   #game-container.sp-room #miner-stage{margin-bottom:-10px}
   #game-container.sp-room :is(#hud,#tray,#controls){width:min(100%,max(440px,var(--bs)))}
 }
@@ -1101,6 +1115,7 @@ body:has(#pause-menu:not(.hidden)) #ex-field,body:has(#pause-menu:not(.hidden)) 
   </div>
 </div>
 
+<div id="ad-slot" aria-hidden="true"><div class="ad-proto">Ad Banner Slot - 320x50</div></div>
 <div id="pageAtmos" aria-hidden="true"></div>
 
 <div id="main-menu" class="overlay">
@@ -2169,15 +2184,14 @@ function playSound(type, n){
   try{
     const c = audio(), t = c.currentTime, k = Math.min(n || 1, 6);
     if(type === 'pick'){
-      // Light, crisp "tip": quiet, short, higher body plus a faint upper voice so it still reads on phone speakers
+      // Warm, soft wood/stone tap: sine body falling ~240Hz -> 120Hz over 55ms through a ~700Hz low-pass, plus a faint triangle for phone speakers
       const v = touchPitch(), a = 1 + (Math.random() * .16 - .08);
-      rounded(t, 'sine', 1320 * v, 1760 * v, .035, .09 * a, 6500, .002);   // bright micro-pop
-      rounded(t, 'triangle', 2640 * v, 2200 * v, .02, .03 * a, 8000, .001);
+      rounded(t, 'sine', 240 * v, 120 * v, .055, .2 * a, 700, .004);
+      rounded(t, 'triangle', 180 * v, 120 * v, .045, .06 * a, 600, .004);
     }
     else if(type === 'putback'){   // gentle set-down, a little lower and softer than the pickup
       const v = touchPitch(), a = 1 + (Math.random() * .1 - .05);
-      rounded(t, 'sine', 880 * v, 520 * v, .09, .08 * a, 2400, .004);
-      rounded(t + .05, 'sine', 330 * v, 260 * v, .08, .05 * a, 1400, .005);
+      rounded(t, 'sine', 200 * v, 105 * v, .065, .13 * a, 600, .005);   // same warm tone, softer and quieter than the pickup
     }
     else if(type === 'place'){
       // Rounded wooden "thock": weight, pop, a muted knock and a little earth
@@ -2378,12 +2392,18 @@ document.addEventListener('visibilitychange', () => { if(document.hidden) speech
 addEventListener('pagehide', speechGateClose);
 addEventListener('pageshow', e => { if(e.persisted){ speechGateClose(); speechGate.gesture = false; speechGateRearm(); } });   // a restored page must be tapped again before it can speak
 // ===== Haptics: navigator.vibrate only, feature-detected, rate-limited; its own storage key so the save format is untouched =====
+// Platform note: iOS Safari and Home Screen PWAs do not implement navigator.vibrate (no buzz, and no audio/timing tricks are used to fake one).
+// Native hook: when wrapped with Capacitor, replace the body of triggerHaptic() with one line each, e.g.
+//   light: Haptics.impact({style: ImpactStyle.Light}); medium: Haptics.impact({style: ImpactStyle.Medium})  (from '@capacitor/haptics')
+const SHOW_AD_BANNER_PROTO = true;   // true: show the "Ad Banner Slot" placeholder in the reserved strip; the strip itself is always reserved
+try{ document.getElementById('ad-slot').classList.toggle('proto', SHOW_AD_BANNER_PROTO); }catch(_){}
 const HAPTIC_KEY = 'mineblast:haptics:v1';
 const HAPTIC_PATTERNS = {pick: [10, 1], place: [16, 2], clear: [26, 3], multi: [[24, 30, 36], 4], blast: [[25, 20, 45], 5]};   // [vibrate pattern, rank]
 const HAPTIC_COOLDOWN = 60;   // ms: events inside this window only fire if they outrank the last one (a clear replaces the placement thud)
 const hapticSupported = (() => { try{ return typeof navigator.vibrate === 'function'; }catch(_){ return false; } })();
 let hapticsOn = (() => { try{ const v = localStorage.getItem(HAPTIC_KEY); if(v === '1' || v === '0') return v === '1'; }catch(_){} try{ return matchMedia('(pointer:coarse)').matches; }catch(_){ return false; } })();
 let hapticAt = -1e9, hapticRank = 0;
+function triggerHaptic(type){ haptic(type); }   // public hook: type = pick | place | clear | multi | blast
 function haptic(kind){
   try{
     if(!hapticSupported || !hapticsOn || !soundOn || document.hidden) return;
