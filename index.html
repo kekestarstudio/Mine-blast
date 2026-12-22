@@ -41,10 +41,11 @@ body{background:var(--slate-bg),var(--bg-color);color:var(--text-color);font-fam
 .cell.fresh{animation:settle .09s ease-out}
 @keyframes settle{from{transform:scale(1.06)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.cell.fresh{animation:none}}
-#tray{display:flex;justify-content:space-around;align-items:center;background:#14161b;box-shadow:inset 0 1px 4px rgba(0,0,0,.5),0 0 0 1px #20242c;padding:10px;border-radius:12px;height:100px}
-.shape-container{flex:1;height:100%;display:flex;justify-content:center;align-items:center;cursor:pointer;border:2px solid transparent;border-radius:10px;margin:0 4px;background:#101216;box-shadow:inset 2px 2px 6px rgba(0,0,0,.55),inset -1px -1px 0 rgba(190,205,230,.055)}
-.shape-container.selected{border-color:var(--accent);background:rgba(229,148,0,.12)}
+#tray{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;justify-items:center;background:transparent;box-shadow:none;border:0;padding:10px;border-radius:0;height:100px}
+.shape-container{flex:1;height:100%;display:flex;justify-content:center;align-items:center;cursor:pointer;width:100%;border:2px solid transparent;border-radius:10px;margin:0;background:transparent;box-shadow:none;transition:transform .15s ease,opacity .15s ease}
+.shape-container.selected{transform:scale(1.05)}
 .shape-grid{display:grid;gap:2px}
+#tray .shape-grid{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .shape-block{width:13px;height:13px;border-radius:3px;background:var(--accent)}
 #controls{display:flex;gap:10px}
 button{flex:1;padding:12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:bold;font-size:1rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3)}
@@ -102,7 +103,7 @@ button.off{opacity:.45}
 @keyframes cvDust{0%{opacity:0;transform:scale(.7)}25%{opacity:.7}100%{opacity:.24;transform:scale(1.15)}}
 @keyframes cvFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes cvUp{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:translateY(0)}}
-@keyframes cvSlam{0%{opacity:0;transform:scale(1.4) translateY(-12px);filter:blur(6px)}60%{opacity:1;transform:scale(.97);filter:none}100%{transform:scale(1)}}
+@keyframes cvSlam{0%{opacity:0;transform:scale(1.4) translateY(-12px)}60%{opacity:1;transform:scale(.97)}100%{transform:scale(1)}}
 @keyframes cvMote{0%{opacity:0;transform:translate(0,-20px)}20%{opacity:.65}75%{opacity:.4}100%{opacity:0;transform:translate(10px,90px)}}
 @keyframes cvDim{from{background-color:transparent;opacity:0}to{opacity:1}}
 @keyframes cvGlow{from{opacity:0}to{opacity:1}}
@@ -114,9 +115,11 @@ button.off{opacity:.45}
 @media (prefers-reduced-motion:reduce){#gameover-overlay *{animation-duration:.01s!important;animation-delay:0s!important}.cv-char svg{animation:none!important}.cv-char svg .prop-sweep{animation:none!important;transform:rotate(20deg)}#game-container.cv-quake{animation:none}}
 /* No browser panning or pinch-zoom on the board, tray or dragged pieces */
 #board,#tray,.shape-container,.shape-grid,.shape-block,.ghost,#board .cell{touch-action:none}
+#game-container,#board,#board .cell,#tray,.shape-container,.shape-grid,.shape-block,.ghost,.gcell{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game-container :is(input,textarea){-webkit-user-select:text;user-select:text}
 .shape-container.dragging{opacity:.3}
 .cell.pv{background:rgba(255,255,255,.35);outline:2px solid #fff}
-.ghost{position:fixed;left:0;top:0;z-index:15;pointer-events:none;opacity:.97;transform-origin:0 0;will-change:transform;touch-action:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.ghost{position:fixed;left:0;top:0;z-index:15;pointer-events:none;opacity:.97;transform-origin:0 0;will-change:transform;touch-action:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.32))}
 .ghost.off{opacity:.65}
 #pv-layer{position:fixed;left:0;top:0;width:0;height:0;z-index:14;pointer-events:none}
 #pv-layer i{position:absolute;display:block;border-radius:0;opacity:.7;outline:2px solid rgba(255,244,200,.95);outline-offset:-2px;box-shadow:0 0 12px rgba(255,236,170,.6)}
@@ -129,14 +132,16 @@ button.off{opacity:.45}
 .fly-pop.line-pop{display:flex;flex-direction:column;align-items:center;line-height:1.05;text-align:center;white-space:nowrap;color:#fff3c4!important;font-weight:900;font-size:1rem;-webkit-text-stroke:3px rgba(40,18,4,.85);paint-order:stroke fill;text-shadow:0 0 12px rgba(255,214,110,.8),0 3px 6px #000}
 .line-pop b{font-size:2em}
 .line-pop em,.line-pop i{font-style:normal;letter-spacing:.06em}
-.fly-pop.line-pop.c2{font-size:1.12rem;color:#ffe08a!important}
-.fly-pop.line-pop.c3{font-size:1.26rem;color:#ffc24a!important;text-shadow:0 0 18px rgba(255,170,50,.95),0 3px 6px #000}
-.fly-pop.line-pop.c4{font-size:1.4rem;color:#ff9f2e!important;text-shadow:0 0 24px rgba(255,120,30,1),0 3px 6px #000}
+.fly-pop.line-pop.c1{color:#7df4ff!important;text-shadow:0 0 12px rgba(40,210,255,.85),0 3px 6px #000}
+.fly-pop.line-pop.c2{font-size:1.12rem;color:#a4b0ff!important;text-shadow:0 0 14px rgba(110,100,255,.9),0 3px 6px #000}
+.fly-pop.line-pop.c3{font-size:1.26rem;color:#ff7fe8!important;text-shadow:0 0 18px rgba(230,50,220,.95),0 3px 6px #000}
+.fly-pop.line-pop.c4{font-size:1.4rem;color:#fff6d2!important;text-shadow:0 0 24px rgba(255,200,70,1),0 3px 6px #000}
 .float{position:fixed;z-index:18;transform:translate(-50%,-50%);font-weight:800;font-size:1.05rem;color:#ffd75e;text-shadow:0 2px 6px #000;pointer-events:none;white-space:nowrap;animation:floatUp 1.3s ease-out forwards}
-.float.neg{color:#ff7b7b}
+.float.neg{color:#ff6b81}
+.float.ore,.float.place.ore{color:#5ff2b0;text-shadow:0 0 10px rgba(40,220,140,.7),0 2px 6px #000}
 #combo-badge{position:fixed;z-index:6;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:.55em;line-height:1.2;padding:.22em .75em;border-radius:999px;background:rgba(10,7,5,.5);border:1px solid rgba(255,190,110,.2);color:#f0d6ad;font-weight:700;font-size:.78rem;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 0 8px rgba(255,170,80,.1);cursor:default;user-select:none;-webkit-user-select:none;pointer-events:none;transition:border-color .3s,box-shadow .3s,color .3s}
-#combo-badge.warn{border-color:rgba(255,170,90,.7);color:#ffe0b0;animation:gainPop .45s ease-out,comboWarn 1.2s ease-in-out .45s infinite}
-@keyframes comboWarn{0%,100%{box-shadow:0 0 8px rgba(255,150,60,.28)}50%{box-shadow:0 0 16px rgba(255,150,60,.65)}}
+#combo-badge.warn{border-color:rgba(255,107,129,.8);color:#ffd0d8;box-shadow:0 0 12px rgba(255,107,129,.45);animation:gainPop .45s ease-out,comboWarn 1.2s ease-in-out .45s infinite}
+@keyframes comboWarn{0%,100%{opacity:.8}50%{opacity:1}}
 #combo-badge.hidden{display:none}
 #combo-badge span + span{font-weight:500;font-size:.92em;opacity:.72}
 #combo-badge.warn span + span{opacity:1}
@@ -248,12 +253,21 @@ button:disabled{opacity:.45;cursor:default}
 .ad-bar{width:100%;height:6px;background:#1a1510;border-radius:3px;overflow:hidden}
 .ad-bar i{display:block;height:100%;width:0;background:var(--accent)}
 .callout{position:fixed;z-index:40;max-width:100vw;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(2.8rem,12vw,4.4rem);letter-spacing:.02em;font-style:italic;color:var(--co,#fff);-webkit-text-stroke:3px rgba(10,5,2,.92);paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.85),0 0 20px var(--cg,rgba(255,255,255,.4)),0 6px 18px #000;pointer-events:none;white-space:nowrap;user-select:none;-webkit-user-select:none;animation:calloutIn .85s cubic-bezier(.2,.9,.3,1) forwards}
-.callout.t1{--co:#fff;--cg:rgba(255,255,255,.45)}.callout.t2{--co:#ffc94a;--cg:rgba(255,190,60,.6)}.callout.t3{--co:#ff8a2b;--cg:rgba(255,120,30,.7);font-size:clamp(3.1rem,13vw,4.9rem)}.callout.t4{--co:#ffd95e;--cg:rgba(255,100,20,.85);font-size:clamp(3.4rem,14.5vw,5.4rem)}
+.callout.t1{--co:#6ff3ff;--cg:rgba(40,210,255,.7)}.callout.t2{--co:#9aa8ff;--cg:rgba(110,100,255,.8)}.callout.t3{--co:#ff74e6;--cg:rgba(230,50,220,.8);font-size:clamp(3.1rem,13vw,4.9rem)}.callout.t4{--co:#fff6d2;--cg:rgba(255,205,80,.95);font-size:clamp(3.4rem,14.5vw,5.4rem)}
 @keyframes calloutIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1;transform:translate(-50%,-56%) scale(1.22)}28%{transform:translate(-50%,-58%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.callout{animation:stampFade .85s linear forwards}}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 16px;border-radius:20px;font-size:.9rem;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s;max-width:85%;text-align:center}
-#toast.show{opacity:1}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.4);font-size:.9rem;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:20;opacity:0;pointer-events:none;max-width:calc(100% - 32px);transform:translateX(-50%) translateY(8px) scale(.97);will-change:transform,opacity}
+#toast::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#94a3b8}
+#toast.t-err{border-color:rgba(255,107,129,.7);color:#ffe3e8}#toast.t-err::before{background:#ff6b81}
+#toast.t-ok{border-color:rgba(250,204,21,.5)}#toast.t-ok::before{background:#facc15}
+#toast.t-ore{border-color:rgba(52,232,160,.7);color:#d6ffee;box-shadow:0 0 14px rgba(52,232,160,.3)}#toast.t-ore::before{background:#34e8a0}
+#toast.t-cr{border-color:rgba(45,212,200,.7);color:#d4fffb;box-shadow:0 0 14px rgba(160,100,255,.3)}#toast.t-cr::before{background:linear-gradient(135deg,#2dd4c8,#a064ff)}
+#toast.show{opacity:1;transform:translateX(-50%);animation:toastIn .16s ease-out}
+#toast.out{animation:toastOut .2s ease-in forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px) scale(.97)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(-50%)}to{opacity:0;transform:translateX(-50%) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#toast.show,#toast.out{animation-duration:.01s}}
 /* i18n layout safety: longer DE/FR/ES strings and CJK wrap instead of overflowing (drag-and-drop areas are never resized by text) */
 html:lang(ja) body,html:lang(ja) button,html:lang(ja) select{font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP','Segoe UI',sans-serif}
 html:lang(ko) body,html:lang(ko) button,html:lang(ko) select{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Segoe UI',sans-serif}
@@ -326,7 +340,7 @@ button{line-height:1.2}
 #spectator .sp-tickle svg{display:block;width:100%;height:100%}
 #spectator.wiggle .sp-tickle{opacity:.8;animation:spTickle .36s ease-in-out infinite alternate}
 @keyframes spTickle{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
-#spectator .sp-say{position:absolute;z-index:5;right:100%;bottom:46%;margin-right:4px;padding:5px 10px;white-space:nowrap;pointer-events:none;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#f6eee0;background:rgba(18,14,12,.84);border:1px solid rgba(255,255,255,.14);border-radius:10px;opacity:0;transform:translateY(4px) scale(.94);transition:opacity .25s ease,transform .25s ease}
+#spectator .sp-say{position:absolute;z-index:5;right:100%;bottom:46%;margin-right:4px;padding:5px 10px;white-space:nowrap;pointer-events:none;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#fff;background:rgba(12,10,22,.94);border:1px solid rgba(160,230,255,.45);border-radius:10px;opacity:0;transform:translateY(4px) scale(.94);transition:opacity .25s ease,transform .25s ease}
 #spectator .sp-say.show{opacity:1;transform:none}
 #spectator .sp-say.float{animation:spSayFloat var(--say-ms,1.5s) ease-out forwards}
 @keyframes spSayFloat{0%{opacity:0;transform:translateY(5px) scale(.9)}14%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateY(-9px) scale(1)}}
@@ -360,7 +374,8 @@ button{line-height:1.2}
 /* Layer milestone celebration: double-jump with squash and stretch, biome-coloured rim glow, twinkling eye stars, rising star and gem particles */
 #spectator.cele .sp-body{animation:spCele 2.4s cubic-bezier(.3,.7,.4,1) 1,spAura 1.2s ease-in-out infinite alternate}
 @keyframes spCele{0%{transform:translateY(0) scale(1,1)}8%{transform:translateY(1px) scale(1.1,.88)}22%{transform:translateY(-14%) scale(.94,1.1)}38%{transform:translateY(0) scale(1.1,.9)}48%{transform:translateY(1px) scale(1.08,.9)}64%{transform:translateY(-19%) scale(.93,1.12)}82%{transform:translateY(0) scale(1.08,.92)}92%{transform:translateY(-2%) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
-@keyframes spAura{from{filter:drop-shadow(0 0 2px var(--cc,#ffd26a)) drop-shadow(0 0 6px var(--cc,#ffd26a))}to{filter:drop-shadow(0 0 4px var(--cc,#ffd26a)) drop-shadow(0 0 14px var(--cc,#ffd26a))}}
+@keyframes spAura{from{opacity:.9}to{opacity:1}}
+#spectator.cele .sp-body{filter:drop-shadow(0 0 3px var(--cc,#ffd26a)) drop-shadow(0 0 9px var(--cc,#ffd26a))}   /* static glow, only opacity animates */
 #spectator .sp-eyes{left:0;top:0;width:100%;height:100%;transform-origin:50% 100%}
 #spectator.cele .sp-eyes{animation:spCele 2.4s cubic-bezier(.3,.7,.4,1) 1}
 #spectator .sp-eye{display:none;position:absolute;z-index:4;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;pointer-events:none}
@@ -1803,15 +1818,25 @@ function trackBest(){
 }
 
 // --- Toast ---
+const TOAST_ORE = /ore full|\+\d+ coins?|ores? collected|ore:/i, TOAST_CR = /caught|creature|discovered|milestone|unlocked/i, TOAST_ERR = /not fit|nothing|no more|no charges|full|cooling|could not|select|drag|first|start an/i, TOAST_OK = /collected|found|caught|banked|ready|restored|copied|pops out|saved|re-rolled|cleared|\+\d/i;
 function toast(msg, sticky){
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('toast'), was = t.classList.contains('show') && !t.classList.contains('out');
+  t.textContent = msg;   // full text, instantly: no per-character reveal
+  t.classList.remove('t-err', 't-ok', 't-ore', 't-cr');
+  if(TOAST_ORE.test(msg)) t.classList.add('t-ore'); else if(TOAST_CR.test(msg)) t.classList.add('t-cr'); else if(TOAST_ERR.test(msg)) t.classList.add('t-err'); else if(TOAST_OK.test(msg)) t.classList.add('t-ok');
+  if(!was){ t.classList.remove('show', 'out'); void t.offsetWidth; t.classList.add('show'); }   // replacing a visible toast keeps it up: no flicker, only the hold timer resets
   t.style.bottom = '';   // keep the toast clear of the Backpack HUD: lift it if they ever overlap
   { const bp = $('bp-btn'), a = t.getBoundingClientRect(), r = bp && !bp.classList.contains('hidden') && bp.getBoundingClientRect();
     if(r && a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) t.style.bottom = Math.max(0, innerHeight - r.top + 8) + 'px'; }
   clearTimeout(toastT);
-  if(!sticky) toastT = setTimeout(() => t.classList.remove('show'), 1800);
+  if(!sticky) toastT = setTimeout(hideToast, 1400);
 }
-function hideToast(){ clearTimeout(toastT); $('toast').classList.remove('show'); }
+function hideToast(){
+  clearTimeout(toastT); const t = $('toast');
+  if(!t.classList.contains('show') || t.classList.contains('out')) return;
+  t.classList.add('out');
+  toastT = setTimeout(() => t.classList.remove('show', 'out'), 200);
+}
 
 // --- Audio ---
 let ctx, sfxBus, musicBus, caveSend;
@@ -2146,8 +2171,13 @@ function playSound(type, n){
     if(type === 'pick'){
       // Light, crisp "tip": quiet, short, higher body plus a faint upper voice so it still reads on phone speakers
       const v = touchPitch(), a = 1 + (Math.random() * .16 - .08);
-      rounded(t, 'sine', 420 * v, 330 * v, .04, .14 * a, 2200, .004);
-      rounded(t, 'triangle', 840 * v, 680 * v, .03, .045 * a, 3200, .003);
+      rounded(t, 'sine', 1320 * v, 1760 * v, .035, .09 * a, 6500, .002);   // bright micro-pop
+      rounded(t, 'triangle', 2640 * v, 2200 * v, .02, .03 * a, 8000, .001);
+    }
+    else if(type === 'putback'){   // gentle set-down, a little lower and softer than the pickup
+      const v = touchPitch(), a = 1 + (Math.random() * .1 - .05);
+      rounded(t, 'sine', 880 * v, 520 * v, .09, .08 * a, 2400, .004);
+      rounded(t + .05, 'sine', 330 * v, 260 * v, .08, .05 * a, 1400, .005);
     }
     else if(type === 'place'){
       // Rounded wooden "thock": weight, pop, a muted knock and a little earth
@@ -2581,7 +2611,7 @@ function loadSpeech(req, mine){   // every callback below checks its token (Rule
 }
 // ===== Voice buffer cache: decoded AudioBuffers (bounded LRU by bytes) so a line starts the instant it is asked for (no fetch / decode / element startup at tap time).
 // Silent by construction: fetch + decodeAudioData only, never plays. Warmed only after a real gesture has created the AudioContext (never on load / pageshow / visibilitychange).
-const VB = {map: new Map(), bytes: 0, MAX_BYTES: 24e6, missing: new Set(), bad: new Set(), busy: new Set(), queue: [], active: 0, WORKERS: 3, warmed: {}};
+const VB = {map: new Map(), bytes: 0, MAX_BYTES: 24e6, MAX_BUFS: 14, missing: new Set(), bad: new Set(), busy: new Set(), queue: [], active: 0, WORKERS: 3, warmed: {}};
 const vbPlayable = () => !!ctx && ctx.state === 'running';   // otherwise the <audio> path is used, exactly as before
 const vbSize = b => b.length * b.numberOfChannels * 4;
 function vbGet(u){ const b = VB.map.get(u); if(b){ VB.map.delete(u); VB.map.set(u, b); } return b || null; }
@@ -2591,7 +2621,7 @@ function vbFetch(u){   // resolves true once u is decoded + cached; a failure le
   if(!ctx || VB.missing.has(u) || VB.bad.has(u) || speechBadUrl.has(u)) return Promise.resolve(false);
   return fetch(u).then(r => { if(!r.ok){ VB.missing.add(u); throw 0; } return r.arrayBuffer(); }).then(vbDecode).then(buf => {
     VB.map.set(u, buf); VB.bytes += vbSize(buf);
-    while(VB.bytes > VB.MAX_BYTES && VB.map.size > 1){ const k = VB.map.keys().next().value; VB.bytes -= vbSize(VB.map.get(k)); VB.map.delete(k); }
+    while((VB.bytes > VB.MAX_BYTES || VB.map.size > VB.MAX_BUFS) && VB.map.size > 1){ const k = VB.map.keys().next().value; VB.bytes -= vbSize(VB.map.get(k)); VB.map.delete(k); }
     return true;
   }).catch(() => { VB.bad.add(u); return false; });
 }
@@ -2606,8 +2636,10 @@ function vbWarm(g, first){   // queue every line of one gender's pack; first = t
   if(!ctx || !speechGate.gesture) return;
   g = g === 'female' ? 'female' : 'male';
   if(VB.warmed[g] && !first) return; VB.warmed[g] = true;
+  for(const [u, b] of [...VB.map]) if(u.indexOf('/voice/' + g + '/') < 0 && u.indexOf('/voice/') >= 0){ VB.bytes -= vbSize(b); VB.map.delete(u); }   // only the active gender stays decoded
   const m = manifestFor(g), jobs = [];
   Object.keys(m).forEach(ev => m[ev].forEach(v => { const urls = [v[0]].concat(v[2] || []).reduce((o, x) => o.concat(speechStems(x)), []).filter((x, k, a) => a.indexOf(x) === k).map(x => 'sounds/voice/' + g + '/' + x + '.mp3'); jobs.push({key: urls[0], urls, pri: first && ev === 'oreCollected'}); }));
+  jobs.sort((a, b) => (b.pri ? 1 : 0) - (a.pri ? 1 : 0)); jobs.length = Math.min(jobs.length, VB.MAX_BUFS);   // never queue more than the cache can hold; the rest stream on demand
   jobs.forEach(j => { if(VB.busy.has(j.key)) return; VB.busy.add(j.key); if(j.pri) VB.queue.unshift(j); else VB.queue.push(j); });
   vbPump();
 }
@@ -3225,7 +3257,7 @@ function moveDrag(e){
   // The piece sits centred over the pointer and, on touch, a full cell and more above the fingertip so the finger never covers the cells under it
   const lift = d.touch ? Math.max(38, m.pitch * 1.05) : 0;
   const wantL = e.clientX - w / 2, wantT = d.touch ? e.clientY - h - lift : e.clientY - h / 2;
-  d.g.style.transform = `translate3d(${wantL}px,${wantT}px,0)`;   // tracks the pointer immediately, no easing
+  d.g.style.transform = `translate3d(${wantL - w * .025}px,${wantT - h * .025}px,0) scale(1.05)`;   // tracks the pointer immediately, no easing
   // Nearest grid cell (with a tiny dead zone at cell boundaries), then pulled fully inside the board so edges never leave a piece half outside
   const fr = (wantT - m.top) / m.pitch, fc = (wantL - m.left) / m.pitch;
   let r = Math.round(fr), c = Math.round(fc);
@@ -3263,10 +3295,10 @@ function endDrag(e, cancel){
   window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', onWinUp); window.removeEventListener('pointercancel', onWinCancel);
   d.el.classList.remove('dragging'); clearPreview();
   if(!cancel && d.moved && d.ok){ d.g.remove(); sel = d.i; placeAt(d.r, d.c); return; }   // lands exactly on the previewed cells: nothing moves on release
-  if(!cancel && d.moved) toast('Does not fit there');
+  playSound('putback');   // no text popup: the piece just settles back into its slot with a soft set-down
   // Not placed: the piece glides back into the tray instead of vanishing
-  d.g.style.transition = 'transform .16s ease-out, opacity .16s'; d.g.style.transform = `translate3d(${d.home[0]}px,${d.home[1]}px,0)`; d.g.style.opacity = '0';
-  setTimeout(() => d.g.remove(), 190);
+  d.g.style.transition = 'transform .2s cubic-bezier(.3,1.4,.5,1), opacity .2s'; d.g.style.transform = `translate3d(${d.home[0]}px,${d.home[1]}px,0) scale(1)`; d.g.style.opacity = '0';
+  setTimeout(() => d.g.remove(), 230);
 }
 function rotateSelected(){
   if(sel === null || !tray[sel]){ toast('Select a shape first'); return; }
@@ -3410,7 +3442,9 @@ function fxFrame(now){
   }
   if(fxParts.length) fxRaf = requestAnimationFrame(fxFrame); else { fxRaf = 0; fxCv.style.display = 'none'; }
 }
-function fxClear(){ fxTimers.forEach(clearTimeout); fxTimers = []; fxParts = []; hitStopEnd(); hsBusy = 0; crushStop = null; }   // leaving or restarting a run drops pending bursts
+function fxClear(){ fxTimers.forEach(clearTimeout); fxTimers = []; fxParts = []; hitStopEnd(); hsBusy = 0; crushStop = null;
+  if(fxRaf){ cancelAnimationFrame(fxRaf); fxRaf = 0; } if(fxCv) fxCv.style.display = 'none';
+  try{ clearTimeout(calloutT); if(calloutEl){ calloutEl.remove(); calloutEl = null; } if(linePopAn){ linePopAn.onfinish = null; linePopAn.cancel(); linePopAn = null; } document.querySelectorAll('body > .float, body > .callout, body > .fly-pop, body > .combo-break').forEach(e => e.remove()); }catch(_){} }   // leaving or restarting a run drops pending bursts
 function burst(o){
   const [x, y] = cellXY(o.r, o.c), size = cellMetrics().w, lv = fxLevel(crushLines);
   const room = Math.floor(fxCap() * .8 / crushN), shards = Math.max(2, Math.min(3 + Math.ceil(lv / 2), room - 1));
@@ -3632,6 +3666,8 @@ function resetBest(){
 document.querySelectorAll('.shape-container').forEach(el => {
   const i = +el.dataset.i;
   el.addEventListener('pointerdown', e => startDrag(e, i, el));
+  el.addEventListener('touchstart', e => { if(e.cancelable) e.preventDefault(); }, {passive: false});   // no loupe / callout / text selection on a long press
+  el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('pointermove', moveDrag);
   el.addEventListener('pointerup', e => endDrag(e, false));
   el.addEventListener('pointercancel', e => endDrag(e, true));
@@ -3641,6 +3677,7 @@ const abortDrag = () => { if(drag) endDrag({pointerId: drag.id, cancelable: fals
 addEventListener('blur', abortDrag);
 document.addEventListener('visibilitychange', () => { if(document.hidden) abortDrag(); });
 // Zoom lock: stop the browser from panning/zooming while a piece is being dragged, and block iOS pinch gestures
+document.addEventListener('selectstart', e => { if(!/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) e.preventDefault(); });
 document.addEventListener('touchstart', e => { if(drag || e.touches.length > 1){ if(e.cancelable) e.preventDefault(); } }, {passive: false});
 document.addEventListener('touchmove', e => { if(drag || e.touches.length > 1){ if(e.cancelable) e.preventDefault(); } }, {passive: false});
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive: false}));
@@ -9386,7 +9423,7 @@ function runPulse(p){
   const n = breakCells(pick, {append: true, order: [oy, ox], at: (r, c) => at(pick.findIndex(q => q[0] === r && q[1] === c))}); if(!n) return;
   let [fy, fx0] = pick[0]; try{ [fx0, fy] = cellXY(fy, fx0); }catch(_){}
   if(lvl >= 3){ const b = PULSE_SCORE * n; score += b; floatText('+' + b, fx0, fy - 18, 'place'); }
-  if(lvl >= 5){ let got = 0; for(let i = 0; i < n; i++) if(Math.random() < PULSE_COIN_P) got += PULSE_COINS; if(got){ coins += got; totalCoins += got; floatText(`+${got}<i class="cn"></i>`, fx0, fy - 40, 'place'); } }
+  if(lvl >= 5){ let got = 0; for(let i = 0; i < n; i++) if(Math.random() < PULSE_COIN_P) got += PULSE_COINS; if(got){ coins += got; totalCoins += got; floatText(`+${got}<i class="cn"></i>`, fx0, fy - 40, 'place ore'); } }
 }
 document.addEventListener('game:clear', () => {
   const p = pulse; pulse = null;
