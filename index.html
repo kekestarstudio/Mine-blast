@@ -1865,6 +1865,7 @@ function audio(){
     caveSend = ctx.createGain(); caveSend.gain.value = 0; sfxBus.connect(caveSend);
     const dl = ctx.createDelay(.5), fb = ctx.createGain(), lp = ctx.createBiquadFilter(); dl.delayTime.value = .11; fb.gain.value = .42; lp.type = 'lowpass'; lp.frequency.value = 1400;
     caveSend.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(comp);
+    try{ const sb = ctx.createBuffer(1, 1, ctx.sampleRate), ss = ctx.createBufferSource(), sg = ctx.createGain(); sg.gain.value = 0; ss.buffer = sb; ss.connect(sg); sg.connect(ctx.destination); ss.start(0); }catch(_){}   // unlock: one silent 1-sample buffer at gain 0
   }
   if(ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
   return ctx;
@@ -2718,7 +2719,7 @@ function primeAudio(e){   // runs on the first real gesture(s): resume Web Audio
   try{ if(soundOn) vbWarm(voiceGender()); }catch(_){}   // silent preload of the active voice pack, only after a real gesture
   if(e && /^(touchend|click|keydown)$/.test(e.type)) try{ unlockBiomeAudio(); }catch(_){}
   if(!speechEl){ try{ speechEl = new Audio(SILENT_WAV); speechEl.volume = 0; const p = speechEl.play(); const ok = () => { try{ speechEl.pause(); speechEl.removeAttribute('src'); speechEl.load(); speechEl.volume = VOICE_VOL; }catch(_){} audioPrimed = true; ['pointerup', 'touchend', 'click'].forEach(ev => removeEventListener(ev, primeAudio, true)); }; if(p && p.then) p.then(ok).catch(() => { speechEl = null; if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] audio unlock rejected; will retry on the next tap'); }); else ok(); }catch(_){ speechEl = null; } }
-  try{ loadVoices(); for(const k in voices){ const a = voices[k]; if(a._primed || a.dataset.bad) continue; a._primed = true; a.muted = true; const p = a.play(); if(p && p.then) p.then(() => { if(a !== voiceNow){ a.pause(); a.currentTime = 0; } a.muted = false; }).catch(() => { a._primed = false; a.muted = false; }); } }catch(_){}
+  try{ loadVoices(); }catch(_){}   // preload only (preload='auto' + load()); NEVER play() a callout/voice element to unlock it: on iOS the 'silent' snippets become audible all at once
 }
 ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, primeAudio, {capture: true, passive: true}));
 ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockBiomeAudio, {once: true, capture: true, passive: true}));
