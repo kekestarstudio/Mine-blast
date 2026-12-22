@@ -1119,6 +1119,7 @@ body:has(#pause-menu:not(.hidden)) #ex-field,body:has(#pause-menu:not(.hidden)) 
     <section class="set-card" id="audio-group"><h3 class="set-label">Audio</h3>
       <div class="set-row"><span class="set-name">Sound</span><button type="button" class="sw" id="sound-btn" role="switch">Sound: ON</button></div>
       <div class="set-row"><span class="set-name">Music</span><button type="button" class="sw" id="music-btn" role="switch">Music: ON</button></div>
+      <div class="set-row" id="haptic-row"><span class="set-name">Haptics</span><button type="button" class="sw" id="haptic-btn" role="switch">Haptics: OFF</button></div>
       <div class="set-sub" id="track-host"></div>
     </section>
     <section class="set-card"><h3 class="set-label">Region &amp; Language</h3>
@@ -2325,6 +2326,43 @@ function callout(n, streak, x, y){
   if(pool === CALLOUT_POOLS[2]){ sparkle(x, y, 22, 130); }   // Insane!/Unstoppable!: stronger burst
   playVoice(word.replace(/[^a-z]/gi, '').toLowerCase());   // plays audio/<word>.mp3 when that word is listed in VOICE_FILES
 }
+// ===== Audio gate: no callout or miner voice until (1) a real user gesture AND (2) a live, unpaused run past a short grace window =====
+const SPEECH_GRACE_MS = 1300;   // after a run begins, before any callout / voice line may fire
+const speechGate = {gesture: false, runAt: 0};
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => addEventListener(ev, e => { if(e.isTrusted) speechGate.gesture = true; }, {capture: true, passive: true}));
+function speechAllowed(){
+  try{
+    return speechGate.gesture && playing && !document.hidden && performance.now() - speechGate.runAt >= SPEECH_GRACE_MS
+      && $('pause-menu').classList.contains('hidden') && $('gameover-overlay').classList.contains('hidden');
+  }catch(_){ return false; }
+}
+function speechGateClose(){   // run exit / pause / tab hide: cut any pending or in-flight callout and voice line
+  try{ if(voiceNow){ voiceNow.pause(); voiceNow.currentTime = 0; voiceNow = null; } }catch(_){}
+  try{ speechStopAll(); }catch(_){}
+  try{ calloutEnd(); }catch(_){}
+}
+const speechGateRearm = () => { speechGate.runAt = performance.now(); };
+document.addEventListener('game:start', speechGateRearm); document.addEventListener('game:resume', speechGateRearm);
+['game:menu', 'game:over'].forEach(ev => document.addEventListener(ev, speechGateClose));
+document.addEventListener('visibilitychange', () => { if(document.hidden) speechGateClose(); else speechGateRearm(); });
+addEventListener('pagehide', speechGateClose);
+addEventListener('pageshow', e => { if(e.persisted){ speechGateClose(); speechGate.gesture = false; speechGateRearm(); } });   // a restored page must be tapped again before it can speak
+// ===== Haptics: navigator.vibrate only, feature-detected, rate-limited; its own storage key so the save format is untouched =====
+const HAPTIC_KEY = 'mineblast:haptics:v1';
+const HAPTIC_PATTERNS = {pick: [10, 1], place: [16, 2], clear: [26, 3], multi: [[24, 30, 36], 4], blast: [[25, 20, 45], 5]};   // [vibrate pattern, rank]
+const HAPTIC_COOLDOWN = 60;   // ms: events inside this window only fire if they outrank the last one (a clear replaces the placement thud)
+const hapticSupported = (() => { try{ return typeof navigator.vibrate === 'function'; }catch(_){ return false; } })();
+let hapticsOn = (() => { try{ const v = localStorage.getItem(HAPTIC_KEY); if(v === '1' || v === '0') return v === '1'; }catch(_){} try{ return matchMedia('(pointer:coarse)').matches; }catch(_){ return false; } })();
+let hapticAt = -1e9, hapticRank = 0;
+function haptic(kind){
+  try{
+    if(!hapticSupported || !hapticsOn || !soundOn || document.hidden) return;
+    const p = HAPTIC_PATTERNS[kind]; if(!p) return;
+    const now = performance.now(), rank = p[1];
+    if(now - hapticAt < HAPTIC_COOLDOWN && rank <= hapticRank) return;
+    hapticAt = now; hapticRank = rank; navigator.vibrate(p[0]);
+  }catch(_){}
+}
 // Voice callouts: real .mp3 files only (audio/ folder), loaded on first interaction, silent if a file is missing, never overlapping
 const VOICE_FILES = {nice: 'audio/nice.mp3', good: 'audio/good.mp3', smooth: 'audio/smooth.mp3', great: 'audio/great.mp3', awesome: 'audio/awesome.mp3', amazing: 'audio/amazing.mp3', insane: 'audio/insane.mp3', unstoppable: 'audio/unstoppable.mp3', marvelous: 'audio/marvelous.mp3'};   // key = word lowercased, letters only ("On Fire!" = onfire)
 const VOICE_VOL = .5;   // slightly under the line-clear chime's perceived level
@@ -2345,7 +2383,7 @@ function unlockVoices(){
 }
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockVoices, {once: true, passive: true}));
 function playVoice(k){
-  if(!soundOn || !k || !VOICE_FILES[k]) return;   // respects the mute toggle; words without a file stay silent
+  if(!soundOn || !k || !VOICE_FILES[k] || !speechAllowed()) return;   // respects the mute toggle; words without a file stay silent
   try{
     loadVoices();
     const a = voices[k]; if(!a || a.dataset.bad) return;
@@ -2560,7 +2598,7 @@ function primeAudio(e){   // runs on the first real gesture(s): resume Web Audio
 // hooks = {show(speech, audioEl|null), cancel(speech)}. Returns true when the line was accepted (started or held), false when it was dropped.
 function requestSpeech(eventKey, hooks){
   try{
-    if(!SPEECH_MANIFEST[eventKey]) return false;
+    if(!SPEECH_MANIFEST[eventKey] || !speechAllowed()) return false;
     if(ENABLE_PERSONALITY_SELECTOR && !(window.MineCharacter && MineCharacter.config.disposition === DEFAULT_PERSONALITY)) return false;
     const now = performance.now(), grp = SPEECH_GROUP[eventKey] || eventKey, prio = SPEECH_PRIORITY[eventKey] || 1, s = audioChannelState, v = s.CHARACTER_VOICE;
     if(eventKey !== 'biome' && now - (speechAt[grp] || -1e9) < (SPEECH_COOLDOWN[eventKey] || SPEECH_COOLDOWN_DEFAULT)) return false;   // per-event cooldown
@@ -3072,7 +3110,7 @@ function startDrag(e, i, el){
   if(pickaxe) setPickaxe(false);
   sel = i; drawTray(); playSound('pick');
   try{ el.setPointerCapture(e.pointerId); }catch(_){}
-  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){}
+  haptic('pick');
   lockGestures(true);
   const shape = tray[i], m = gridMetrics();
   // The held piece uses exactly the size of the board cells from the first frame (1:1), so what you hold is what lands
@@ -3191,7 +3229,7 @@ function cellClick(r, c){
     hideToast(); const [px, py] = cellXY(r, c);
     if(free){ freePicks--; if(talentPicks) talentPicks--; }
     else { coins -= PICK_COST; floatText(`-${PICK_COST}<i class="cn"></i>`, px, py - 24, 'neg'); PICK_COST *= 2; }
-    gameEvent('pick', {r, c, x: px, y: py}); playSound('pickaxe'); if(soundOn) try{ blockBreak(audio().currentTime + .17, crushFx[0].v, 1); }catch(_){} drawBoard(); hitStop(35, 190); runCrushFx(); swingPick(r, c); updateUI(); gameEvent('place', {free: freeCells()}); checkGameOver();
+    gameEvent('pick', {r, c, x: px, y: py}); playSound('pickaxe'); haptic('clear'); if(soundOn) try{ blockBreak(audio().currentTime + .17, crushFx[0].v, 1); }catch(_){} drawBoard(); hitStop(35, 190); runCrushFx(); swingPick(r, c); updateUI(); gameEvent('place', {free: freeCells()}); checkGameOver();
     return;
   }
 }
@@ -3200,7 +3238,7 @@ function placeAt(r, c){
   const shape = tray[sel];
   const tier = tierFor(depth), fresh = new Set(); placeSeq++; WORLD.setFocus(depth);
   shape.forEach((row, dr) => row.forEach((v, dc) => { if(v){ board[r + dr][c + dc] = v; fresh.add((r + dr) + ',' + (c + dc)); } }));
-  exPlaceMark(shape.exMark, r, c); tray[sel] = null; sel = null; playSound('place');
+  exPlaceMark(shape.exMark, r, c); tray[sel] = null; sel = null; playSound('place'); haptic('place');
   // Points right away for every block placed
   const placePts = shape.flat().filter(Boolean).length * PLACE_PTS; score += placePts;
   const [px, py] = cellXY(r + (shape.length - 1) / 2, c + (shape[0].length - 1) / 2);
@@ -3425,7 +3463,7 @@ function checkLines(or, oc){
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
   const [x, y] = cellXY(rows.length ? mean(rows) : 3.5, cols.length ? mean(cols) : 3.5);
   pitchNow = Math.min(1 + .06 * (mult - 1), 1.5);
-  playSound('crush', n);
+  playSound('crush', n); haptic(n > 1 || mult >= 3 ? 'multi' : 'clear');
   planCrush(hit, or, oc, mult);
   hitStop(n > 1 || mult >= 3 ? 55 : 40, 60);   // short freeze on the bright flash, then the cascade pops (visual only; input and audio keep running)
   crushLines = n; fxTimers = []; const lv = fxLevel(n);
@@ -3542,6 +3580,11 @@ $('again-btn').addEventListener('click', () => { const ad = finishRun(); startGa
 $('back-btn').addEventListener('click', () => $('settings-overlay').classList.add('hidden'));
 $('sound-btn').addEventListener('click', toggleSound);
 $('music-btn').addEventListener('click', toggleMusic);
+(() => {   // Haptics toggle: hidden where navigator.vibrate does not exist (iOS Safari)
+  const b = $('haptic-btn'); if(!hapticSupported){ $('haptic-row').style.display = 'none'; return; }
+  setSw(b, hapticsOn, 'Haptics: ');
+  b.addEventListener('click', () => { hapticsOn = !hapticsOn; try{ localStorage.setItem(HAPTIC_KEY, hapticsOn ? '1' : '0'); }catch(_){} setSw(b, hapticsOn, 'Haptics: '); haptic('place'); });
+})();
 $('reset-btn').addEventListener('click', resetBest);
 
 // Browsers only allow audio after a gesture: start the ambient pad on the first tap or key press
@@ -7187,7 +7230,7 @@ const PHRASES = {combo:{at:.42, notes:[1, 1.19, 1.42]}, warn:{at:.22, notes:[1.0
 let lastVoice = -1e9;
 function voiceSound(kind){
   if(!active || el.classList.contains('mad')) return;
-  if(calloutBusy() || voiceLaneBusy() || speechVoiced(kind === 'lost' ? 'expire' : kind)) return;   // wordless syllables never talk over a callout or a real voiced line (voiced events use their .mp3 instead)
+  if(!speechAllowed() || calloutBusy() || voiceLaneBusy() || speechVoiced(kind === 'lost' ? 'expire' : kind)) return;   // wordless syllables never talk over a callout or a real voiced line (voiced events use their .mp3 instead)
   const c = sfxReady(), now = performance.now(); if(!c || now - lastVoice < 500) return; lastVoice = now;
   const v = VOICES[personality()] || VOICES.hype, p = PHRASES[kind], f = c.createBiquadFilter();
   f.type = 'lowpass'; f.frequency.value = v.cut; f.connect(sfxBus);
@@ -9047,7 +9090,7 @@ function aimTap(r, c){
   ta[kind]--; endAim(); talLock = true;
   const fire = () => {
     talLock = false; if(!playing) return;
-    const [cx, cy] = cellXY(r, c), gm = gridMetrics(), laser = kind === 'laser';
+    const [cx, cy] = cellXY(r, c), gm = gridMetrics(), laser = kind === 'laser'; haptic('blast');
     const n = breakCells(cells, {bank: kind === 'mega' && lvl >= 3, area, order: laser ? (axis === 'row' ? [r, 0] : [0, c]) : [r, c], delay: 80, at: laser ? (y, x) => laserAt(axis === 'row' ? x : y) : null});   // Mega Bomb Lv 3+: ores and creatures inside the blast go straight to the Backpack. Laser: blocks break as the beam passes
     const per = kind === 'mega' ? (lvl >= 2 ? MEGA_SCORE : 0) : (lvl >= 4 ? LASER_SCORE : 0);
     if(per && n){ const b = per * n; score += b; floatText('+' + b, cx, cy - 26, 'place'); }
@@ -9909,7 +9952,7 @@ function dragBegin(){
   g.innerHTML = `<span class="mt-tic">${t.icon}</span><span>${t.name}</span><span class="mt-star">${starStr(t.stars)}</span>`;
   document.body.appendChild(g); d.ghost = g; d.src.classList.add('drag-src'); overlays['mt-talents'].el.classList.add('mt-dragging');
   dragPlace(); if(!reduceMotion()) g.animate([{opacity: 0, transform: g.style.transform.replace('scale(1.04)', 'scale(.9)')}, {opacity: 1, transform: g.style.transform}], {duration: 120, easing: 'ease-out'});
-  try{ navigator.vibrate && navigator.vibrate(8); }catch(_){}
+  haptic('pick');
 }
 function dragMove(e){
   if(!drag || e.pointerId !== drag.pid) return;
