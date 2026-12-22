@@ -2550,13 +2550,14 @@ function loadSpeech(req, mine){   // every callback below checks its token (Rule
   if(v.off){ try{ v.off(); }catch(_){} v.off = null; }   // drop the previous request's listeners (the unlocked element is reused)
   const offs = []; v.off = () => offs.forEach(f => f());
   const on = (ev, fn) => { a.addEventListener(ev, fn); offs.push(() => a.removeEventListener(ev, fn)); };
-  let a, i = 0; try{ a = sp.eventKey === 'biome' && biomeAudio ? biomeAudio : (speechEl || new Audio()); }catch(_){ return fail(); }
+  let a, i = 0, bc = null; try{ bc = vbPick(urls); }catch(_){ bc = null; }   // decoded line ready: play it now, no network / element startup
+  if(bc){ a = bc.clip; i = bc.i; } else try{ a = sp.eventKey === 'biome' && biomeAudio ? biomeAudio : (speechEl || new Audio()); }catch(_){ return fail(); }
   a.volume = VOICE_VOL; a.preload = 'auto'; v.el = a;
   v.timer = setTimeout(fail, SPEECH_LOAD_TIMEOUT);
   const next = () => {
     if(v.token !== mine) return;
     if(i >= urls.length) return fail();
-    a.src = urls[i];
+    if(!bc){ a.src = urls[i]; try{ if(vbPlayable()) vbFetch(urls[i]); }catch(_){} }   // element path: also fill the cache for next time
     const p = a.play(); if(p && p.catch) p.catch(e => { if(v.token === mine && e && e.name === 'NotAllowedError'){ if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] playback blocked (waiting for a tap)', urls[i]); fail(); } });   // other rejections arrive through the 'error' event
   };
   on('error', () => {
@@ -2578,6 +2579,79 @@ function loadSpeech(req, mine){   // every callback below checks its token (Rule
   on('pause', () => { if(v.shown && a.paused) voiceDone(mine); });
   next();
 }
+// ===== Voice buffer cache: decoded AudioBuffers (bounded LRU by bytes) so a line starts the instant it is asked for (no fetch / decode / element startup at tap time).
+// Silent by construction: fetch + decodeAudioData only, never plays. Warmed only after a real gesture has created the AudioContext (never on load / pageshow / visibilitychange).
+const VB = {map: new Map(), bytes: 0, MAX_BYTES: 24e6, missing: new Set(), bad: new Set(), busy: new Set(), queue: [], active: 0, WORKERS: 3, warmed: {}};
+const vbPlayable = () => !!ctx && ctx.state === 'running';   // otherwise the <audio> path is used, exactly as before
+const vbSize = b => b.length * b.numberOfChannels * 4;
+function vbGet(u){ const b = VB.map.get(u); if(b){ VB.map.delete(u); VB.map.set(u, b); } return b || null; }
+function vbDecode(ab){ return new Promise((res, rej) => { try{ const p = ctx.decodeAudioData(ab, res, rej); if(p && p.then) p.then(res, rej); }catch(e){ rej(e); } }); }   // callback form too: older Safari has no promise decodeAudioData
+function vbFetch(u){   // resolves true once u is decoded + cached; a failure leaves the <audio> fallback untouched
+  if(VB.map.has(u)) return Promise.resolve(true);
+  if(!ctx || VB.missing.has(u) || VB.bad.has(u) || speechBadUrl.has(u)) return Promise.resolve(false);
+  return fetch(u).then(r => { if(!r.ok){ VB.missing.add(u); throw 0; } return r.arrayBuffer(); }).then(vbDecode).then(buf => {
+    VB.map.set(u, buf); VB.bytes += vbSize(buf);
+    while(VB.bytes > VB.MAX_BYTES && VB.map.size > 1){ const k = VB.map.keys().next().value; VB.bytes -= vbSize(VB.map.get(k)); VB.map.delete(k); }
+    return true;
+  }).catch(() => { VB.bad.add(u); return false; });
+}
+function vbPump(){
+  while(VB.active < VB.WORKERS && VB.queue.length){
+    const job = VB.queue.shift(); VB.active++;
+    const step = i => i >= job.urls.length ? Promise.resolve() : vbFetch(job.urls[i]).then(ok => ok ? 0 : step(i + 1));   // aliases in order: first file that really exists wins
+    step(0).then(() => { VB.busy.delete(job.key); VB.active--; vbPump(); });
+  }
+}
+function vbWarm(g, first){   // queue every line of one gender's pack; first = the preview line goes to the front of the queue
+  if(!ctx || !speechGate.gesture) return;
+  g = g === 'female' ? 'female' : 'male';
+  if(VB.warmed[g] && !first) return; VB.warmed[g] = true;
+  const m = manifestFor(g), jobs = [];
+  Object.keys(m).forEach(ev => m[ev].forEach(v => { const urls = [v[0]].concat(v[2] || []).reduce((o, x) => o.concat(speechStems(x)), []).filter((x, k, a) => a.indexOf(x) === k).map(x => 'sounds/voice/' + g + '/' + x + '.mp3'); jobs.push({key: urls[0], urls, pri: first && ev === 'oreCollected'}); }));
+  jobs.forEach(j => { if(VB.busy.has(j.key)) return; VB.busy.add(j.key); if(j.pri) VB.queue.unshift(j); else VB.queue.push(j); });
+  vbPump();
+}
+// A decoded line behind the same small surface loadSpeech() / attachVoice() / mouthFrame() already use for an <audio> element, so bubble, face and lip-sync start from the REAL start of the AudioBufferSourceNode.
+function bufClip(buf){
+  const c = ctx, L = {}, clip = {
+    paused: true, ended: false, muted: false, volume: VOICE_VOL, readyState: 4, duration: buf.duration, _t0: 0, _src: null, _nodes: null, _amp: null,
+    get currentTime(){ return clip.ended ? buf.duration : clip.paused ? 0 : Math.min(buf.duration, c.currentTime - clip._t0); }, set currentTime(v){},
+    addEventListener(ev, fn){ (L[ev] = L[ev] || []).push(fn); },
+    removeEventListener(ev, fn){ L[ev] = (L[ev] || []).filter(f => f !== fn); },
+    removeAttribute(){}, load(){},
+    _emit(ev){ (L[ev] || []).slice().forEach(f => { try{ f({type: ev}); }catch(_){} }); },
+    _free(){ const n = clip._nodes; clip._nodes = null; if(n) n.forEach(x => { try{ x.disconnect(); }catch(_){} }); },
+    play(){
+      if(!clip.paused || clip.ended) return Promise.resolve();
+      const s = c.createBufferSource(), g = c.createGain(), an = c.createAnalyser(); an.fftSize = 512;
+      s.buffer = buf; g.gain.value = VOICE_VOL; s.connect(g); g.connect(an); an.connect(c.destination);
+      clip._src = s; clip._nodes = [s, g, an]; clip._amp = {an, buf: new Uint8Array(an.fftSize)};
+      s.onended = () => { if(clip._src !== s) return; clip._src = null; clip.paused = true; clip.ended = true; clip._free(); clip._emit('ended'); };
+      clip._t0 = c.currentTime; clip.paused = false; s.start(0);
+      clip._emit('playing');   // synchronous: bubble + expression + lip-sync begin in the same tick the source starts
+      return Promise.resolve();
+    },
+    pause(){ const s = clip._src; if(!s) return; clip._src = null; clip.paused = true; s.onended = null; try{ s.stop(); }catch(_){} clip._free(); clip._emit('pause'); }
+  };
+  return clip;
+}
+function vbPick(urls){   // first url with a cached buffer, unless an earlier one may still exist uncached (then the <audio> path decides). -> {i, clip} | null
+  if(!vbPlayable()) return null;
+  for(let k = 0; k < urls.length; k++){ const b = vbGet(urls[k]); if(b) return {i: k, clip: bufClip(b)}; if(!VB.missing.has(urls[k])) return null; }
+  return null;
+}
+let vbPrev = null;   // the one live preview clip: a new preview / tap stops it first
+function previewVoice(g){   // explicit click: plays regardless of Sound on/off, silent if no file exists
+  try{ if(vbPrev){ vbPrev.pause(); vbPrev = null; } }catch(_){}
+  try{ audio(); vbWarm(g, true); }catch(_){}
+  const list = voiceCandidates(g, 'oreCollected'); if(!list.length) return;
+  const hit = vbPick(list);
+  if(hit){ vbPrev = hit.clip; hit.clip.play(); return; }
+  let i = 0; const a = new Audio(list[0]); a.volume = VOICE_VOL; vbPrev = a;   // not decoded yet: stream it, and the cache fills for next time
+  a.addEventListener('error', () => { if(++i < list.length){ a.src = list[i]; const q = a.play(); if(q && q.catch) q.catch(() => {}); } });
+  const p = a.play(); if(p && p.catch) p.catch(() => {});
+  if(vbPlayable()) list.forEach(u => vbFetch(u));
+}
 // The biome line starts from a timer (after the callout), which iOS/Safari block on a fresh Audio: keep one element, unlocked by the first tap, for it.
 let biomeAudio = null;
 function unlockBiomeAudio(){
@@ -2589,6 +2663,7 @@ let speechEl = null, audioPrimed = false;
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
 function primeAudio(e){   // runs on the first real gesture(s): resume Web Audio, unlock the speech element, prime every callout clip. Stops once a play() was accepted.
   try{ audio(); }catch(_){}
+  try{ if(soundOn) vbWarm(voiceGender()); }catch(_){}   // silent preload of the active voice pack, only after a real gesture
   if(e && /^(touchend|click|keydown)$/.test(e.type)) try{ unlockBiomeAudio(); }catch(_){}
   if(!speechEl){ try{ speechEl = new Audio(SILENT_WAV); speechEl.volume = 0; const p = speechEl.play(); const ok = () => { try{ speechEl.pause(); speechEl.removeAttribute('src'); speechEl.load(); speechEl.volume = VOICE_VOL; }catch(_){} audioPrimed = true; ['pointerup', 'touchend', 'click'].forEach(ev => removeEventListener(ev, primeAudio, true)); }; if(p && p.then) p.then(ok).catch(() => { speechEl = null; if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] audio unlock rejected; will retry on the next tap'); }); else ok(); }catch(_){ speechEl = null; } }
   try{ loadVoices(); for(const k in voices){ const a = voices[k]; if(a._primed || a.dataset.bad) continue; a._primed = true; a.muted = true; const p = a.play(); if(p && p.then) p.then(() => { if(a !== voiceNow){ a.pause(); a.currentTime = 0; } a.muted = false; }).catch(() => { a._primed = false; a.muted = false; }); } }catch(_){}
@@ -2606,6 +2681,7 @@ function requestSpeech(eventKey, hooks){
     if(v.state !== 'idle' && v.req && v.req.priority >= prio) return false;
     const sp = resolveSpeechEntry(eventKey); if(!sp) return false;
     if(!soundOn){ speechAt[grp] = speechLastStart = now; hooks.show(sp, null); return true; }   // muted: no audio lane involved, the line shows silently
+    try{ vbWarm(sp.gender); }catch(_){}   // gender changed or first line after unmuting: make sure its pack is queued
     const delay = SPEECH_DELAY[eventKey] || 0, req = {eventKey, speech: sp, hooks, priority: prio, group: grp, delay, expireAt: now + delay + (eventKey === 'biome' ? SPEECH_BIOME_TTL : SPEECH_DEFER_TTL)};
     if(calloutBusy()) return queueSpeech(req);   // Rule B: defer once (TTL) or skip
     startSpeech(req); return true;
@@ -6539,7 +6615,7 @@ function showTab(tabId){
         const lab = document.createElement('span'); lab.className = 'cz-lab'; lab.textContent = opt.label;
         b.appendChild(thumb); b.appendChild(lab);
       }
-      b.addEventListener('click', () => updateConfig({[sec.key]: opt.id}));
+      b.addEventListener('click', () => { updateConfig({[sec.key]: opt.id}); if(sec.key === 'voice') try{ vbWarm(opt.id, true); }catch(_){} });
       grid.appendChild(b);
       ui.refs.push({key:sec.key, id:opt.id, btn:b, thumb, view:sec.view});
     });
@@ -6548,8 +6624,9 @@ function showTab(tabId){
   });
   if(cat.preview){
     const pb = document.createElement('button');
+    try{ vbWarm(characterConfig.voice, true); }catch(_){}   // entering the voice preview screen: queue the preview line first (no-op until a gesture has unlocked audio)
     pb.type = 'button'; pb.className = 'cz-voice-prev'; pb.innerHTML = icon('voice', 18) + '<span>Preview</span>';
-    pb.addEventListener('click', () => { try{ const list = voiceCandidates(characterConfig.voice, 'oreCollected'); let i = 0; const a = new Audio(list[0]); a.volume = VOICE_VOL; a.addEventListener('error', () => { if(++i < list.length){ a.src = list[i]; const q = a.play(); if(q && q.catch) q.catch(() => {}); } }); const p = a.play(); if(p && p.catch) p.catch(() => {}); }catch(_){} });   // explicit click, so it plays regardless of Sound on/off; silent if the file is missing
+    pb.addEventListener('click', () => { try{ previewVoice(characterConfig.voice); }catch(_){} });   // explicit click, so it plays regardless of Sound on/off; decoded-buffer start, silent if the file is missing
     ui.body.appendChild(pb);
   }
   ui.body.scrollTop = 0;
@@ -6878,7 +6955,9 @@ function cadenceLevel(t, dur){
   return (.3 + .7 * h) * Math.pow(Math.sin(Math.PI * Math.min(1, ph * 1.15)), .8);
 }
 const ampCache = new WeakMap();
-function ampFor(a){   // volume reader, only on http(s) where media may feed Web Audio. On file:// that would silence the clip, so it is never tried there.
+function ampFor(a){   // decoded-buffer clips carry their own analyser (a._amp)
+  if(a && a._amp) return a._amp;
+  // volume reader, only on http(s) where media may feed Web Audio. On file:// that would silence the clip, so it is never tried there.
   if(ampCache.has(a)) return ampCache.get(a);
   let out = null;
   try{
