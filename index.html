@@ -149,7 +149,7 @@ body:has(#combo-badge:not(.hidden),.combo-break) #spectator .sp-say{bottom:max(4
 @keyframes crushFlash{0%{opacity:.95}14%{opacity:.8}30%{opacity:.35}100%{opacity:0}}
 #fx-canvas{position:fixed;left:0;top:0;z-index:17;pointer-events:none}
 #hud.surge{animation:hudSurge .55s ease-out}
-@keyframes hudSurge{25%{box-shadow:0 0 0 2px rgba(255,215,94,.85),0 0 22px rgba(255,170,70,.75)}}
+@keyframes hudSurge{25%{transform:scale(1.03)}}   /* transform only: no box-shadow repaint while the board is clearing */
 .mm-bands{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,170,80,.3),transparent 55%),linear-gradient(180deg,#1b1424 0%,#2e2036 20%,#4a2e2a 36%,#5a3a22 50%,#3a2616 64%,#2a1b12 80%,#140e0a 100%);animation:bandGlow 7s ease-in-out infinite alternate}
 @keyframes bandGlow{from{filter:brightness(.9)}to{filter:brightness(1.15)}}
 .mm-rock{position:absolute;left:0;width:100%;pointer-events:none}
@@ -173,7 +173,7 @@ body:has(#combo-badge:not(.hidden),.combo-break) #spectator .sp-say{bottom:max(4
 .tier-banner span{display:block;font-size:.75rem;color:#a19588;text-transform:uppercase;letter-spacing:.06em}
 .tb2{--tc:#9aa3b2}.tb3{--tc:#8fa6c4}.tb4{--tc:#ffd34d}.tb5{--tc:#6fe3f0}
 #combo-badge.gain{animation:gainPop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes gainPop{0%{transform:translate(-50%,-50%) scale(.7)}45%{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 26px rgba(255,200,90,.95)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes gainPop{0%{transform:translate(-50%,-50%) scale(.7)}45%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%) scale(1)}}
 /* Seam-line: a tapered ore-vein hairline and a few drifting mineral specks */
 .seam{position:fixed;z-index:16;pointer-events:none;will-change:opacity;animation:seamFlash 1s ease-out forwards}
 .seam i{position:absolute;inset:0;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(90deg,rgba(232,196,106,0),#e8c46a 30%,#f7dc8e 50%,#e8c46a 70%,rgba(232,196,106,0))}
@@ -247,7 +247,7 @@ button:disabled{opacity:.45;cursor:default}
 .ad-art{width:100%;height:140px;border-radius:10px;background:repeating-linear-gradient(45deg,#3b2d22,#3b2d22 12px,#46352a 12px,#46352a 24px);display:flex;align-items:center;justify-content:center;color:#a19588}
 .ad-bar{width:100%;height:6px;background:#1a1510;border-radius:3px;overflow:hidden}
 .ad-bar i{display:block;height:100%;width:0;background:var(--accent)}
-.callout{position:fixed;z-index:20;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(2.8rem,12vw,4.4rem);letter-spacing:.02em;font-style:italic;color:var(--co,#fff);-webkit-text-stroke:3px rgba(10,5,2,.92);paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.85),0 0 20px var(--cg,rgba(255,255,255,.4)),0 6px 18px #000;pointer-events:none;white-space:nowrap;user-select:none;-webkit-user-select:none;animation:calloutIn .85s cubic-bezier(.2,.9,.3,1) forwards}
+.callout{position:fixed;z-index:40;max-width:100vw;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(2.8rem,12vw,4.4rem);letter-spacing:.02em;font-style:italic;color:var(--co,#fff);-webkit-text-stroke:3px rgba(10,5,2,.92);paint-order:stroke fill;text-shadow:0 3px 0 rgba(0,0,0,.85),0 0 20px var(--cg,rgba(255,255,255,.4)),0 6px 18px #000;pointer-events:none;white-space:nowrap;user-select:none;-webkit-user-select:none;animation:calloutIn .85s cubic-bezier(.2,.9,.3,1) forwards}
 .callout.t1{--co:#fff;--cg:rgba(255,255,255,.45)}.callout.t2{--co:#ffc94a;--cg:rgba(255,190,60,.6)}.callout.t3{--co:#ff8a2b;--cg:rgba(255,120,30,.7);font-size:clamp(3.1rem,13vw,4.9rem)}.callout.t4{--co:#ffd95e;--cg:rgba(255,100,20,.85);font-size:clamp(3.4rem,14.5vw,5.4rem)}
 @keyframes calloutIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1;transform:translate(-50%,-56%) scale(1.22)}28%{transform:translate(-50%,-58%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.callout{animation:stampFade .85s linear forwards}}
@@ -291,7 +291,7 @@ button{line-height:1.2}
 
 /* In-game spectating character: fixed, never interactive, sits in empty space and leans on the element below it */
 @media (max-height:640px){#game-container.sp-room #tray{height:84px}}
-#miner-stage{display:none;position:relative;flex:none;height:var(--mh);min-height:0}
+#miner-stage{display:none;position:relative;z-index:6;pointer-events:none;flex:none;height:var(--mh);min-height:0}   /* above the grid and HUD so the speech bubble is never covered */
 #spectator{position:absolute;z-index:2;display:none;pointer-events:none;bottom:0;right:4px;height:100%;aspect-ratio:168/170}
 #spectator.on{display:block}
 #spectator .sp-dance,#spectator .sp-body{width:100%;height:100%;transform-origin:50% 100%}
@@ -326,7 +326,7 @@ button{line-height:1.2}
 #spectator .sp-tickle svg{display:block;width:100%;height:100%}
 #spectator.wiggle .sp-tickle{opacity:.8;animation:spTickle .36s ease-in-out infinite alternate}
 @keyframes spTickle{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
-#spectator .sp-say{position:absolute;z-index:5;right:100%;bottom:46%;margin-right:4px;padding:5px 10px;white-space:nowrap;pointer-events:none;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#f3ead9;background:rgba(18,14,12,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:10px;opacity:0;transform:translateY(4px) scale(.94);transition:opacity .25s ease,transform .25s ease}
+#spectator .sp-say{position:absolute;z-index:5;right:100%;bottom:46%;margin-right:4px;padding:5px 10px;white-space:nowrap;pointer-events:none;font-size:.78rem;font-weight:700;letter-spacing:.02em;color:#f6eee0;background:rgba(18,14,12,.84);border:1px solid rgba(255,255,255,.14);border-radius:10px;opacity:0;transform:translateY(4px) scale(.94);transition:opacity .25s ease,transform .25s ease}
 #spectator .sp-say.show{opacity:1;transform:none}
 #spectator .sp-say.float{animation:spSayFloat var(--say-ms,1.5s) ease-out forwards}
 @keyframes spSayFloat{0%{opacity:0;transform:translateY(5px) scale(.9)}14%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateY(-9px) scale(1)}}
@@ -2282,7 +2282,7 @@ let cellGeo = null;   // board geometry read once per frame, never per cell
 function cellMetrics(){
   if(cellGeo) return cellGeo;
   const k = $('board').children, a = k[0].getBoundingClientRect(), p = k[1].getBoundingClientRect().left - a.left;
-  cellGeo = {left: a.left, top: a.top, w: a.width, p}; requestAnimationFrame(() => { cellGeo = null; });
+  cellGeo = {left: a.left, top: a.top, w: a.width, p, bd: $('board').getBoundingClientRect()}; requestAnimationFrame(() => { cellGeo = null; });
   return cellGeo;
 }
 addEventListener('resize', () => { cellGeo = null; });
@@ -2313,9 +2313,12 @@ function callout(n, streak, x, y){
   lastCalloutWord = word;
   const el = document.createElement('div');
   el.className = 'callout t' + t; el.textContent = word;
-  const bb = $('board').getBoundingClientRect();   // exact board center
+  const bb = cellMetrics().bd;   // exact board center, from the geometry cached for this frame (no forced reflow after the clear's DOM writes)
   const mid = bb.top + bb.height / 2;   // steps clear of the score popup when the cleared line is near the middle
-  el.style.left = (bb.left + bb.width / 2) + 'px'; el.style.top = (Math.abs(y - mid) < 80 ? y - 92 : mid) + 'px';
+  const cy = Math.abs(y - mid) < 80 ? y - 92 : mid;
+  el.style.setProperty('--hw', (word.length * .32).toFixed(2));   // half the word width in em: keeps it inside narrow phone screens
+  el.style.left = `clamp(calc(var(--hw) * 1em + 8px),${bb.left + bb.width / 2}px,calc(100vw - var(--hw) * 1em - 8px))`;
+  el.style.top = `max(${cy}px,calc(env(safe-area-inset-top,0px) + 84px))`;   // never under the HUD / notch
   clearTimeout(calloutT); if(calloutEl) calloutEl.remove(); calloutEl = el;   // replace the previous word instead of stacking
   document.body.appendChild(el); calloutT = setTimeout(() => { el.remove(); if(calloutEl === el) calloutEl = null; }, 900);
   playSound('chime', t);
@@ -2360,7 +2363,7 @@ const voiceGender = () => { try{ const c = window.MineCharacter && MineCharacter
 const voiceCandidates = (g, kind) => { const v = (manifestFor(g)[kind] || [])[0]; if(!v) return []; const stems = [v[0]].concat(v[2] || []).reduce((o, x) => o.concat(speechStems(x)), []), dirs = ['sounds/voice/' + g]; if(g !== 'male') dirs.push('sounds/voice/male'); dirs.push('sounds/voice'); const out = []; dirs.forEach(d => stems.forEach(x => out.push(d + '/' + x + '.mp3'))); return out; };   // preview button: same candidate order as resolveSpeechEntry
 // ===== Character speech: ONE resolver picks text + clip together, ONE arbiter keeps callouts and miner voice from overlapping =====
 window.DEBUG_VOICE_SYNC = false;   // true: console.log { eventKey, variant, text, resolvedUrl } on every miner-line trigger (and when its clip really starts)
-const SPEECH_TEXT_WITHOUT_AUDIO = false;   // voiced-only rule: a line whose clip is missing/fails is suppressed (no bubble). true = show that same line silently instead
+const SPEECH_TEXT_WITHOUT_AUDIO = true;   // voiced-only rule: a line whose clip is missing/fails is suppressed (no bubble). true = show that same line silently instead
 const SPEECH_CALLOUT_GAP = 400, SPEECH_DEFER_TTL = 1200, SPEECH_LOAD_TIMEOUT = 4000, SPEECH_BIOME_TTL = 8000;   // (a held biome line outlasts any callout) pause after a callout word / how long a held line stays valid / give up on a slow clip
 // VOICE_LINE_MANIFEST: the single source of truth. Every variant = [file stem (no folder, no .mp3), exact spoken text, [extra alias stems]].
 // Bubble text and clip are ALWAYS taken from the same entry. Hyphen / capitalised / _<n> spellings of every stem are tried automatically (see speechStems); listed aliases cover typo'd files.
@@ -2506,21 +2509,25 @@ function loadSpeech(req, mine){   // every callback below checks its token (Rule
     if(SPEECH_TEXT_WITHOUT_AUDIO){ speechAt[req.group] = speechLastStart = performance.now(); try{ req.hooks.show(sp, null); }catch(_){} }
   };
   if(!urls.length) return fail();
-  let a, i = 0; try{ a = sp.eventKey === 'biome' && biomeAudio ? biomeAudio : new Audio(); }catch(_){ return fail(); }
+  if(v.off){ try{ v.off(); }catch(_){} v.off = null; }   // drop the previous request's listeners (the unlocked element is reused)
+  const offs = []; v.off = () => offs.forEach(f => f());
+  const on = (ev, fn) => { a.addEventListener(ev, fn); offs.push(() => a.removeEventListener(ev, fn)); };
+  let a, i = 0; try{ a = sp.eventKey === 'biome' && biomeAudio ? biomeAudio : (speechEl || new Audio()); }catch(_){ return fail(); }
   a.volume = VOICE_VOL; a.preload = 'auto'; v.el = a;
   v.timer = setTimeout(fail, SPEECH_LOAD_TIMEOUT);
   const next = () => {
     if(v.token !== mine) return;
     if(i >= urls.length) return fail();
     a.src = urls[i];
-    const p = a.play(); if(p && p.catch) p.catch(e => { if(v.token === mine && e && e.name === 'NotAllowedError') fail(); });   // other rejections arrive through the 'error' event
+    const p = a.play(); if(p && p.catch) p.catch(e => { if(v.token === mine && e && e.name === 'NotAllowedError'){ if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] playback blocked (waiting for a tap)', urls[i]); fail(); } });   // other rejections arrive through the 'error' event
   };
-  a.addEventListener('error', () => {
+  on('error', () => {
     if(v.token !== mine) return;
     if(v.shown){ voiceDone(mine); return; }
+    if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] clip failed to load', urls[i]);
     speechBadUrl.add(urls[i]); i++; next();   // same variant, next folder / alias
   });
-  a.addEventListener('playing', () => {
+  on('playing', () => {
     if(v.token !== mine || v.shown) return;
     if(calloutBusy()){ voiceCancel(); req.delay = 0; queueSpeech(req); return; }
     v.shown = true; v.state = 'playing'; clearTimeout(v.timer); v.timer = setTimeout(() => voiceDone(mine), 20000);
@@ -2529,8 +2536,8 @@ function loadSpeech(req, mine){   // every callback below checks its token (Rule
     if(window.DEBUG_VOICE_SYNC) console.log('[voiceSync] play', {eventKey: sp.eventKey, variant: sp.variant, text: sp.text, resolvedUrl: sp.audioUrl});
     try{ req.hooks.show(sp, a); }catch(_){}   // bubble + face + lip-sync begin only now
   });
-  a.addEventListener('ended', () => voiceDone(mine));
-  a.addEventListener('pause', () => { if(v.shown && a.paused) voiceDone(mine); });
+  on('ended', () => voiceDone(mine));
+  on('pause', () => { if(v.shown && a.paused) voiceDone(mine); });
   next();
 }
 // The biome line starts from a timer (after the callout), which iOS/Safari block on a fresh Audio: keep one element, unlocked by the first tap, for it.
@@ -2539,6 +2546,16 @@ function unlockBiomeAudio(){
   if(biomeAudio) return;
   try{ biomeAudio = new Audio('data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=='); const p = biomeAudio.play(); if(p && p.catch) p.catch(() => {}); }catch(_){ biomeAudio = null; }
 }
+// One shared, gesture-unlocked element for every miner line (a fresh Audio() created later from a timer is blocked on iOS Safari / Chrome iOS)
+let speechEl = null, audioPrimed = false;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
+function primeAudio(e){   // runs on the first real gesture(s): resume Web Audio, unlock the speech element, prime every callout clip. Stops once a play() was accepted.
+  try{ audio(); }catch(_){}
+  if(e && /^(touchend|click|keydown)$/.test(e.type)) try{ unlockBiomeAudio(); }catch(_){}
+  if(!speechEl){ try{ speechEl = new Audio(SILENT_WAV); speechEl.volume = 0; const p = speechEl.play(); const ok = () => { try{ speechEl.pause(); speechEl.removeAttribute('src'); speechEl.load(); speechEl.volume = VOICE_VOL; }catch(_){} audioPrimed = true; ['pointerup', 'touchend', 'click'].forEach(ev => removeEventListener(ev, primeAudio, true)); }; if(p && p.then) p.then(ok).catch(() => { speechEl = null; if(window.DEBUG_VOICE_SYNC) console.warn('[voiceSync] audio unlock rejected; will retry on the next tap'); }); else ok(); }catch(_){ speechEl = null; } }
+  try{ loadVoices(); for(const k in voices){ const a = voices[k]; if(a._primed || a.dataset.bad) continue; a._primed = true; a.muted = true; const p = a.play(); if(p && p.then) p.then(() => { if(a !== voiceNow){ a.pause(); a.currentTime = 0; } a.muted = false; }).catch(() => { a._primed = false; a.muted = false; }); } }catch(_){}
+}
+['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, primeAudio, {capture: true, passive: true}));
 ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockBiomeAudio, {once: true, capture: true, passive: true}));
 // hooks = {show(speech, audioEl|null), cancel(speech)}. Returns true when the line was accepted (started or held), false when it was dropped.
 function requestSpeech(eventKey, hooks){
@@ -3215,9 +3232,11 @@ function planCrush(hit, or, oc, mult){
 const calmFx = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
 let fxParts = [], fxCv = null, fxCtx = null, fxRaf = 0, fxLast = 0, fxTimers = [];
 const fxLevel = n => Math.min(6, Math.max(0, n - 1) + Math.max(0, streak - 1));   // 0 = plain single clear
-const fxCap = () => 72;   // hard cap on live particles, even for 3-4 line clears
+const FX_COARSE = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);   // phones / tablets: fewer, cheaper particles
+const fxCap = () => FX_COARSE ? 44 : 72;   // hard cap on live particles, even for 3-4 line clears
 function fxSpawn(x, y, tier, size, shards, glints, power, side, colors){
   if(calmFx.matches) return;
+  if(FX_COARSE){ shards = Math.ceil(shards * .65); glints = Math.ceil(glints * .5); }
   const pal = colors || SPARK[tier] || SPARK[1] || ['#a67a4f'], pick = () => pal[Math.floor(Math.random() * pal.length)], rnd = (a, b) => a + Math.random() * (b - a), u = size / 40;
   for(let i = 0; i < shards + glints && fxParts.length < fxCap(); i++){
     const glint = i >= shards, life = glint ? rnd(.35, .7) : rnd(.7, 1.15);
@@ -3252,7 +3271,7 @@ function fxFrame(now){
   const dt = fxLast ? Math.min(.033, (now - fxLast) / 1000) : .016; fxLast = now;
   if(performance.now() < hsUntil){ fxRaf = requestAnimationFrame(fxFrame); return; }
   if(!fxCv){ fxCv = document.createElement('canvas'); fxCv.id = 'fx-canvas'; fxCtx = fxCv.getContext('2d'); document.body.appendChild(fxCv); }
-  const d = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, c = fxCtx;
+  const d = Math.min(FX_COARSE ? 1.5 : 2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, c = fxCtx;
   if(fxCv.width !== Math.round(W * d) || fxCv.height !== Math.round(H * d)){ fxCv.width = Math.round(W * d); fxCv.height = Math.round(H * d); fxCv.style.width = W + 'px'; fxCv.style.height = H + 'px'; }
   fxCv.style.display = ''; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
   fxParts = fxParts.filter(p => (p.t += dt) < p.life && p.y < H + 40);
@@ -3309,7 +3328,8 @@ function comboBreak(m){
 }
 // Combo gain feedback: rising sound, punch on the combo badge and score, glow on the board
 const clsT = new WeakMap();   // one pending removal per element+class, so rapid clears restart instead of stacking timers
-function flashCls(el, cls, ms){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); const m = clsT.get(el) || {}; clearTimeout(m[cls]); m[cls] = setTimeout(() => el.classList.remove(cls), ms); clsT.set(el, m); }
+function flashCls(el, cls, ms){ el.classList.remove(cls); requestAnimationFrame(() => el.classList.add(cls));   // re-added next frame: restarts the animation without a forced layout
+  const m = clsT.get(el) || {}; clearTimeout(m[cls]); m[cls] = setTimeout(() => el.classList.remove(cls), ms); clsT.set(el, m); }
 function comboGain(mult){
   setTimeout(() => playSound('comboUp', mult), 60);
   [$('combo-badge'), $('board')].forEach(el => flashCls(el, 'gain', 520));
@@ -3341,10 +3361,10 @@ function sweepLine(isRow, i, lv, hit){
   el.className = 'seam ' + (isRow ? 'h' : 'v');
   el.style.cssText = isRow ? `left:${L}px;top:${y0 - th / 2}px;width:${Wd}px;height:${th}px` : `left:${x0 - th / 2}px;top:${T}px;width:${th}px;height:${Ht}px`;
   el.innerHTML = '<i></i><i></i>'; const tint = seamTint(isRow, i, hit); if(tint) el.firstChild.style.background = tint;
-  const liveSeams = document.getElementsByClassName('seam'); while(liveSeams.length > 6) liveSeams[0].remove();   // cap stacked glow beams on rapid clears
+  const liveSeams = document.getElementsByClassName('seam'); while(liveSeams.length > (FX_COARSE ? 4 : 6)) liveSeams[0].remove();   // cap stacked glow beams on rapid clears
   document.body.appendChild(el); setTimeout(() => el.remove(), 1050);
-  if(streak < 2 || document.getElementsByClassName('dust').length > 24) return;
-  const n = lv > 3 ? 8 : 6;
+  if(streak < 2 || document.getElementsByClassName('dust').length > (FX_COARSE ? 12 : 24)) return;
+  const n = FX_COARSE ? 4 : lv > 3 ? 8 : 6;
   for(let k = 0; k < n; k++){
     const f = (k + .5 + (Math.random() - .5) * .5) / n, d = document.createElement('div');
     d.className = 'dust'; d.style.cssText = `left:${isRow ? L + Wd * f : x0}px;top:${isRow ? y0 : T + Ht * f}px;--t:${(1.3 + Math.random() * .7).toFixed(2)}s;--dl:${(.1 + Math.random() * .3).toFixed(2)}s;--dx:${Math.round((Math.random() - .5) * 26)}px;--dy:${Math.round(-14 - Math.random() * 26)}px`;
@@ -3354,10 +3374,11 @@ function sweepLine(isRow, i, lv, hit){
 // Light sparkle burst: tiny self-removing Web Animations specks, capped so rapid clears never pile up
 let sparkLive = 0;
 function sparkle(x, y, count, reach){
-  if(calmFx.matches || sparkLive > 60) return;
-  for(let i = 0; i < count && sparkLive < 80; i++){
+  if(calmFx.matches || sparkLive > (FX_COARSE ? 30 : 60)) return;
+  if(FX_COARSE) count = Math.ceil(count * .6);
+  for(let i = 0; i < count && sparkLive < (FX_COARSE ? 40 : 80); i++){
     const el = document.createElement('div'), a = Math.random() * 6.283, d = reach * (.4 + Math.random() * .6), s = 3 + Math.random() * 3;
-    el.style.cssText = `position:fixed;z-index:16;pointer-events:none;left:${x}px;top:${y}px;width:${s}px;height:${s}px;margin:${-s / 2}px;border-radius:50%;background:${Math.random() < .5 ? '#fff6d0' : '#f2dca0'};box-shadow:0 0 6px #ffe9a8`;
+    el.style.cssText = `position:fixed;z-index:16;pointer-events:none;left:${x}px;top:${y}px;width:${s}px;height:${s}px;margin:${-s / 2}px;border-radius:50%;background:${Math.random() < .5 ? '#fff6d0' : '#f2dca0'};will-change:transform,opacity${FX_COARSE ? '' : ';box-shadow:0 0 6px #ffe9a8'}`;
     document.body.appendChild(el); sparkLive++;
     const an = el.animate([{transform:'translate(0,0) scale(1)', opacity:1}, {transform:`translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 10}px) scale(.2)`, opacity:0}], {duration: 420 + Math.random() * 280, easing:'cubic-bezier(.2,.7,.3,1)'});
     an.onfinish = an.oncancel = () => { if(el.isConnected){ el.remove(); sparkLive--; } };   // free the slot exactly once, even if the animation is cancelled
@@ -3367,13 +3388,13 @@ function sparkle(x, y, count, reach){
 let impactT = 0;
 function impact(px){   // decaying micro-shake, 3-6px
   const c = $('game-container'); c.style.setProperty('--amp', Math.max(3, Math.min(px, 6)) + 'px');
-  c.classList.remove('impact'); void c.offsetWidth; c.classList.add('impact');
-  clearTimeout(impactT); impactT = setTimeout(() => c.classList.remove('impact'), 180);
+  c.classList.remove('impact'); requestAnimationFrame(() => c.classList.add('impact'));
+  clearTimeout(impactT); impactT = setTimeout(() => c.classList.remove('impact'), 220);
 }
 function boardGlint(mult){   // radial glow pulse around the board frame on x3+ combos
   if(calmFx.matches) return;
   document.querySelectorAll('.board-glint').forEach(o => o.remove());
-  const r = $('board').getBoundingClientRect(), el = document.createElement('div'); el.className = 'board-glint';
+  const r = cellMetrics().bd, el = document.createElement('div'); el.className = 'board-glint';
   el.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   document.body.appendChild(el);
   el.animate([{opacity: 0, transform: 'scale(.97)'}, {opacity: Math.min(1, .55 + mult * .07), transform: 'scale(1.015)', offset: .25}, {opacity: 0, transform: 'scale(1.06)'}], {duration: 520, easing: 'ease-out'}).onfinish = () => el.remove();
@@ -3406,6 +3427,7 @@ function checkLines(or, oc){
   pitchNow = Math.min(1 + .06 * (mult - 1), 1.5);
   playSound('crush', n);
   planCrush(hit, or, oc, mult);
+  hitStop(n > 1 || mult >= 3 ? 55 : 40, 60);   // short freeze on the bright flash, then the cascade pops (visual only; input and audio keep running)
   crushLines = n; fxTimers = []; const lv = fxLevel(n);
   rows.forEach(r => sweepLine(true, r, lv, hit)); cols.forEach(c => sweepLine(false, c, lv, hit));
   if(lv >= 2){   // multi-line or combo streak: an extra fountain from the middle of the clear, and the HUD lights up
@@ -3500,6 +3522,10 @@ document.querySelectorAll('.shape-container').forEach(el => {
   el.addEventListener('pointerup', e => endDrag(e, false));
   el.addEventListener('pointercancel', e => endDrag(e, true));
 });
+// A piece must never stay stuck mid-screen: if the page loses focus / goes hidden, or the browser drops the pointer capture without a pointerup, it springs back to its tray slot
+const abortDrag = () => { if(drag) endDrag({pointerId: drag.id, cancelable: false}, true); };
+addEventListener('blur', abortDrag);
+document.addEventListener('visibilitychange', () => { if(document.hidden) abortDrag(); });
 // Zoom lock: stop the browser from panning/zooming while a piece is being dragged, and block iOS pinch gestures
 document.addEventListener('touchstart', e => { if(drag || e.touches.length > 1){ if(e.cancelable) e.preventDefault(); } }, {passive: false});
 document.addEventListener('touchmove', e => { if(drag || e.touches.length > 1){ if(e.cancelable) e.preventDefault(); } }, {passive: false});
@@ -3807,12 +3833,21 @@ function exClipStars(rn){
   st.style.setProperty('--cl-t', px(b.top - a.top)); st.style.setProperty('--cl-b', px(a.bottom - b.bottom));
   st.style.setProperty('--cl-l', px(b.left - a.left)); st.style.setProperty('--cl-r', px(a.right - b.right));
 }
+// Touch (coarse pointer) is a little harder than mouse: faster runner, shorter daze, and a tap must land on the creature's centre. Mouse feel is unchanged.
+const EX_COARSE = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), EX_TOUCH_SPEED = 1.15, EX_TOUCH_DAZE = .78, EX_TOUCH_HIT = .36;
 function exSpawnRunner(id, r, c){
   const el = document.createElement('div'); el.className = 'exr'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Catch ' + exCr(id).name);
   el.innerHTML = '<div class="rn-flip">' + exRunSvg(id) + '</div><div class="dz-stars" aria-hidden="true"><b style="--i:0"><i></i></b><b style="--i:1"><i></i></b><b style="--i:2"><i></i></b><b style="--i:3"><i></i></b></div>';
-  const rn = {id, el, rf: r, cf: c, tr: r, tc: c, state: 'run', age: 0, pops: 0, face: 1, hr: -1, hc: -1, hideT: 0, mk: null, daze: Math.min(2.2, Math.max(1.4, 2.5 - (exCr(id).tremble || .8) * .6)) + Math.random() * .12, speed: exCr(id).speed || 3.5};
+  const rn = {id, el, rf: r, cf: c, tr: r, tc: c, state: 'run', age: 0, pops: 0, face: 1, hr: -1, hc: -1, hideT: 0, mk: null, daze: Math.min(2.2, Math.max(1.4, 2.5 - (exCr(id).tremble || .8) * .6)) * (EX_COARSE ? EX_TOUCH_DAZE : 1) + Math.random() * .12, speed: (exCr(id).speed || 3.5) * (EX_COARSE ? EX_TOUCH_SPEED : 1)};
   el.classList.add('daze', 'emerge'); setTimeout(() => el.classList.remove('emerge'), 900);
-  el.addEventListener('pointerdown', e => { e.stopPropagation(); if(e.cancelable) e.preventDefault(); exCatch(rn); });
+  el.addEventListener('pointerdown', e => {
+    e.stopPropagation(); if(e.cancelable) e.preventDefault();
+    if(e.pointerType !== 'mouse'){   // finger: only the creature's middle counts, so a sloppy edge tap just misses
+      const b = el.getBoundingClientRect(), fx = (e.clientX - b.left - b.width / 2) / (b.width || 1), fy = (e.clientY - b.top - b.height / 2) / (b.height || 1);
+      if(Math.abs(fx) > EX_TOUCH_HIT || Math.abs(fy) > EX_TOUCH_HIT) return;
+    }
+    exCatch(rn);
+  });
   exLayer().appendChild(el); exDizzyEyes(el); exRunners.push(rn);
   exAddResearch(id, EX_RES_SEEN); if(!playerProfile.discoveredCreatures.includes(id)) playerProfile.discoveredCreatures.push(id); persist();
   toast(exCr(id).name + ' is dazed! Tap it before it runs'); exCrSfx(id); charReact('creatureSpawned'); exPlan(rn); exKick();
@@ -3850,7 +3885,7 @@ function exHide(rn){
 // The hiding block was broken: the creature pops out at that cell and looks for another cluster (only inside the 2s window)
 function exFlush(rn){
   if(rn.hideT <= 2){
-    rn.state = 'run'; rn.rf = rn.hr; rn.cf = rn.hc; rn.pops++; rn.age = 0; rn.daze = Math.min(1.9, Math.max(1.4, 2.2 - (exCr(rn.id).flush || .6) * .5)); rn.el.classList.add('daze'); exAddResearch(rn.id, EX_RES_POP);
+    rn.state = 'run'; rn.rf = rn.hr; rn.cf = rn.hc; rn.pops++; rn.age = 0; rn.daze = Math.min(1.9, Math.max(1.4, 2.2 - (exCr(rn.id).flush || .6) * .5)) * (EX_COARSE ? EX_TOUCH_DAZE : 1); rn.el.classList.add('daze'); exAddResearch(rn.id, EX_RES_POP);
     rn.el.style.display = ''; rn.el.classList.add('late'); setTimeout(() => { rn.el.classList.remove('late'); rn.el.classList.add('pop', 'emerge'); setTimeout(() => rn.el.classList.remove('pop', 'emerge'), 900); }, EX_REVEAL_DELAY);
     if(rn.mk){ rn.mk.remove(); rn.mk = null; }
     exPlan(rn, rn.hr * N + rn.hc); toast(exCr(rn.id).name + ' pops out!'); exCrSfx(rn.id); charReact('creatureSpawned'); persist();
@@ -6959,6 +6994,10 @@ function cancelSpeechUi(){   // a line was ducked / replaced / stopped: hide the
   clearTimeout(speechT); talkAudio = null; closeMouth();
   if(speechFace !== warnRest()){ speechFace = warnRest(); if(el && active) draw(); }
 }
+function fakeClip(sec){   // clock-driven stand-in for an audio element, so lip-sync (cadence mode) runs when the real clip could not play
+  const t0 = performance.now();
+  return {paused: false, ended: false, muted: false, volume: 1, readyState: 4, duration: sec, get currentTime(){ return (performance.now() - t0) / 1000; }, addEventListener(){}};
+}
 function showSpeech(ev, text, pokeMs, a, variant){   // bubble + face + lip-sync for ONE line; for voiced lines this runs only when its clip is really playing
   if(!el || !active) return;
   speechInfo = {eventKey: ev, variant: variant || 0};
@@ -6973,6 +7012,7 @@ function showSpeech(ev, text, pokeMs, a, variant){   // bubble + face + lip-sync
   else sayEl.classList.add('show');
   clearTimeout(sayTimer); sayTimer = setTimeout(() => sayEl.classList.remove('show', 'float'), ms);
   if(a) attachVoice(a);   // after speechStart: the clip, not the timer, now decides when the face relaxes
+  else if(typeof soundOn !== 'undefined' && soundOn && speechVoiced(ev)) attachVoice(fakeClip(Math.max(1.1, ms / 1000 - .4)));   // clip blocked / missing: the mouth still moves in time with the bubble
 }
 function say(list, gap, pokeMs){   // a small frosted tag beside the miner (never over the grid); one at a time, spaced out. pokeMs = tap reaction: pops, floats up, fades, replacing any current tag. Returns true if accepted
   if(!el || !active || (!pokeMs && list.vk !== 'biome' && el.classList.contains('mad'))) return false;
@@ -7998,7 +8038,11 @@ window.MineScene = {show, hide};
 .mt-x{position:absolute;top:3px;right:3px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(214,170,96,.55);color:#ffe9b8;cursor:pointer}
 .mt-x svg{width:11px;height:11px}
 .mt-row-btns .mt-x{position:static;width:26px;height:26px;align-self:flex-end}
-.mt-tc{padding:10px 12px;gap:10px}
+.mt-tc{padding:10px 12px;gap:10px;position:relative}
+.mt-new{position:absolute;top:5px;right:6px;padding:1px 6px;border-radius:3px;background:#34e5d0;color:#06201c;font-size:.58rem;font-weight:900;letter-spacing:.12em;box-shadow:0 0 0 1px #1a1320,0 0 10px #34e5d0;animation:mtNewPulse 1.6s ease-in-out infinite;pointer-events:none}
+.mt-tc.is-new{border-color:rgba(52,229,208,.7)}
+@keyframes mtNewPulse{50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){.mt-new{animation:none}}
 .mt-tc .mt-txt{display:flex;flex-direction:column;gap:2px}
 .mt-tc .mt-txt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-tc[data-tid],.mt-tc.lockd{cursor:pointer}
@@ -8526,6 +8570,11 @@ function flush(){ clearTimeout(saveT); saveT = 0; try{ localStorage.setItem(META
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); else ensureDay(); });   // returning on a new day counts the login
 loadState();
+// NEW markers: ids the player has not looked at yet, saved inside mineblast:meta:v1 (older saves simply start empty)
+function normUnseen(){ ['unseenTalents', 'unseenItems'].forEach(k => { S[k] = Array.isArray(S[k]) ? S[k].filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i) : []; }); S.unseenTalents = S.unseenTalents.filter(id => S.talents[id]); }
+normUnseen();
+function markNewTalent(id){ normUnseen(); if(!S.unseenTalents.includes(id)) S.unseenTalents.push(id); dirty(); try{ updateDot(); }catch(_){} }
+function clearNewTalent(id){ if(!S.unseenTalents || !S.unseenTalents.includes(id)) return; S.unseenTalents = S.unseenTalents.filter(x => x !== id); dirty(); try{ updateDot(); }catch(_){} }
 
 // ---------- helpers ----------
 const $$ = (sel, root) => (root || document).querySelector(sel);
@@ -8739,7 +8788,7 @@ function qAdd(kind, n){ ensureDay(); wAdd(kind, n); mAdd(kind, n); S.q.stat[kind
 function qMax(kind, n){ ensureDay(); wMax(kind, n); mMax(kind, n); if(n > nz(S.q.stat[kind])){ S.q.stat[kind] = Math.floor(n); dirty(); updateDot(); } }
 const qList = () => { ensureDay(); return S.q.daily.concat(S.q.bonus ? [S.q.bonus] : [], S.w.list, S.m.list); };
 const qReady = () => qList().some(q => !q.claimed && qDone(q));
-function updateDot(){ const on = qReady(), res = resAny(); document.querySelectorAll('.mt-dot[data-q]').forEach(d => d.classList.toggle('hidden', !on)); document.querySelectorAll('.mt-dot[data-r]').forEach(d => d.classList.toggle('hidden', !res)); }
+function updateDot(){ const on = qReady(), res = resAny(), nt = !!(S.unseenTalents && S.unseenTalents.length); document.querySelectorAll('.mt-dot[data-t]').forEach(d => d.classList.toggle('hidden', !nt)); document.querySelectorAll('.mt-dot[data-q]').forEach(d => d.classList.toggle('hidden', !on)); document.querySelectorAll('.mt-dot[data-r]').forEach(d => d.classList.toggle('hidden', !res)); }
 
 // ---------- talents (run effects) ----------
 function eqLvl(id){ for(let i = 0; i < 3; i++) if(S.slotOpen[i] && S.slots[i] === id && S.talents[id]) return S.talents[id].lvl; return 0; }
@@ -9407,7 +9456,7 @@ function rollBox(kind){
   BOX_CFG[kind].slots.forEach(s => {
     if(s.t === 'talent'){
       const t = Math.random() < s.p ? pickTalent(rollStars(s.w)) : null;
-      if(t){ S.talents[t.id] = {lvl: 1}; out.push({type: 'talent', id: t.id, stars: t.stars, name: t.name}); } else give(s.alt);   // no talent rolled or none left to unlock: the alt card keeps the item count the preview promised
+      if(t){ S.talents[t.id] = {lvl: 1}; markNewTalent(t.id); out.push({type: 'talent', id: t.id, stars: t.stars, name: t.name}); } else give(s.alt);   // no talent rolled or none left to unlock: the alt card keeps the item count the preview promised
     } else if(s.p == null || Math.random() < s.p) give(s);
   });
   dirty(); refreshPills(); return out;
@@ -9791,7 +9840,8 @@ function renderTalents(){
     const own = S.talents[t.id];
     if(!own) return `<div class="mt-card mt-tc lockd" data-lid="${t.id}" tabindex="0" role="button"><span class="mt-tic">${t.icon}</span><div class="mt-txt"><b>${t.name}</b><span class="mt-star">${starStr(t.stars)}</span></div><span class="mt-lb">${ic.lock.replace(/width="22" height="22"/, '')}Locked</span></div>`;
     const equipped = S.slots.indexOf(t.id) >= 0;
-    return `<div class="mt-card mt-tc ${equipped ? 'on' : ''}" data-tid="${t.id}" tabindex="0" role="button"><span class="mt-tic">${t.icon}</span><div class="mt-txt"><b>${t.name}</b><span class="mt-star">${starStr(t.stars)}</span></div><span class="mt-lb">Lv ${own.lvl}/${MAX_LVL}</span>` +
+    const isNew = (S.unseenTalents || []).includes(t.id);
+    return `<div class="mt-card mt-tc ${equipped ? 'on' : ''} ${isNew ? 'is-new' : ''}" data-tid="${t.id}" tabindex="0" role="button"><span class="mt-tic">${t.icon}</span><div class="mt-txt"><b>${t.name}</b><span class="mt-star">${starStr(t.stars)}</span></div><span class="mt-lb">Lv ${own.lvl}/${MAX_LVL}</span>${isNew ? '<span class="mt-new">NEW</span>' : ''}` +
       (equipped ? `<span class="mt-x" data-un="${t.id}" role="button" aria-label="Unequip ${t.name}" title="Unequip">${xIc}</span>` : '') + '</div>';
   }).join('');
   o.body.innerHTML = head('Talents', ppChip()) + '<div class="mt-wrap"><div class="ex-sub">Loadout for your next run</div><div class="mt-slots">' + slotHtml + '</div><div class="mt-dnd-tip">Drag a Talent into a slot. Tap one for its level chart.</div><div class="mt-sec">Talents (★ / ★★ / ★★★)</div><div class="mt-tgrid">' + list + '</div></div>';
@@ -9826,6 +9876,7 @@ function tpRender(){
 }
 function tpOpen(id){
   if(!tpEl) tpBuild(); tpId = id; tpRender();
+  if(S.unseenTalents && S.unseenTalents.includes(id)){ clearNewTalent(id); renderTalents(); }   // inspecting a talent clears its NEW badge
   tpEl.inert = false; tpEl.setAttribute('aria-hidden', 'false'); void tpEl.offsetWidth; tpEl.classList.add('open');
   const c = tpEl.querySelector('.tp-x'); if(c) c.focus({preventScroll: true});
 }
@@ -9838,6 +9889,7 @@ function unlockSlot(i){
 }
 function equip(id){
   const o = overlays['mt-talents'], at = S.slots.indexOf(id);
+  clearNewTalent(id);
   if(at >= 0) return;   // already equipped: drag it elsewhere or use the x badge to unequip
   let i = S.slotOpen[o.sel] && !S.slots[o.sel] ? o.sel : [0, 1, 2].find(k => S.slotOpen[k] && !S.slots[k]); if(i === undefined) i = S.slotOpen[o.sel] ? o.sel : 0; S.slots[i] = id;
   dirty(); renderTalents(); popSlot(i);
@@ -9890,7 +9942,7 @@ function dragEnd(cancel, e){
     if(prev !== d.id){
       const at = S.slots.indexOf(d.id);
       if(d.from >= 0) S.slots[d.from] = prev; else if(at >= 0) S.slots[at] = null;
-      S.slots[to] = d.id; o.sel = to; dirty(); chime(659, 2); renderTalents(); popSlot(to);
+      S.slots[to] = d.id; clearNewTalent(d.id); o.sel = to; dirty(); chime(659, 2); renderTalents(); popSlot(to);
     }
     const ns = o.el.querySelector(`.mt-slot[data-slot="${to}"]`); dragFly(d, ns ? ns.getBoundingClientRect() : null, 1);
   } else if(tgt && tgt.classList.contains('lock')){   // locked slot rejects the drop
@@ -9953,7 +10005,7 @@ wireDrag(overlays['mt-talents'].el);
 {
   const mm = $('main-menu'), first = mm.querySelector('.mm-row');
   const row = document.createElement('div'); row.className = 'mm-row mt-row3';
-  row.innerHTML = `<button type="button" id="mt-quests-btn">${ic.quest}<span>Quests</span><i class="mt-dot hidden" data-q></i></button><button type="button" id="mt-shop-btn">${ic.shop}<span>Shop</span></button><button type="button" id="mt-talents-btn">${ic.talent}<span>Talents</span></button>`;
+  row.innerHTML = `<button type="button" id="mt-quests-btn">${ic.quest}<span>Quests</span><i class="mt-dot hidden" data-q></i></button><button type="button" id="mt-shop-btn">${ic.shop}<span>Shop</span></button><button type="button" id="mt-talents-btn">${ic.talent}<span>Talents</span><i class="mt-dot mt-new-dot hidden" data-t></i></button>`;
   mm.insertBefore(row, first);
   const pill = document.createElement('button'); pill.type = 'button'; pill.id = 'mt-menu-gems'; pill.className = 'mt-pill'; pill.setAttribute('aria-label', 'Gems'); pill.innerHTML = gemSvg + '<span class="v">' + S.gems + '</span>'; pill.setAttribute('data-gems', ''); mm.appendChild(pill);
   pill.addEventListener('click', () => openOv('mt-shop'));
@@ -10025,7 +10077,7 @@ window.DEBUG_META = {
   addPP(amount = 100){ S.pp += +amount || 0; flush(); refreshPills(); try{ renderShop(); renderTalents(); }catch(_){} return S.pp; },
   addAds(n){ S.ads = Math.min(AD_NEED, S.ads + (n == null ? 1 : n)); dirty(); renderShop(); return S.ads; },
   fillAdChest(){ S.ads = AD_NEED; flush(); renderShop(); return S.ads + '/' + AD_NEED; },
-  unlockAllTalents(){ TALENTS.forEach(t => { if(!S.talents[t.id]) S.talents[t.id] = {lvl: 1}; }); flush(); renderTalents(); return Object.keys(S.talents); },
+  unlockAllTalents(){ TALENTS.forEach(t => { if(!S.talents[t.id]){ S.talents[t.id] = {lvl: 1}; markNewTalent(t.id); } }); flush(); renderTalents(); return Object.keys(S.talents); },
   resetTalents(){ S.talents = {steady: {lvl: 1}}; S.slots = [null, null, null]; flush(); renderTalents(); return Object.keys(S.talents); },
   setLevel(id, l){ if(S.talents[id]){ S.talents[id].lvl = Math.max(1, Math.min(MAX_LVL, l)); dirty(); renderTalents(); } },
   unlockSlots(){ S.slotOpen = [true, true, true]; dirty(); renderTalents(); },
