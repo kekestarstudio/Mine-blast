@@ -130,6 +130,11 @@ button.off{opacity:.45}
 #pv-layer{position:fixed;left:0;top:0;width:0;height:0;z-index:14;pointer-events:none}
 #pv-layer i{position:absolute;display:block;border-radius:0;opacity:.7;outline:2px solid rgba(255,244,200,.95);outline-offset:-2px;box-shadow:0 0 12px rgba(255,236,170,.6)}
 .cell.pvc{background:rgba(255,215,94,.3);outline:2px solid rgba(255,215,94,.9)}
+#pv-layer.pva i{animation:pvSettleA 65ms cubic-bezier(.2,.9,.3,1)}#pv-layer.pvb i{animation:pvSettleB 65ms cubic-bezier(.2,.9,.3,1)}
+@keyframes pvSettleA{from{opacity:.35;transform:scale(.94)}to{opacity:.7;transform:scale(1)}}@keyframes pvSettleB{from{opacity:.35;transform:scale(.94)}to{opacity:.7;transform:scale(1)}}
+.cell.pvc::after{content:'';position:absolute;inset:0;background:rgba(255,236,170,.55);opacity:0;pointer-events:none;animation:pvShimmer .9s ease-in-out infinite}
+@keyframes pvShimmer{0%,100%{opacity:0}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){#pv-layer.pva i,#pv-layer.pvb i{animation:none}.cell.pvc::after{animation:none;opacity:.25}}
 .shape-container.swapped{animation:swapFlash .7s ease-out}
 @keyframes swapFlash{0%{background:rgba(255,215,94,.55)}}
 .fly-pop.hot1{font-size:1.2rem;color:#ffd25a!important}
@@ -2271,6 +2276,11 @@ const sfxLast = {};
 const comboSemi = i => { const k = Math.max(0, Math.min(i, 12)); return [0, 2, 4, 7, 9][k % 5] + 12 * Math.floor(k / 5); };   // major pentatonic climb   // rapid clears: drop a repeat of the same layered flourish within 90ms so audio nodes never pile up
 function playSound(type, n){
   if(!soundOn) return;
+  if(type === 'dragTick' || type === 'dragTickLine'){   // whisper-soft wood/stone tck while sliding over cells; needs an already-running context, never creates one mid-drag
+    if(!ctx || !sfxBus || ctx.state !== 'running') return;
+    try{ const t = ctx.currentTime, v = touchPitch(), w = type === 'dragTickLine'; rounded(t, 'sine', (w ? 340 : 300 + Math.random() * 40) * v, (w ? 210 : 180) * v, w ? .026 : .021, w ? .05 : .034, 900, .002); }catch(_){}
+    return;
+  }
   if(type === 'chime' || type === 'cheer' || type === 'comboUp'){ const now = performance.now(); if(now - (sfxLast[type] || 0) < 90) return; sfxLast[type] = now; }
   try{
     const c = audio(), t = c.currentTime, k = Math.min(n || 1, 6);
@@ -2489,17 +2499,19 @@ addEventListener('pageshow', e => { if(e.persisted){ speechGateClose(); speechGa
 const SHOW_AD_BANNER_PROTO = true;   // true: show the "Ad Banner Slot" placeholder in the reserved strip; the strip itself is always reserved
 try{ document.getElementById('ad-slot').classList.toggle('proto', SHOW_AD_BANNER_PROTO); }catch(_){}
 const HAPTIC_KEY = 'mineblast:haptics:v1';
-const HAPTIC_PATTERNS = {pick: [10, 1], place: [16, 2], clear: [26, 3], multi: [[24, 30, 36], 4], blast: [[25, 20, 45], 5]};   // [vibrate pattern, rank]
+const HAPTIC_PATTERNS = {pick: [10, 1], place: [16, 2], clear: [26, 3], multi: [[24, 30, 36], 4], blast: [[25, 20, 45], 5], dragTick: [7, 0], dragTickLine: [[7, 22, 10], 0]};   // [vibrate pattern, rank]
 const HAPTIC_COOLDOWN = 60;   // ms: events inside this window only fire if they outrank the last one (a clear replaces the placement thud)
 const hapticSupported = (() => { try{ return typeof navigator.vibrate === 'function'; }catch(_){ return false; } })();
 let hapticsOn = (() => { try{ const v = localStorage.getItem(HAPTIC_KEY); if(v === '1' || v === '0') return v === '1'; }catch(_){} try{ return matchMedia('(pointer:coarse)').matches; }catch(_){ return false; } })();
 let hapticAt = -1e9, hapticRank = 0;
-function triggerHaptic(type){ haptic(type); }   // public hook: type = pick | place | clear | multi | blast
+function triggerHaptic(type){ haptic(type); }   // public hook: type = pick | place | clear | multi | blast | dragTick | dragTickLine
+// Native hook (Capacitor): dragTick -> Haptics.selectionChanged(); dragTickLine -> Haptics.impact({style: ImpactStyle.Light})
 function haptic(kind){
   try{
     if(!hapticSupported || !hapticsOn || !soundOn || document.hidden) return;
     const p = HAPTIC_PATTERNS[kind]; if(!p) return;
     const now = performance.now(), rank = p[1];
+    if(rank === 0){ if(now - hapticAt < 50) return; hapticAt = now; navigator.vibrate(p[0]); return; }   // drag ticks: own 50ms cooldown, never outrank or replace a real event
     if(now - hapticAt < HAPTIC_COOLDOWN && rank <= hapticRank) return;
     hapticAt = now; hapticRank = rank; navigator.vibrate(p[0]);
   }catch(_){}
@@ -3351,7 +3363,7 @@ function startDrag(e, i, el){
   exMarkGhost(g, shape); document.body.appendChild(g); el.classList.add('dragging');
   const hc = shape.length, wc = shape[0].length, gap = m.pitch - m.size, w = wc * m.size + (wc - 1) * gap, h = hc * m.size + (hc - 1) * gap, tr = el.getBoundingClientRect();
   drag = {i, shape, g, el, marks, hc, wc, m, mAt: performance.now(), cs: m.size, id: e.pointerId, touch: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY,
-          last: performance.now(), moved: false, r: 0, c: 0, ok: false, hr: null, hc0: null, lastE: null, home: [tr.left + tr.width / 2 - w / 2, tr.top + tr.height / 2 - h / 2]};
+          last: performance.now(), moved: false, r: 0, c: 0, ok: false, lr: -1, lc: -1, tickAt: 0, pvT: 0, hr: null, hc0: null, lastE: null, home: [tr.left + tr.width / 2 - w / 2, tr.top + tr.height / 2 - h / 2]};
   // fallbacks in case pointer capture is refused: keep tracking on the window
   window.addEventListener('pointermove', moveDrag); window.addEventListener('pointerup', onWinUp); window.addEventListener('pointercancel', onWinCancel);
   moveDrag(e);
@@ -3383,6 +3395,7 @@ function moveDrag(e){
   const near = cx > m.left - reach && cx < m.right + reach && cy > m.top - reach && cy < m.bottom + reach;   // dragging well away from the board cancels the drop
   const ok = near && fits(d.shape, r, c), changed = ok !== d.ok || r !== d.r || c !== d.c;
   d.ok = ok; d.r = r; d.c = c;
+  if(!ok){ d.lr = -1; d.lc = -1; }   // off the board / no fit: the next valid cell ticks again
   d.g.classList.toggle('off', !ok);
   if(changed){
     clearPreview();
@@ -3393,9 +3406,16 @@ function moveDrag(e){
       // lines this placement would complete glow, like a promise of the clear
       const after = board.map(row => row.slice()), kids = $('board').children;
       d.shape.forEach((row, dr) => row.forEach((v, dc) => { if(v) after[r + dr][c + dc] = 1; }));
+      let line = false;
       for(let k = 0; k < N; k++){
-        if(after[k].every(v => v)) for(let x = 0; x < N; x++) kids[k * N + x].classList.add('pvc');
-        if(after.every(row => row[k])) for(let y = 0; y < N; y++) kids[y * N + k].classList.add('pvc');
+        if(after[k].every(v => v)){ line = true; for(let x = 0; x < N; x++) kids[k * N + x].classList.add('pvc'); }
+        if(after.every(row => row[k])){ line = true; for(let y = 0; y < N; y++) kids[y * N + k].classList.add('pvc'); }
+      }
+      // new valid cell: crisp ghost settle (alternating keyframes restart it without a reflow) + tick; ticks never fire while resting on the same cell
+      if(r !== d.lr || c !== d.lc){
+        d.lr = r; d.lc = c; d.pvT ^= 1; l.className = d.pvT ? 'pvb' : 'pva';
+        const t = performance.now();
+        if(t - d.tickAt >= 50){ d.tickAt = t; const k = line ? 'dragTickLine' : 'dragTick'; triggerHaptic(k); playSound(k); }
       }
     }
   }
