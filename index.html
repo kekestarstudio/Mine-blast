@@ -339,12 +339,12 @@ button{line-height:1.2}
 #spectator .sp-heart svg,#spectator .sp-puff svg{display:block;width:100%;height:100%}
 @keyframes spHeart{0%{opacity:0;transform:translate(0,4px) scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx,4px),-30px) scale(1)}}
 #spectator .sp-puff{left:62%;top:6%;width:16px;height:16px;opacity:0;transform:scale(.6);transition:opacity .25s ease,transform .25s ease}
-#spectator.mad .sp-puff{opacity:1;transform:scale(1);animation:spPuff .5s ease-in-out infinite alternate}
+#spectator.mad .sp-puff{opacity:1;transform:scale(1);animation:spPuff .3s ease-in-out 4 alternate}
 @keyframes spPuff{from{transform:scale(1)}to{transform:scale(1.18) rotate(6deg)}}
 #spectator.tap .sp-body{animation:spTap .5s ease-out 1;transform-origin:50% 100%}
 @keyframes spTap{0%{transform:translateY(0) scale(1,1)}22%{transform:translateY(1px) scale(.98,.97)}55%{transform:translateY(-3px) scale(1.02,1.035)}100%{transform:translateY(0) scale(1,1)}}
 #spectator .sp-grumble{top:2%;width:15px;height:15px;opacity:0;will-change:transform,opacity}#spectator .sp-grumble svg{display:block;width:100%;height:100%}
-#spectator.mad.grump .sp-body{animation:spAnnoy .44s ease-in-out infinite;transform-origin:50% 100%}
+#spectator.mad.grump .sp-body{animation:spAnnoy .36s ease-in-out 3;transform-origin:50% 100%}
 @keyframes spAnnoy{0%,100%{transform:translateX(0) rotate(0deg)}18%{transform:translateX(-2.5px) rotate(-3.5deg)}40%{transform:translateX(2.5px) rotate(3deg)}62%{transform:translateX(-1.5px) rotate(-2deg)}82%{transform:translateX(1.5px) rotate(1.5deg)}}
 #spectator.wiggle .sp-body{animation:spWiggle .36s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes spWiggle{0%,100%{transform:translateX(-2px) rotate(-1.8deg)}50%{transform:translateX(2px) rotate(1.8deg)}}
@@ -9813,7 +9813,7 @@ function spawnGrumble(){
     if(!g.animate){ done(); continue; }
     const dx = (i ? 1 : -1) * (6 + Math.random() * 8);
     const kf = calm ? [{opacity: 0}, {opacity: .9, offset: .3}, {opacity: 0}] : [{opacity: 0, transform: 'translate(0,6px) scale(.5)'}, {opacity: .95, transform: 'translate(' + dx * .4 + 'px,-6px) scale(1)', offset: .3}, {opacity: 0, transform: 'translate(' + dx + 'px,-26px) scale(1.25)'}];
-    try{ const an = g.animate(kf, {duration: calm ? 700 : 900 + i * 150, delay: i * 120, easing: 'ease-out', fill: 'both'}); an.onfinish = an.oncancel = done; }catch(_){ done(); }
+    try{ const an = g.animate(kf, {duration: calm ? 500 : 700 + i * 80, delay: i * 70, easing: 'ease-out', fill: 'both'}); an.onfinish = an.oncancel = done; }catch(_){ done(); }
   }
 }
 function sfxReady(){ try{ if(typeof soundOn === 'undefined' || !soundOn || typeof audio !== 'function') return null; const c = audio(); return c && typeof sfxBus !== 'undefined' && sfxBus ? c : null; }catch(_){ return null; } }
@@ -9864,16 +9864,15 @@ function onPoke(e){
   if(!active || drag || (e.button !== undefined && e.button > 0)) return;
   if(sleepy || falling || performance.now() < wakeLockUntil){ wakeUpMiner(); return; }   // wake-up tap only: no hearts / laugh / grump until fully awake
   const now = performance.now(), r = hit.getBoundingClientRect(), ly = r.height ? (e.clientY - r.top) / r.height : 0;
-  pokes = pokes.filter(t => now - t < 1800); pokes.push(now);
+  pokes = pokes.filter(t => now - t < 1200); pokes.push(now);
   bodyPokes = bodyPokes.filter(t => now - t < 1500); if(ly > .42) bodyPokes.push(now);
   clearTimeout(madTimer);
   const wasMad = el.classList.contains('mad');
   if(!wasMad && now < calmUntil) return;   // brief cooldown right after an annoyed spell: the miner ignores pokes while settling
-  if(pokes.length >= 4 || wasMad){   // annoyed: furrowed brows, a quick tilt + shake and grumble puffs; stays grumpy until left alone for ~2.5s
-    el.classList.add('mad'); setMood('angry', 2500, 'grump mad'); if(!el.classList.contains('mad')) el.classList.add('mad');
-    calmUntil = now + 2500 + 700;
-    huffSound(); spawnGrumble();
-    if(now - lastHuffSay > 600){ lastHuffSay = now; say(lines('grump'), 0, 1600); }
+  if(pokes.length >= 3 || wasMad){   // annoyed: furrowed brows, a quick tilt + shake and grumble puffs; calms down after ~1.1s
+    el.classList.add('mad'); setMood('angry', 1100, 'grump mad'); if(!el.classList.contains('mad')) el.classList.add('mad');
+    calmUntil = now + 1100 + 250;
+    if(now - lastHuffSay > 1100){ lastHuffSay = now; huffSound(); spawnGrumble(); say(lines('grump'), 0, 1100); }   // one short huff + line per spell: never queued back-to-back
     return;
   }
   if(bodyPokes.length >= 2){   // ticklish
@@ -9934,7 +9933,7 @@ function stop(){
   halt();
   active = false; isWarningActive = false; clearTimeout(sleepT); clearInterval(zzzT); cancelYawn(); cancelFall(); sleepy = false; wakeClear(); if(zzz) zzz.textContent = ''; clearTimeout(moodTimer); clearTimeout(blinkTimer); clearTimeout(lookTimer); clearTimeout(chatTimer);
   const gc = document.getElementById('game-container'); if(gc) gc.classList.remove('sp-room');
-  pokes = []; bodyPokes = []; calmUntil = 0; clearTimeout(sayTimer); if(sayEl) sayEl.classList.remove('show');
+  pokes = []; bodyPokes = []; calmUntil = 0; lastHuffSay = 0; clearTimeout(madTimer); clearTimeout(sayTimer); if(sayEl) sayEl.classList.remove('show');
   if(el) el.querySelectorAll('.sp-grumble,.sp-heart,.lbt').forEach(n => n.remove());
   try{ speechStopAll(); }catch(_){}   // stops any miner clip and drops a held line
   closeMouth(); clearTimeout(speechT); speechFace = ''; talkAudio = null;
@@ -14878,7 +14877,7 @@ const CARD_TITLES = [
   {id: 'mythic_leg', n: 'Mythic Legend', tier: 'elite', need: 'Research all creatures to 100% and reach 200,000m',
     pg: s => ({pct: (Math.min(1, s.res / s.resMax) + Math.min(1, s.depth / 200000)) / 2, txt: s.res + '/' + s.resMax + ' researched, ' + fmtN(Math.min(s.depth, 200000)) + ' / 200,000m', ok: s.res >= s.resMax && s.depth >= 200000})},
   {id: 'good_boy', n: 'Good Boy', tier: 'ultimate', need: 'Completed every Daily, Weekly, and Monthly quest in a month.',
-    pg: s => ({pct: s.gb.have / s.gb.total, txt: s.gb.ok ? 'UNLOCKED' : 'IN PROGRESS: ' + s.gb.have + ' / ' + s.gb.total + ' quests this month', ok: s.gb.ok})},
+    pg: s => ({pct: s.gb.have / s.gb.total, txt: s.gb.ok ? 'UNLOCKED' : 'IN PROGRESS: ' + s.gb.have + ' / ' + s.gb.total + ' quests this month. Full month only: a skipped day resets your hopes until next month.', ok: s.gb.ok})},
   {id: 'timeless', n: 'Timeless', tier: 'ultimate', need: 'Play for 168 hours in total (7 full days of run time)', v: s => s.secs, m: 168 * 3600, fm: x => (Math.floor(x / 360) / 10).toLocaleString('en-US', {minimumFractionDigits: 1}) + ' h'}
 ];
 const ttById = id => CARD_TITLES.find(t => t.id === id) || null;
@@ -16654,8 +16653,17 @@ async function initAuth(){
   if(!f){ if(cs.uid) setPhase('offline'); return null; }
   st.authInit = true;
   f.a.onAuthStateChanged(f.auth, u => { onUser(u).catch(() => setPhase('offline')); });
-  if(cs.redirecting){ cs.redirecting = false; saveCs(); f.a.getRedirectResult(f.auth).catch(() => { toast('Sign-in did not finish'); setPhase(cs.uid ? 'offline' : 'guest'); }); }
+  const wasRedirect = !!cs.redirecting; if(wasRedirect){ cs.redirecting = false; saveCs(); }
+  try{ await withTimeout(f.a.getRedirectResult(f.auth), 15000); }   // always resolve a pending redirect; never let it trap the page
+  catch(e){ if(wasRedirect){ toast(authMsg(e)); if(!st.user) setPhase(cs.uid ? 'offline' : 'guest'); } }
   return f;
+}
+function authMsg(e){
+  const c = String((e && e.code) || '');
+  if(/unauthorized-domain/.test(c)) return 'Sign-in is not enabled for this website address';
+  if(/network/.test(c)) return 'Sign-in needs a connection';
+  if(/popup-blocked|web-storage-unsupported|operation-not-supported|missing-initial-state|storage/.test(c)) return 'Safari blocked sign-in. Allow pop-ups and cross-site tracking, then try again';
+  return 'Sign-in did not finish. Try again';
 }
 const inAppView = () => { const ua = navigator.userAgent; return /iPhone|iPad|iPod|Android/i.test(ua) && (navigator.standalone === true || /; wv\)|FBAN|FBAV|Instagram|Line\/|GSA\//i.test(ua)); };
 async function signIn(){
@@ -16670,15 +16678,17 @@ async function signIn(){
     await f.a.signInWithPopup(f.auth, prov);   // onAuthStateChanged takes it from here
   }catch(e){
     const c = String((e && e.code) || '');
-    if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){ try{ return await redirect(); }catch(_){} }
-    if(!/popup-closed|cancelled-popup|user-cancelled/.test(c)) toast('Sign-in failed. Try again');
+    if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){ try{ return await redirect(); }catch(e2){ cs.redirecting = false; saveCs(); toast(authMsg(e2)); setPhase(cs.uid ? 'syncing' : 'guest'); return; } }
+    if(!/popup-closed|cancelled-popup|user-cancelled/.test(c)) toast(authMsg(e));
     setPhase(cs.uid ? 'syncing' : 'guest');
   }
 }
 async function signOut(){
-  if(st.merged && cs.pending){ try{ await sync(true); }catch(_){} }
-  const f = await loadAuth(); try{ if(f) await f.a.signOut(f.auth); }catch(_){}
-  endSession();
+  let failed = false;
+  try{ if(st.merged && cs.pending) await withTimeout(sync(true), 6000); }catch(_){}
+  try{ const f = await withTimeout(loadAuth(), 8000); if(f) await withTimeout(f.a.signOut(f.auth), 8000); }catch(_){ failed = true; }
+  endSession();   // always clear local account state, even if Firebase threw
+  toast(failed ? 'Signed out on this device' : 'Signed out');
 }
 
 // ---------- player identity (uid becomes the leaderboard / tournament playerId) ----------
