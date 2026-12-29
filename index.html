@@ -1809,6 +1809,7 @@ body.tut-on #spectator .sp-say{display:none!important}
       <div id="acct-out">
         <button type="button" id="acct-in" class="set-act">Sign in with Google</button>
         <div class="acct-note"><span class="acct-main">Save your progress across devices</span><span class="acct-sub">Outfits, gear, Glimmers, stats &amp; rankings</span></div>
+        <div class="acct-err hidden" id="acct-err" role="alert"></div>
       </div>
       <div id="acct-on" class="hidden">
         <div class="acct-id"><span class="acct-av" id="acct-av"></span><span class="acct-nm" id="acct-nm"></span></div>
@@ -11208,6 +11209,7 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .pf .cl-jn.low,.pf .cl-jn.full,.pf .cl-jn.closed,.pf .cl-jn.busy{color:#d8c9a4;background:rgba(214,170,96,.08);border-color:var(--th)}
 .cl-yours{flex:none;width:78px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.56rem;letter-spacing:.12em;color:#e9c46a;border:1px solid rgba(233,196,106,.4)}
 @media (max-width:420px){.pf .cl-jn,.cl-yours{width:62px}.cl-st b{font-size:.84rem}}
+.cl-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04)}.cl-link span{flex:1;display:flex;flex-direction:column;gap:2px;font-size:12px}.cl-link small{opacity:.7}
 .cl-fcard{width:min(640px,100%);margin-inline:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
 .cl-pg.cl-f{display:block;width:min(640px,100%)}
 .cl-fh{display:flex;align-items:center;gap:14px}.cl-fh small{display:block;margin-top:4px;font-size:.7rem;letter-spacing:.14em;color:#a6977a}
@@ -12263,6 +12265,7 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .acct-id{display:flex;align-items:center;gap:10px;min-width:0}
 .acct-av{flex:none;width:36px;height:36px;border-radius:50%;background:#3a2a45 center/cover no-repeat;border:1px solid rgba(214,170,96,.5);display:flex;align-items:center;justify-content:center;font-weight:700;color:#f1e4c8;text-transform:uppercase}
 .acct-nm{font-size:.95rem;font-weight:700;color:#f1e4c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.acct-err{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(220,70,70,.15);border:1px solid rgba(220,70,70,.5);color:#ffb4b4;font-size:.75rem;line-height:1.35;word-break:break-word}
 .acct-st{display:inline-flex;align-items:center;gap:7px;font-size:.75rem;letter-spacing:.06em;color:#7fd99a;align-self:flex-start}
 .acct-st i{width:8px;height:8px;border-radius:50%;background:#43c46b;box-shadow:0 0 6px rgba(67,196,107,.7)}
 .acct-st.sync{color:#e6bd6a}.acct-st.sync i{background:#e6bd6a;box-shadow:0 0 6px rgba(230,189,106,.6)}
@@ -15492,7 +15495,7 @@ window.MBFilter = {check: mbfCheck, clean: mbfClean, message: MBF_MSG};
 //   clan_invites/{uid}/{cid} {cn, by, at}    invitations      player_clan/{uid} = cid
 // Clan Score = sum of every member's best score. Top Combo / Top Taps = the single best member (never summed). A "tap" is one block placed; the stat is the most blocks placed in a single run.
 // Local cache (own key, so mineblast:meta:v1 is untouched): {mine, taps, list}. Every network call is guarded: offline or signed-out shows the cached board read-only.
-const CLAN_CFG = {MAX: 50, CREATE_COST: 250, NAME_MIN: 3, NAME_MAX: 20, TAG_MIN: 3, TAG_MAX: 5, BOARD: 100, DESC: 120, REQ_STEPS: [0, 10000, 20000, 50000, 100000], REGION: 'GE'};   // CREATE_COST is Glimmers; 0 = free
+const CLAN_CFG = {MAX: 50, CREATE_COST: 250, NAME_MIN: 3, NAME_MAX: 20, TAG_MIN: 3, TAG_MAX: 5, BOARD: 100, DESC: 120, REQ_STEPS: [0, 10000, 20000, 50000, 100000], REGION: 'GE', COOLDOWN: 3600000};   // COOLDOWN = ms between clans created by one player (also enforced by the clan_rate rule). CREATE_COST is Glimmers; 0 = free
 const CL_KEY = 'mineblast:clan:v1', CL_ROLES = {4: 'President', 3: 'Vice President', 2: 'Senior', 1: 'Member'}, CL_BADGE = {4: 'PRES', 3: 'VP', 2: 'SR', 1: 'MBR'}, CL_JOIN = {o: 'Open', i: 'Invite-only', c: 'Closed'};
 const CL_SORTS = [['sc', 'Score'], ['cb', 'Combo'], ['tp', 'Taps']];
 let clc = {mine: null, taps: 0, list: [], at: 0};
@@ -15509,11 +15512,24 @@ const clDv = () => { try{ const d = T().div; return Number.isFinite(d) ? Math.ma
 const clMe = () => ({n: getName().slice(0, 24), sc: nz(best.score), cb: nz(best.combo), tp: nz(clc.taps), dv: clDv()});
 function clNorm(id, v){
   if(!v || typeof v !== 'object' || !/^[\w-]{1,40}$/.test(id)) return null;
-  return {id, n: String(v.n || 'Clan').slice(0, 20), nl: String(v.nl || '').slice(0, 20), t: String(v.t || '').slice(0, 5).toUpperCase(), m: String(v.m || '').slice(0, CLAN_CFG.DESC), j: v.j === 'i' || v.j === 'c' ? v.j : 'o', by: String(v.by || ''),
+  return {id, n: String(v.n || 'Clan').slice(0, 20), nl: String(v.nl || '').slice(0, 20), t: String(v.t || '').slice(0, 5).toUpperCase(), m: String(v.m || '').slice(0, CLAN_CFG.DESC), j: v.j === 'i' || v.j === 'c' ? v.j : 'o', by: String(v.by || ''), og: v.og === true,
     mr: nz(v.mr), ff: v.ff === true || v.ff === 1, fl: /^[A-Z]{2}$/.test(String(v.fl || '')) ? String(v.fl) : CLAN_CFG.REGION, bd: /^[0-5][0-7][0-7]$/.test(String(v.bd || '')) ? String(v.bd) : '000',
     mc: Math.min(CLAN_CFG.MAX, nz(v.mc)), sc: nz(v.sc), cb: nz(v.cb), cbn: String(v.cbn || '').slice(0, 24), tp: nz(v.tp), tpn: String(v.tpn || '').slice(0, 24)};
 }
-async function clDb(){ const net = frNet(); return net.signed && net.online && playerId ? await fb() : null; }   // writes: signed in + online only
+// Identity for clan writes, best first: Google uid, then Firebase Anonymous Auth uid (clc.gu), then a persistent device id (needs rules that allow unauthenticated guests; see firebase-rules-clans.json).
+// A guest-owned clan carries og: true (ownerIsGuest) and oid (deviceOwnerId) so it can be managed without Google, and later be protected by linking Google (same uid, nothing moves).
+let clDevMem = '', clAnonFail = 0;
+const clDevId = () => { try{ let v = localStorage.getItem('mineblast:clandev:v1'); if(!v){ v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('mineblast:clandev:v1', v); } return v; }catch(_){ return clDevMem || (clDevMem = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } };
+const clGoogle = () => { try{ return window.MBCloud.state().uid || ''; }catch(_){ return ''; } };
+const clUid = () => clGoogle() || clc.gu || clDevId();
+const clGuest = () => !clGoogle();
+async function clAuth(){   // makes sure this player has a Firebase identity for writes; never asks for Google
+  if(clGoogle() || navigator.onLine === false || Date.now() - clAnonFail < 600000) return;
+  let u = ''; try{ u = await window.MBCloud.guest(); }catch(_){}
+  if(u){ if(clc.gu !== u){ clc.gu = u; clSave(); } } else clAnonFail = Date.now();
+}
+async function clDb(){ if(navigator.onLine === false || !playerId) return null; await clAuth(); return await fb(); }   // writes: online only; guests use Anonymous Auth
+const clBad = e => /permission[_ ]denied/i.test(String((e && (e.code || e.message)) || ''));
 const cl = {el: null, page: 'search', stack: [], cid: '', home: false, rs: 'sc', sort: 'sc', q: '', rq: '', tab: 'members', rqf: null, chat: {cid: '', rows: [], loc: [], pin: null, mode: 'wait', un: null, unp: null, draft: ''}, list: clc.list.slice(), busy: false, off: false, det: null, sel: '', confirm: '', msg: '', inv: [], fm: null, lastKey: '', from: null};
 async function clRecalc(f, cid){   // re-derives the clan summary from its roster (<= 50 rows); any member's client may run it
   const {m, db} = f, snap = await withTimeout(m.get(m.ref(db, 'clan_members/' + cid)), 10000), rows = [];
@@ -15522,17 +15538,22 @@ async function clRecalc(f, cid){   // re-derives the clan summary from its roste
   await withTimeout(m.update(m.ref(db, 'clans/' + cid), {mc: rows.length, sc: rows.reduce((s, x) => s + nz(x.sc), 0), cb: c ? nz(c.cb) : 0, cbn: c ? String(c.n || '').slice(0, 24) : '', tp: t ? nz(t.tp) : 0, tpn: t ? String(t.n || '').slice(0, 24) : ''}), 10000);
   return rows;
 }
+async function clUnguest(){   // Google was linked to the guest identity (same uid): the clan is no longer guest-owned
+  const mi = clc.mine; if(!mi || mi.r !== 4 || !mi.c || !mi.c.og || !clGoogle()) return;
+  const f = await fb(); if(!f) return; await withTimeout(f.m.update(f.m.ref(f.db, 'clans/' + mi.id), {og: false}), 10000);
+  mi.c.og = false; clSave(); if(cl.det && cl.det.c && cl.det.c.id === mi.id) cl.det.c.og = false; if(cl.el && cl.el.classList.contains('open')) clDraw(true);
+}
 let clPubAt = 0;
 async function clPublish(force){   // pushes this player's best score / combo / taps into their roster row, then refreshes the clan numbers
   if(!clc.mine || (!force && Date.now() - clPubAt < 60000)) return;
   const f = await clDb(); if(!f) return; clPubAt = Date.now();
-  try{ await withTimeout(f.m.update(f.m.ref(f.db, 'clan_members/' + clc.mine.id + '/' + playerId), clMe()), 10000); await clRecalc(f, clc.mine.id); }catch(_){}
+  try{ await withTimeout(f.m.update(f.m.ref(f.db, 'clan_members/' + clc.mine.id + '/' + clUid()), clMe()), 10000); await clRecalc(f, clc.mine.id); }catch(_){}
 }
 async function clReqCheck(f){   // tells the requester how each pending join request ended: accepted (now a member), declined, or gone. Once in a clan, every other pending request is withdrawn.
   const ids = Object.keys(clc.reqs || {}); if(!ids.length) return;
   const {m, db} = f; let ch = false;
   for(const cid of ids.slice(0, 6)){
-    const r = clc.reqs[cid], cn = String((r && r.cn) || 'The clan').slice(0, 20), rf = m.ref(db, 'clan_requests/' + cid + '/' + playerId);
+    const r = clc.reqs[cid], cn = String((r && r.cn) || 'The clan').slice(0, 20), rf = m.ref(db, 'clan_requests/' + cid + '/' + clUid());
     try{
       if(clc.mine){ if(clc.mine.id === cid) toast('Request accepted. You joined ' + cn + '.'); else m.remove(rf).catch(() => {}); delete clc.reqs[cid]; ch = true; continue; }
       const v = (await withTimeout(m.get(rf), 10000)).val();
@@ -15543,17 +15564,17 @@ async function clReqCheck(f){   // tells the requester how each pending join req
   if(ch) clSave();
 }
 async function clSyncMine(){   // who am I in? also loads invitations. The server wins over the cache (kicked / disbanded on another device)
-  const net = frNet(); if(!net.signed || !net.online) return;
+  if(!frNet().online) return;
   try{
-    const f = await fb(); if(!f) return; const {m, db} = f, get = p => withTimeout(m.get(m.ref(db, p)), 10000).then(s => s.val());
-    const cid = await get('player_clan/' + playerId);
+    await clAuth(); const f = await fb(); if(!f) return; const {m, db} = f, get = p => withTimeout(m.get(m.ref(db, p)), 10000).then(s => s.val());
+    const cid = await get('player_clan/' + clUid());
     if(typeof cid === 'string' && /^[\w-]{1,40}$/.test(cid)){
-      const [c, me] = await Promise.all([get('clans/' + cid), get('clan_members/' + cid + '/' + playerId)]);
+      const [c, me] = await Promise.all([get('clans/' + cid), get('clan_members/' + cid + '/' + clUid())]);
       if(c && me) clc.mine = {id: cid, n: String(c.n || '').slice(0, 20), t: String(c.t || '').slice(0, 5), r: Math.min(4, Math.max(1, nz(me.r) || 1)), c: clNorm(cid, c)};
-      else{ clc.mine = null; m.remove(m.ref(db, 'player_clan/' + playerId)).catch(() => {}); }
+      else{ clc.mine = null; m.remove(m.ref(db, 'player_clan/' + clUid())).catch(() => {}); }
     }else clc.mine = null;
     clSave(); await clReqCheck(f);
-    const iv = (await get('clan_invites/' + playerId)) || {}; cl.inv = Object.keys(iv).filter(k => /^[\w-]{1,40}$/.test(k) && iv[k] && typeof iv[k] === 'object').map(k => ({id: k, cn: String(iv[k].cn || 'Clan').slice(0, 20), by: String(iv[k].by || '').slice(0, 24)})).slice(0, 20);
+    const iv = (await get('clan_invites/' + clUid())) || {}; cl.inv = Object.keys(iv).filter(k => /^[\w-]{1,40}$/.test(k) && iv[k] && typeof iv[k] === 'object').map(k => ({id: k, cn: String(iv[k].cn || 'Clan').slice(0, 20), by: String(iv[k].by || '').slice(0, 24)})).slice(0, 20);
   }catch(_){}
 }
 async function clLoadBoard(){
@@ -15589,13 +15610,13 @@ async function clLoadDetail(id){
     if(!c){ cl.det = {id, c: null, rows: [], reqs: [], me: 0, busy: false, err: 'gone'}; if(clc.mine && clc.mine.id === id){ clc.mine = null; clSave(); } return clDraw(); }
     const rows = Object.keys(mem || {}).filter(k => mem[k] && typeof mem[k] === 'object').map(k => ({id: k, n: String(mem[k].n || 'Miner').slice(0, 24), r: Math.min(4, Math.max(1, nz(mem[k].r) || 1)), sc: nz(mem[k].sc), cb: nz(mem[k].cb), tp: nz(mem[k].tp), dv: typeof mem[k].dv === 'number' ? Math.max(-1, Math.min(4, Math.floor(mem[k].dv))) : -1})).filter(r => !isStaleTester(r));
     rows.sort((a, b) => b.r - a.r || b.sc - a.sc || a.n.localeCompare(b.n));
-    const me = (rows.find(x => x.id === playerId) || {r: 0}).r, x = clNorm(id, c), reqs = [];
+    const me = (rows.find(x => x.id === clUid()) || {r: 0}).r, x = clNorm(id, c), reqs = [];
     if(x) x.mc = rows.length;
-    if(me >= 2 && frNet().signed){ const rq = (await get('clan_requests/' + id).catch(() => null)) || {}; Object.keys(rq).forEach(k => { if(rq[k] && typeof rq[k] === 'object' && rq[k].st !== 'd') reqs.push({id: k, n: String(rq[k].n || 'Miner').slice(0, 24), sc: nz(rq[k].sc), nt: mbfClean(rq[k].nt).slice(0, 60), at: nz(rq[k].at)}); }); reqs.sort((a, b) => a.at - b.at); }
+    if(me >= 2){ const rq = (await get('clan_requests/' + id).catch(() => null)) || {}; Object.keys(rq).forEach(k => { if(rq[k] && typeof rq[k] === 'object' && rq[k].st !== 'd') reqs.push({id: k, n: String(rq[k].n || 'Miner').slice(0, 24), sc: nz(rq[k].sc), nt: mbfClean(rq[k].nt).slice(0, 60), at: nz(rq[k].at)}); }); reqs.sort((a, b) => a.at - b.at); }
     if(me){ clc.mine = {id, n: x.n, t: x.t, r: me, c: x}; clSave(); }
     if(!cl.det || cl.det.id !== id) return;
     cl.det = {id, c: x, rows, reqs, me, busy: false, err: ''};
-    prLoad(rows.map(r => r.id).filter(i => i !== playerId)).then(() => { if(cl.el && cl.el.classList.contains('open') && cl.page === 'clan') clDraw(); }).catch(() => {});
+    prLoad(rows.map(r => r.id).filter(i => i !== clUid())).then(() => { if(cl.el && cl.el.classList.contains('open') && cl.page === 'clan') clDraw(); }).catch(() => {});
   }catch(_){ if(cl.det && cl.det.id === id) cl.det.busy = false, cl.det.err = 'offline'; }
   clDraw();
 }
@@ -15603,10 +15624,10 @@ function clSay(t){ cl.msg = t; const e = cl.el && cl.el.querySelector('#cl-msg')
 function clWarn(t){ cl.msg = t; const e = cl.el && cl.el.querySelector('#cl-msg'); if(e) e.textContent = t; if(t) toast(t); }   // a refusal is always said out loud, never skipped silently
 const clMy = () => (cl.det && cl.det.me) || 0;
 async function clRun(fn, ok){   // one guarded write: needs sign-in + a connection. Resolves true only if the write went through
-  const f = await clDb(); if(!f) return clWarn(frNet().signed ? 'You are offline. Try again when you reconnect.' : 'Sign in with Google to manage clans.'), false;
+  const f = await clDb(); if(!f) return clWarn('You are offline. Try again when you reconnect.'), false;
   cl.busy = true;
   try{ await fn(f); if(ok) clSay(ok); cl.busy = false; return true; }
-  catch(e){ clWarn(e && e.message && e.message.startsWith('!') ? e.message.slice(1) : 'That did not go through. Check your connection and try again.'); cl.busy = false; return false; }
+  catch(e){ clWarn(e && e.message && e.message.startsWith('!') ? e.message.slice(1) : clBad(e) ? 'The server refused that. Guest clans may not be switched on yet.' : 'That did not go through. Check your connection and try again.'); cl.busy = false; return false; }
 }
 const clFail = t => { throw new Error('!' + t); };
 async function clCreate(){
@@ -15616,21 +15637,24 @@ async function clCreate(){
   if(!clTagOk(tag)) return clWarn('Tag: ' + CLAN_CFG.TAG_MIN + '-' + CLAN_CFG.TAG_MAX + ' letters or numbers.');
   if(cl.list.some(x => clNk(x.n) === clNk(name))) return clWarn('That clan name is taken.');   // quick local check; the server claim below is the real, case-insensitive one
   if(S.glimmers < cost) return clWarn('Creating a clan costs ' + cost + ' Glimmers.');
+  const wait = nz(clc.lastMake) + CLAN_CFG.COOLDOWN - Date.now(); if(wait > 0) return clWarn('You can create another clan in ' + Math.ceil(wait / 60000) + ' min.');   // client side of the rate limit; the clan_rate rule is the real one
   const ok = await clRun(async f => {
+    const uid = clUid(), guest = clGuest();
     const {m, db} = f, id = clId(), nref = m.ref(db, 'clan_names/' + clNk(name)), tx = await withTimeout(m.runTransaction(nref, cur => cur === null || cur === undefined ? id : undefined), 12000);
     if(!tx.committed) clFail('That clan name is taken.');
-    const me = clMe(), now = Date.now(), up = {}, row = {n: name, nl: name.toLowerCase(), t: tag, m: F.m.trim().slice(0, CLAN_CFG.DESC), j: F.j, mr: nz(F.mr), ff: !!F.ff, fl: /^[A-Z]{2}$/.test(F.fl) ? F.fl : CLAN_CFG.REGION, bd: /^[0-5][0-7][0-7]$/.test(F.bd) ? F.bd : '000', by: playerId, at: now, mc: 1, sc: me.sc, cb: me.cb, cbn: me.n, tp: me.tp, tpn: me.n};
-    up['clans/' + id] = row;
-    up['clan_members/' + id + '/' + playerId] = Object.assign({r: 4, at: now}, me); up['player_clan/' + playerId] = id;
+    const me = clMe(), now = Date.now(), up = {}, row = {n: name, nl: name.toLowerCase(), t: tag, m: F.m.trim().slice(0, CLAN_CFG.DESC), j: F.j, mr: nz(F.mr), ff: !!F.ff, fl: /^[A-Z]{2}$/.test(F.fl) ? F.fl : CLAN_CFG.REGION, bd: /^[0-5][0-7][0-7]$/.test(F.bd) ? F.bd : '000', by: uid, at: now, mc: 1, sc: me.sc, cb: me.cb, cbn: me.n, tp: me.tp, tpn: me.n};
+    if(guest){ row.og = true; row.oid = clDevId(); }   // ownerIsGuest + deviceOwnerId
+    up['clans/' + id] = row; up['clan_rate/' + uid] = now;
+    up['clan_members/' + id + '/' + uid] = Object.assign({r: 4, at: now}, me); up['player_clan/' + uid] = id;
     try{ await withTimeout(m.update(m.ref(db, '/'), up), 12000); }catch(e){ m.remove(nref).catch(() => {}); throw e; }
     if(cost){ S.glimmers = Math.max(0, S.glimmers - cost); dirty(); document.querySelectorAll('[data-glim] .v').forEach(e => { e.textContent = S.glimmers; }); }
-    clc.mine = {id, n: name, t: tag, r: 4, c: clNorm(id, row)}; clSave(); cl.stack = []; cl.page = 'clan'; cl.cid = id; cl.home = true; cl.fm = clFormNew(); cl.msg = '';
+    clc.lastMake = now; clc.mine = {id, n: name, t: tag, r: 4, c: clNorm(id, row)}; clSave(); cl.stack = []; cl.page = 'clan'; cl.cid = id; cl.home = true; cl.fm = clFormNew(); cl.msg = '';
   });
   if(ok){ toast('Clan created'); if(clc.mine) clLoadDetail(clc.mine.id); else clDraw(true); }
 }
 function clNoteBad(t){ const e = cl.el && cl.el.querySelector('#cl-ntm'); if(e){ e.textContent = t; e.classList.toggle('on', !!t); } else clWarn(t); return false; }
 async function clSys(f, cid, text){   // one line in the clan chat log (join / leave / kick / pin). Best effort: a failure never blocks the action it describes.
-  try{ const {m, db} = f, r = m.push(m.ref(db, 'clan_chat/' + cid)); await withTimeout(m.set(r, {u: playerId, n: getName().slice(0, 24), r: clc.mine && clc.mine.id === cid ? clc.mine.r : 1, t: String(text).slice(0, 120), at: Date.now(), k: 's'}), 8000); }catch(_){}
+  try{ const {m, db} = f, r = m.push(m.ref(db, 'clan_chat/' + cid)); await withTimeout(m.set(r, {u: clUid(), n: getName().slice(0, 24), r: clc.mine && clc.mine.id === cid ? clc.mine.r : 1, t: String(text).slice(0, 120), at: Date.now(), k: 's'}), 8000); }catch(_){}
 }
 async function clJoin(id, note){   // Open: straight in. Invite-only: sends a request. Closed: invitation required. Score requirement and the 50-member cap are checked here and again against fresh server data.
   const x = (cl.det && cl.det.c && cl.det.c.id === id && cl.det.c) || cl.list.find(y => y.id === id); if(!x) return;
@@ -15643,19 +15667,19 @@ async function clJoin(id, note){   // Open: straight in. Invite-only: sends a re
     const {m, db} = f, [cs, mem] = await Promise.all([withTimeout(m.get(m.ref(db, 'clans/' + id)), 10000), withTimeout(m.get(m.ref(db, 'clan_members/' + id)), 10000)]);
     const fx = clNorm(id, cs.val()); if(!fx) clFail('This clan no longer exists.');
     const n = mem.size === undefined ? Object.keys(mem.val() || {}).length : mem.size;
-    if(mem.hasChild(playerId)) clFail('You are already in this clan.');
+    if(mem.hasChild(clUid())) clFail('You are already in this clan.');
     if(n >= CLAN_CFG.MAX) clFail('This clan is full (' + CLAN_CFG.MAX + ' / ' + CLAN_CFG.MAX + ').');
     if(nz(best.score) < nz(fx.mr)) clFail(fx.n + ' needs a best score of ' + fmtN(fx.mr) + '. Yours is ' + fmtN(best.score) + '.');
     if(fx.j === 'c' && !inv) clFail('This clan is closed. Only invited players can join.');
     const me = clMe();
     if(fx.j === 'o' || inv){
-      const up = {}; up['clan_members/' + id + '/' + playerId] = Object.assign({r: 1, at: Date.now()}, me); up['player_clan/' + playerId] = id; if(inv) up['clan_invites/' + playerId + '/' + id] = null;
+      const up = {}; up['clan_members/' + id + '/' + clUid()] = Object.assign({r: 1, at: Date.now()}, me); up['player_clan/' + clUid()] = id; if(inv) up['clan_invites/' + clUid() + '/' + id] = null;
       await withTimeout(m.update(m.ref(db, '/'), up), 10000); clc.mine = {id, n: fx.n, t: fx.t, r: 1, c: fx}; clSave(); cl.inv = cl.inv.filter(i => i.id !== id); clRecalc(f, id).catch(() => {}); clSys(f, id, me.n + ' joined the clan.');
       clSay('You joined ' + fx.n + '.');
     }else{
       if(fx.j === 'c') clFail('This clan is closed. Only invited players can join.');
       const at = Date.now(), body = {n: me.n, at, sc: me.sc, st: 'p'}; if(note) body.nt = note;
-      await withTimeout(m.set(m.ref(db, 'clan_requests/' + id + '/' + playerId), body), 10000); clc.reqs[id] = {cn: fx.n, at}; clSave(); cl.rqf = null; toast('Request sent to ' + fx.n + '. You will be told when it is answered.'); clSay('Request pending.');
+      await withTimeout(m.set(m.ref(db, 'clan_requests/' + id + '/' + clUid()), body), 10000); clc.reqs[id] = {cn: fx.n, at}; clSave(); cl.rqf = null; toast('Request sent to ' + fx.n + '. You will be told when it is answered.'); clSay('Request pending.');
     }
   });
   if(clc.mine){ cl.stack = []; cl.page = 'clan'; cl.cid = id; cl.home = true; }
@@ -15666,7 +15690,7 @@ async function clLeave(){
   if(clMy() === 4 && d && d.rows.length > 1) return clSay('Transfer leadership to another member before you leave.');
   if(clMy() === 4) return clDisband();
   const ok = await clRun(async f => {
-    const up = {}; up['clan_members/' + id + '/' + playerId] = null; up['player_clan/' + playerId] = null;
+    const up = {}; up['clan_members/' + id + '/' + clUid()] = null; up['player_clan/' + clUid()] = null;
     await clSys(f, id, getName().slice(0, 24) + ' left the clan.');
     await withTimeout(f.m.update(f.m.ref(f.db, '/'), up), 10000); clc.mine = null; clSave(); clRecalc(f, id).catch(() => {});
   }, 'You left the clan.');
@@ -15682,14 +15706,14 @@ async function clDisband(){
   if(ok){ cl.det = null; cl.confirm = ''; cl.stack = []; cl.page = 'search'; cl.cid = ''; cl.home = false; clDraw(true); clLoadBoard(); }
 }
 async function clMember(uid, act){   // promote | demote | kick | boss (transfer leadership)
-  const d = cl.det, t = d && d.rows.find(x => x.id === uid); if(!t || uid === playerId) return;
+  const d = cl.det, t = d && d.rows.find(x => x.id === uid); if(!t || uid === clUid()) return;
   const ok = await clRun(async f => {
     const up = {}, base = 'clan_members/' + d.id + '/';
     if(act === 'kick'){ if(!clCan.kick(d.me, t.r)) clFail('You cannot remove that member.'); up[base + uid] = null; up['player_clan/' + uid] = null; }
     else if(d.me !== 4) clFail('Only the President can do that.');
     else if(act === 'promote' && t.r < 3) up[base + uid + '/r'] = t.r + 1;
     else if(act === 'demote' && t.r > 1) up[base + uid + '/r'] = t.r - 1;
-    else if(act === 'boss'){ up[base + uid + '/r'] = 4; up[base + playerId + '/r'] = 3; up['clans/' + d.id + '/by'] = uid; }
+    else if(act === 'boss'){ up[base + uid + '/r'] = 4; up[base + clUid() + '/r'] = 3; up['clans/' + d.id + '/by'] = uid; }
     else return;
     await withTimeout(f.m.update(f.m.ref(f.db, '/'), up), 10000); if(act === 'kick'){ clRecalc(f, d.id).catch(() => {}); clSys(f, d.id, t.n + ' was kicked by ' + getName().slice(0, 24) + '.'); }
   }, act === 'kick' ? t.n + ' was removed.' : act === 'boss' ? t.n + ' is the new President.' : t.n + ' is now ' + CL_ROLES[act === 'promote' ? t.r + 1 : t.r - 1] + '.');
@@ -15718,7 +15742,7 @@ async function clRequest(uid, yes){   // ACCEPT / DECLINE (President, Vice Presi
 async function clInvite(){
   const d = cl.det, inp = cl.el.querySelector('#cl-inv'), q = frClean(inp && inp.value); if(!d || d.me < 2) return;
   if(q.length < 6) return clSay('Enter at least 6 characters of the player ID.');
-  if(q === playerId) return clSay('That is your own ID.');
+  if(q === clUid()) return clSay('That is your own ID.');
   if(d.rows.length >= CLAN_CFG.MAX) return clSay('The clan is full.');
   await clRun(async f => {
     let id = q;
@@ -15728,10 +15752,10 @@ async function clInvite(){
   }, 'Invitation sent.');
 }
 async function clReqCancel(id){
-  const ok = await clRun(async f => { await withTimeout(f.m.remove(f.m.ref(f.db, 'clan_requests/' + id + '/' + playerId)), 10000); delete clc.reqs[id]; clSave(); }, 'Request cancelled.');
+  const ok = await clRun(async f => { await withTimeout(f.m.remove(f.m.ref(f.db, 'clan_requests/' + id + '/' + clUid())), 10000); delete clc.reqs[id]; clSave(); }, 'Request cancelled.');
   if(ok) clDraw(true); else clDraw();
 }
-async function clDecline(id){ await clRun(async f => { await withTimeout(f.m.remove(f.m.ref(f.db, 'clan_invites/' + playerId + '/' + id)), 10000); cl.inv = cl.inv.filter(i => i.id !== id); }); clDraw(); }
+async function clDecline(id){ await clRun(async f => { await withTimeout(f.m.remove(f.m.ref(f.db, 'clan_invites/' + clUid() + '/' + id)), 10000); cl.inv = cl.inv.filter(i => i.id !== id); }); clDraw(); }
 async function clSaveSettings(){
   const d = cl.det, F = cl.fm; if(!d || !F || d.me < 3) return clWarn('Only the President and Vice Presidents can change clan settings.');
   const tag = F.t.trim().toUpperCase(); if(!clTagOk(tag)) return clWarn('Tag: ' + CLAN_CFG.TAG_MIN + '-' + CLAN_CFG.TAG_MAX + ' letters or numbers.');
@@ -15867,7 +15891,7 @@ const clNote = () => { const net = frNet(); return !net.online || cl.off ? '<div
 function clSearchHtml(){
   const net = frNet(), pills = CL_SORTS.map(([k, n]) => `<button type="button" class="cl-tab${cl.sort === k ? ' on' : ''}" aria-pressed="${cl.sort === k}" data-cl="sort:${k}">${n}</button>`).join('');
   const inv = cl.inv.length ? '<div class="cl-box"><span class="cl-lb">INVITATIONS</span>' + cl.inv.map(i => `<div class="pf-fr"><div class="pf-fb static"><span class="pf-fn"><b>${csEsc(i.cn)}</b><em>Invited by ${csEsc(i.by || 'a member')}</em></span></div><div class="pf-acts inl"><button type="button" class="hot" data-cl="join" data-cid="${csEsc(i.id)}">Accept</button><button type="button" data-cl="decl" data-cid="${csEsc(i.id)}">Decline</button></div></div>`).join('') + '</div>' : '';
-  const mine = clc.mine ? '<button type="button" class="cl-btn" data-cl="mine">MY CLAN</button>' : `<button type="button" class="cl-btn" data-cl="create-page">CREATE A CLAN</button>${net.signed ? '' : '<p class="pf-fine">Sign in with Google (Settings) to create or join a clan. You can still browse.</p>'}`;
+  const mine = clc.mine ? '<button type="button" class="cl-btn" data-cl="mine">MY CLAN</button>' : `<button type="button" class="cl-btn" data-cl="create-page">CREATE A CLAN</button>`;
   return `<div class="cl-pg"><aside class="cl-rail"><div class="cl-box"><label class="cl-lb" for="cl-q">SEARCH BY NAME OR #TAG</label><input class="pf-in" id="cl-q" type="search" maxlength="21" placeholder="Clan name or #TAG" autocomplete="off" spellcheck="false" value="${csEsc(cl.q)}"><button type="button" class="cl-btn hot" data-cl="search">SEARCH</button></div>${mine}${inv}<p class="pf-fine">Your best score: ${fmtN(best.score)}. Clans with a score requirement need at least that much to join.</p></aside>` +
     `<section class="cl-lst" aria-label="Clans"><div class="cl-lh"><b>BEST CLANS FOR YOU</b><button type="button" class="cl-btn sm" data-cl="refresh">REFRESH</button></div><div class="cl-tabs" role="group" aria-label="Rank by">${pills}</div>${clNote()}<div class="cl-list">${clListHtml()}</div></section></div>`;
 }
@@ -15902,10 +15926,10 @@ function clChNorm(id, v){ return !v || typeof v !== 'object' ? null : {id, u: St
 function clChatStop(){ const c = cl.chat; if(c.un){ try{ c.un(); }catch(_){} } if(c.unp){ try{ c.unp(); }catch(_){} } c.un = c.unp = null; c.cid = ''; }
 async function clChatStart(cid){
   const c = cl.chat; if(c.cid === cid) return; clChatStop(); c.cid = cid; c.rows = []; c.loc = []; c.pin = null; c.mode = 'wait';
-  const saved = clChLoad()[cid]; if(Array.isArray(saved)){ const mine = saved.map(x => clChNorm(x.id, x)).filter(Boolean); c.loc = mine.filter(x => x.loc && x.u === playerId); c.rows = mine.filter(x => !x.loc); }
+  const saved = clChLoad()[cid]; if(Array.isArray(saved)){ const mine = saved.map(x => clChNorm(x.id, x)).filter(Boolean); c.loc = mine.filter(x => x.loc && x.u === clUid()); c.rows = mine.filter(x => !x.loc); }
   clChatPaint(true);
   const f = await clDb(); if(c.cid !== cid) return;
-  if(!f){ c.mode = frNet().signed ? 'off' : 'guest'; return clChatPaint(); }
+  if(!f){ c.mode = 'off'; return clChatPaint(); }
   const {m, db} = f; c.mode = 'live';
   try{
     c.un = m.onValue(m.query(m.ref(db, 'clan_chat/' + cid), m.limitToLast(80)), snap => {
@@ -15916,15 +15940,15 @@ async function clChatStart(cid){
   }catch(_){ c.mode = 'off'; clChatPaint(); }
 }
 async function clChatFlush(f, cid){   // messages written while offline go out now
-  const c = cl.chat, out = c.loc.filter(x => x.u === playerId); if(!out.length) return;
+  const c = cl.chat, out = c.loc.filter(x => x.u === clUid()); if(!out.length) return;
   const {m, db} = f;
-  for(const x of out){ try{ await withTimeout(m.set(m.push(m.ref(db, 'clan_chat/' + cid)), {u: playerId, n: x.n, r: x.r, t: x.t, at: x.at, k: 'm'}), 8000); c.loc = c.loc.filter(y => y.id !== x.id); }catch(_){ break; } }
+  for(const x of out){ try{ await withTimeout(m.set(m.push(m.ref(db, 'clan_chat/' + cid)), {u: clUid(), n: x.n, r: x.r, t: x.t, at: x.at, k: 'm'}), 8000); c.loc = c.loc.filter(y => y.id !== x.id); }catch(_){ break; } }
   clChSave(cid); clChatPaint();
 }
 const clChRole = () => Math.max(clMy(), clc.mine && cl.det && clc.mine.id === cl.det.id ? clc.mine.r : 0, 1);
 function clChMsgHtml(x){
   if(x.k === 's') return `<div class="cl-cs"><span>${csEsc(x.t)}</span><time>${clTime(x.at)}</time></div>`;
-  const mine = x.u === playerId, ok = mbfCheck(x.t).ok, pinBtn = clMy() >= 2 && !x.loc ? `<button type="button" class="cl-cmp" data-cl="ch-pin" data-mid="${csEsc(x.id)}" aria-label="Pin this message">Pin</button>` : '';
+  const mine = x.u === clUid(), ok = mbfCheck(x.t).ok, pinBtn = clMy() >= 2 && !x.loc ? `<button type="button" class="cl-cmp" data-cl="ch-pin" data-mid="${csEsc(x.id)}" aria-label="Pin this message">Pin</button>` : '';
   return `<div class="cl-cm${mine ? ' me' : ''}"><div class="cl-cmh"><b>${csEsc(x.n)}</b><em class="cl-pill r${x.r}">${CL_ROLES[x.r]}</em><time>${clTime(x.at)}</time>${x.loc ? '<i class="cl-unsent">Not sent</i>' : ''}${pinBtn}</div><p>${ok ? csEsc(x.t) : '<i>[message hidden]</i>'}</p></div>`;
 }
 function clChPinHtml(){
@@ -15954,7 +15978,7 @@ async function clChatSend(){
   if(!mbfCheck(t).ok) return bad(MBF_MSG + ' Your message was not posted.');   // blocked: nothing is stored or sent
   if(Date.now() - clChLast < 1200) return bad('Slow down a little.');
   clChLast = Date.now(); bad(''); inp.value = ''; cl.chat.draft = '';
-  const cid = cl.det.id, msg = {u: playerId, n: getName().slice(0, 24), r: clChRole(), t, at: Date.now(), k: 'm'}, f = await clDb();
+  const cid = cl.det.id, msg = {u: clUid(), n: getName().slice(0, 24), r: clChRole(), t, at: Date.now(), k: 'm'}, f = await clDb();
   if(f){ try{ await withTimeout(f.m.set(f.m.push(f.m.ref(f.db, 'clan_chat/' + cid)), msg), 8000); return; }catch(_){} }
   cl.chat.loc.push(Object.assign({id: 'l' + Date.now().toString(36), loc: true}, msg)); clChSave(cid); clChatPaint(true);   // offline / guest fallback
 }
@@ -15991,11 +16015,11 @@ function clClanHtml(){
   const rs = cl.rs, rows = d.rows.slice().sort((a, b) => nz(b[rs]) - nz(a[rs]) || b.sc - a.sc || a.n.localeCompare(b.n)), lbl = {sc: 'SCORE', cb: 'COMBO', tp: 'TAPS'}[rs];
   const tab = (k, t) => `<button type="button" class="cl-tab${rs === k ? ' on' : ''}" aria-pressed="${rs === k}" data-cl="rs:${k}">${t}</button>`;
   const roster = rows.map((x, i) => {
-    const canSel = me >= 3 && x.id !== playerId, sel = cl.sel === x.id && canSel, can = clCan.kick(me, x.r);
-    const st = x.id === playerId ? (prHidden() ? '<span class="pf-pr"><i></i>Hidden</span>' : `<span class="pf-pr ${prRun ? 'run' : 'on'}"><i></i>${prRun ? 'In Run' : 'Online'}</span>`) : prHtml(x.id);
+    const canSel = me >= 3 && x.id !== clUid(), sel = cl.sel === x.id && canSel, can = clCan.kick(me, x.r);
+    const st = x.id === clUid() ? (prHidden() ? '<span class="pf-pr"><i></i>Hidden</span>' : `<span class="pf-pr ${prRun ? 'run' : 'on'}"><i></i>${prRun ? 'In Run' : 'Online'}</span>`) : prHtml(x.id);
     const tier = x.dv >= 0 && TN_DIVS[x.dv] ? `<span class="pf-div" data-d="${x.dv}">${TN_DIVS[x.dv]}</span>` : '<span class="pf-div off">Unranked</span>';
-    const inner = `<span class="cl-mk">${i + 1}</span><span class="cl-pn"><b>${csEsc(x.n)}${x.id === playerId ? ' (you)' : ''}</b><em class="cl-role r${x.r}">${CL_ROLES[x.r]}</em></span><span class="cl-meta"><span class="cl-sts">${st}</span>${tier}</span><span class="cl-pv">${rs === 'cb' ? 'x' : ''}${fmtN(x[rs])}</span>`;
-    return `<div class="cl-mw${sel ? ' sel' : ''}">` + (canSel ? `<button type="button" class="cl-mr${x.id === playerId ? ' me' : ''}" data-cl="msel" data-uid="${csEsc(x.id)}" aria-expanded="${sel}">${inner}</button>` : `<div class="cl-mr${x.id === playerId ? ' me' : ''}">${inner}</div>`) +
+    const inner = `<span class="cl-mk">${i + 1}</span><span class="cl-pn"><b>${csEsc(x.n)}${x.id === clUid() ? ' (you)' : ''}</b><em class="cl-role r${x.r}">${CL_ROLES[x.r]}</em></span><span class="cl-meta"><span class="cl-sts">${st}</span>${tier}</span><span class="cl-pv">${rs === 'cb' ? 'x' : ''}${fmtN(x[rs])}</span>`;
+    return `<div class="cl-mw${sel ? ' sel' : ''}">` + (canSel ? `<button type="button" class="cl-mr${x.id === clUid() ? ' me' : ''}" data-cl="msel" data-uid="${csEsc(x.id)}" aria-expanded="${sel}">${inner}</button>` : `<div class="cl-mr${x.id === clUid() ? ' me' : ''}">${inner}</div>`) +
       (sel ? `<div class="pf-fc"><div class="pf-acts">${me === 4 && x.r < 3 ? `<button type="button" data-cl="promote" data-uid="${csEsc(x.id)}">Promote</button>` : ''}${me === 4 && x.r > 1 ? `<button type="button" data-cl="demote" data-uid="${csEsc(x.id)}">Demote</button>` : ''}${me === 4 ? `<button type="button" data-cl="boss" data-uid="${csEsc(x.id)}" class="${cl.confirm === 'boss:' + x.id ? 'warn' : ''}">${cl.confirm === 'boss:' + x.id ? 'Confirm transfer' : 'Make President'}</button>` : ''}${can ? `<button type="button" data-cl="kick" data-uid="${csEsc(x.id)}" class="${cl.confirm === 'kick:' + x.id ? 'warn' : ''}">${cl.confirm === 'kick:' + x.id ? 'Confirm kick' : 'Kick'}</button>` : ''}</div></div>` : '') + '</div>';
   }).join('') || '<p class="pf-fine pf-empty">Roster unavailable offline.</p>';
   const reqN = d.reqs.length, tabs = [['members', 'MEMBERS']].concat(me >= 2 ? [['requests', 'REQUESTS']] : [], me >= 1 ? [['chat', 'CHAT']] : []);
@@ -16019,15 +16043,16 @@ function clFormHtml(mode){
   const chev = (p) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
   const step = `<div class="cl-step"><button type="button" data-cl="mr:-1" aria-label="Lower required score"${i <= 0 ? ' disabled' : ''}>${chev('M15 5l-7 7 7 7')}</button><b>${F.mr ? fmtN(F.mr) : 'NONE'}</b><button type="button" data-cl="mr:1" aria-label="Raise required score"${i >= CLAN_CFG.REQ_STEPS.length - 1 ? ' disabled' : ''}>${chev('M9 5l7 7-7 7')}</button></div>`;
   const ff = '<div class="cl-pills" role="radiogroup" aria-label="Family friendly">' + [[0, 'OFF'], [1, 'ON']].map(([v, t]) => `<button type="button" role="radio" aria-checked="${!!F.ff === !!v}" class="pf-tab${!!F.ff === !!v ? ' on' : ''}" data-cl="ff:${v}">${t}</button>`).join('') + '</div>';
-  const msg = mode === 'create' ? (net.signed ? 'Up to ' + CLAN_CFG.MAX + ' members. Names are unique, ignoring capitals.' : 'Sign in with Google (Settings) to create a clan.') : me === 3 ? 'Vice Presidents can change everything except the badge, name and disband.' : '';
-  return `<div class="cl-pg cl-f"><div class="cl-fcard"><div class="cl-fh">${clBadge(F.bd, 88)}<div><b class="cl-nm">${csEsc(F.n || 'New Clan')}</b><small>#${csEsc(F.t || '---')}</small></div></div>` +
+  const msg = mode === 'create' ? 'Up to ' + CLAN_CFG.MAX + ' members. Names are unique, ignoring capitals. No sign-in needed.' : me === 3 ? 'Vice Presidents can change everything except the badge, name and disband.' : '';
+  const link = mode === 'edit' && pres && d && d.c && d.c.og && clGuest() ? '<div class="cl-link" role="note"><span><b>Link Google to protect ownership</b><small>This clan belongs to this device. Linking keeps it safe if you lose it.</small></span><button type="button" class="cl-btn sm" data-cl="link">LINK</button></div>' : '';
+  return `<div class="cl-pg cl-f"><div class="cl-fcard">${link}<div class="cl-fh">${clBadge(F.bd, 88)}<div><b class="cl-nm">${csEsc(F.n || 'New Clan')}</b><small>#${csEsc(F.t || '---')}</small></div></div>` +
     row('BADGE', `<button type="button" class="cl-btn sm" data-cl="pick:badge"${pres ? '' : ' disabled'}>BROWSE</button>${pres ? '' : '<small>President only.</small>'}`) +
     row('NAME', mode === 'create' ? `<input class="pf-in" id="cl-n" maxlength="${CLAN_CFG.NAME_MAX}" placeholder="Clan name (unique)" value="${csEsc(F.n)}" autocomplete="off">` : `<span class="cl-ro">${csEsc(F.n)}</span><small>The name is fixed after creation so it stays unique.</small>`) +
     row('TAG', `<input class="pf-in" id="cl-t" maxlength="${CLAN_CFG.TAG_MAX}" placeholder="${CLAN_CFG.TAG_MIN}-${CLAN_CFG.TAG_MAX} characters" value="${csEsc(F.t)}" autocomplete="off" autocapitalize="characters">`) +
     row('DESCRIPTION', `<textarea class="pf-in" id="cl-m" maxlength="${CLAN_CFG.DESC}" rows="3" placeholder="What is your clan about?">${csEsc(F.m)}</textarea>`) +
     row('TYPE', pills) + row('REQUIRED SCORE', step) + row('FAMILY FRIENDLY', ff) +
     row('LOCATION', `<span class="cl-rg">${clFlag(F.fl)}<i>${csEsc(clRegName(F.fl))}</i></span><button type="button" class="cl-btn sm" data-cl="pick:flag">BROWSE</button>`) +
-    `<div class="pf-acts"><button type="button" class="cl-btn hot" data-cl="${mode === 'create' ? 'create' : 'savecfg'}"${mode === 'create' && !net.signed ? ' disabled' : ''}>${mode === 'create' ? 'CREATE' + (cost ? ' - ' + cost + ' GLIMMERS' : '') : 'SAVE'}</button></div>` +
+    `<div class="pf-acts"><button type="button" class="cl-btn hot" data-cl="${mode === 'create' ? 'create' : 'savecfg'}">${mode === 'create' ? 'CREATE' + (cost ? ' - ' + cost + ' GLIMMERS' : '') : 'SAVE'}</button></div>` +
     (mode === 'edit' && pres ? `<div class="pf-acts"><button type="button" class="cl-btn${cl.confirm === 'disband' ? ' warn' : ''}" data-cl="disband">${cl.confirm === 'disband' ? 'CONFIRM DISBAND' : 'DISBAND CLAN'}</button></div>` : '') +
     `<p class="pf-fine" id="cl-msg" role="status">${csEsc(cl.msg || msg)}</p></div></div>`;
 }
@@ -16122,6 +16147,7 @@ function clEnsure(){
     else if(a === 'decl') clDecline(id);
     else if(a === 'create-page'){ cl.fm = clFormNew(); clGo('create'); }
     else if(a === 'create') clCreate();
+    else if(a === 'link'){ try{ window.MBCloud.signIn(); }catch(_){ clWarn('Sign-in is not available right now.'); } }
     else if(a === 'settings'){ if(cl.det && cl.det.me >= 3 && cl.det.c){ cl.fm = clFormOf(cl.det.c); clGo('settings'); } else clWarn('Only the President and Vice Presidents can change clan settings.'); }
     else if(a === 'savecfg') clSaveSettings();
     else if(a.startsWith('pick:')){ if(a === 'pick:flag') cl.rq = ''; clGo(a.slice(5)); }
@@ -16170,7 +16196,7 @@ setTimeout(() => { try{ if(Object.keys(clc.reqs).length) clSyncMine(); }catch(_)
   let base = 0;
   document.addEventListener('game:start', () => { try{ base = placeSeq; }catch(_){} });
   document.addEventListener('game:over', () => { try{ const run = placeSeq - base; if(run > nz(clc.taps)){ clc.taps = run; clSave(); } clPublish(false); }catch(_){} });
-  document.addEventListener('cloud:phase', e => { if(e.detail && e.detail.phase === 'synced') clSyncMine().then(() => clPublish(true)).catch(() => {}); });
+  document.addEventListener('cloud:phase', e => { if(e.detail && e.detail.phase === 'synced'){ clUnguest().catch(() => {}); clSyncMine().then(() => clPublish(true)).catch(() => {}); } });
 }
 window.MBClans = {open: clOpen, close: clClose, state: () => JSON.parse(JSON.stringify({mine: clc.mine, taps: clc.taps})), cfg: CLAN_CFG};
 
@@ -16642,8 +16668,10 @@ function loadAuth(){
     try{
       const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
       const [app, a] = await withTimeout(Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]), 12000);
-      return {a, auth: a.getAuth(app.getApps().length ? app.getApp() : app.initializeApp(firebaseConfig))};
-    }catch(_){ authP = null; return null; }
+      const auth = a.getAuth(app.getApps().length ? app.getApp() : app.initializeApp(firebaseConfig));
+      try{ await a.setPersistence(auth, a.browserLocalPersistence); }catch(e){ showErr(e, 'Persistence'); }
+      return {a, auth};
+    }catch(e){ authP = null; showErr(e, 'Load'); return null; }
   })();
   return authP;
 }
@@ -16655,12 +16683,20 @@ async function initAuth(){
   f.a.onAuthStateChanged(f.auth, u => { onUser(u).catch(() => setPhase('offline')); });
   const wasRedirect = !!cs.redirecting; if(wasRedirect){ cs.redirecting = false; saveCs(); }
   try{ await withTimeout(f.a.getRedirectResult(f.auth), 15000); }   // always resolve a pending redirect; never let it trap the page
-  catch(e){ if(wasRedirect){ toast(authMsg(e)); if(!st.user) setPhase(cs.uid ? 'offline' : 'guest'); } }
+  catch(e){ showErr(e, 'Redirect'); if(wasRedirect){ toast(authMsg(e)); if(!st.user) setPhase(cs.uid ? 'offline' : 'guest'); } }
   return f;
 }
+function showErr(e, where){
+  const code = String((e && e.code) || 'error'), msg = String((e && e.message) || e || '');
+  try{ console.error('[auth]', where, code, msg); }catch(_){}
+  const el = $('acct-err'); if(!el) return;
+  el.textContent = (where ? where + ': ' : '') + code + (msg ? ' - ' + msg : ''); el.classList.remove('hidden');
+}
+function clearErr(){ const el = $('acct-err'); if(el){ el.textContent = ''; el.classList.add('hidden'); } }
 function authMsg(e){
   const c = String((e && e.code) || '');
-  if(/unauthorized-domain/.test(c)) return 'Sign-in is not enabled for this website address';
+  if(/unauthorized-domain/.test(c)) return 'Sign-in is not enabled for ' + location.hostname + '. Add it in Firebase Authorized domains';
+  if(/account-exists-with-different-credential/.test(c)) return 'This email already has an account with a different sign-in method';
   if(/network/.test(c)) return 'Sign-in needs a connection';
   if(/popup-blocked|web-storage-unsupported|operation-not-supported|missing-initial-state|storage/.test(c)) return 'Safari blocked sign-in. Allow pop-ups and cross-site tracking, then try again';
   return 'Sign-in did not finish. Try again';
@@ -16668,25 +16704,31 @@ function authMsg(e){
 const inAppView = () => { const ua = navigator.userAgent; return /iPhone|iPad|iPod|Android/i.test(ua) && (navigator.standalone === true || /; wv\)|FBAN|FBAV|Instagram|Line\/|GSA\//i.test(ua)); };
 async function signIn(){
   if(st.phase === 'signing') return;
-  setPhase('signing');
+  setPhase('signing'); clearErr();
   const f = await initAuth();
   if(!f){ toast('Sign-in needs a connection'); setPhase('guest'); return; }
   const prov = new f.a.GoogleAuthProvider(); prov.setCustomParameters({prompt: 'select_account'});
-  const redirect = async () => { cs.redirecting = true; saveCs(); await f.a.signInWithRedirect(f.auth, prov); };
+  const anon = f.auth.currentUser && f.auth.currentUser.isAnonymous ? f.auth.currentUser : null;   // a guest clan owner: link Google to the same uid so the clan keeps its owner
+  const redirect = async () => { cs.redirecting = true; saveCs(); await (anon ? f.a.linkWithRedirect(anon, prov) : f.a.signInWithRedirect(f.auth, prov)); };
   try{
     if(inAppView()) return await redirect();
+    if(anon){
+      try{ await f.a.linkWithPopup(anon, prov); await onUser(f.auth.currentUser); return; }   // linking does not fire onAuthStateChanged
+      catch(e){ if(!/credential-already-in-use|email-already-in-use/.test(String((e && e.code) || ''))) throw e; toast('That Google account already exists. Signing in to it.'); }
+    }
     await f.a.signInWithPopup(f.auth, prov);   // onAuthStateChanged takes it from here
   }catch(e){
     const c = String((e && e.code) || '');
-    if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){ try{ return await redirect(); }catch(e2){ cs.redirecting = false; saveCs(); toast(authMsg(e2)); setPhase(cs.uid ? 'syncing' : 'guest'); return; } }
-    if(!/popup-closed|cancelled-popup|user-cancelled/.test(c)) toast(authMsg(e));
+    if(/popup-blocked|operation-not-supported-in-this-environment/.test(c)){ try{ return await redirect(); }catch(e2){ cs.redirecting = false; saveCs(); showErr(e2, 'Redirect'); toast(authMsg(e2)); setPhase(cs.uid ? 'syncing' : 'guest'); return; } }
+    if(!/popup-closed|cancelled-popup|user-cancelled/.test(c)){ showErr(e, 'Popup'); toast(authMsg(e)); }
     setPhase(cs.uid ? 'syncing' : 'guest');
   }
 }
 async function signOut(){
-  let failed = false;
+  let failed = false; clearErr();
   try{ if(st.merged && cs.pending) await withTimeout(sync(true), 6000); }catch(_){}
-  try{ const f = await withTimeout(loadAuth(), 8000); if(f) await withTimeout(f.a.signOut(f.auth), 8000); }catch(_){ failed = true; }
+  try{ const f = await withTimeout(loadAuth(), 8000); if(f) await withTimeout(f.a.signOut(f.auth), 8000); }catch(e){ failed = true; showErr(e, 'Sign out'); }
+  try{ localStorage.removeItem(CK); }catch(_){}
   endSession();   // always clear local account state, even if Firebase threw
   toast(failed ? 'Signed out on this device' : 'Signed out');
 }
@@ -16845,6 +16887,7 @@ function touch(){
 }
 async function onUser(u){
   if(!u){ if(cs.uid) endSession(); else setPhase('guest'); return; }
+  if(u.isAnonymous) return;   // a clan-guest identity (Anonymous Auth) is not a cloud-save account
   st.user = u;
   if(cs.uid !== u.uid){ cs = {localAt: cs.localAt || 0, uid: u.uid, rev: '', pending: true}; st.merged = false; lastJson = ''; }
   cs.name = u.displayName || u.email || ''; cs.photo = u.photoURL || ''; saveCs();
@@ -16871,7 +16914,14 @@ $('acct-off').addEventListener('click', signOut);
 addEventListener('online', () => { if(cs.uid){ if(!st.authInit) initAuth(); sync(true); } });
 // warm the SDK when Settings opens so the Google popup opens straight from the tap
 { const so = $('settings-overlay'); new MutationObserver(() => { if(!so.classList.contains('hidden') && !st.authInit) initAuth(); }).observe(so, {attributes: true, attributeFilter: ['class']}); }
-window.MBCloud = {touch, merge: mergeAll, sync: () => sync(true), state: () => ({phase: st.phase, uid: cs.uid || '', rev: cs.rev || '', pending: !!cs.pending})};
+async function guest(){   // the Firebase uid for a player who is not signed in with Google: Anonymous Auth, created on demand. '' if it is unavailable (not enabled, offline)
+  const f = await loadAuth(); if(!f) return '';
+  try{
+    if(f.auth.authStateReady) await withTimeout(f.auth.authStateReady(), 8000);
+    return (f.auth.currentUser || (await withTimeout(f.a.signInAnonymously(f.auth), 10000)).user).uid;
+  }catch(_){ return ''; }
+}
+window.MBCloud = {touch, merge: mergeAll, sync: () => sync(true), signIn, guest, state: () => ({phase: st.phase, uid: cs.uid || '', rev: cs.rev || '', pending: !!cs.pending})};
 // returning players: restore the session quietly after startup (guests load nothing)
 if(cs.uid || cs.redirecting){ if(cs.uid){ cs.pending = !!cs.pending; setPhase('syncing'); } setTimeout(initAuth, 1200); } else render();
 })();
