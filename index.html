@@ -6530,11 +6530,17 @@ const CATALOG = {
   ],
   headShape: [
     {id:'angular', label:'Angular'}, {id:'square', label:'Square'}, {id:'blocky', label:'Block jaw', full:'Block jaw'}, {id:'chin', label:'Strong chin', full:'Strong chin'}, {id:'heavy', label:'Heavy brow', full:'Heavy brow'},
-    {id:'long', label:'Long'}, {id:'pointed', label:'Pointed'}, {id:'round', label:'Soft'}
+    {id:'long', label:'Long'}, {id:'pointed', label:'Pointed'}, {id:'round', label:'Soft'},
+    // Shop head shapes (listed in the picker only once owned): shop = the Shop piece id that unlocks it
+    {id:'s_chubby', label:'Rounded', full:'Rounded and chubby', shop:'hd_chubby'}, {id:'s_softoval', label:'Soft oval', full:'Soft oval', shop:'hd_softoval'}, {id:'s_sharp', label:'Sharp', full:'Sharp and sculpted', shop:'hd_sharp'},
+    {id:'s_chisel', label:'Chiselled', full:'Square and chiselled', shop:'hd_chisel'}, {id:'s_heart', label:'Heart', full:'Heart-shaped', shop:'hd_heart'}, {id:'s_regal', label:'Regal', full:'Long and regal', shop:'hd_regal'}
   ],
   bodyShape: [
     {id:'fslim', label:'Fem slim', full:'Feminine slim'}, {id:'fcurvy', label:'Fem curvy', full:'Feminine curvy'}, {id:'fathletic', label:'Fem athletic', full:'Feminine athletic'},
-    {id:'mstd', label:'Masc standard', full:'Masculine standard'}, {id:'mbroad', label:'Masc broad', full:'Masculine broad'}, {id:'mstocky', label:'Masc stocky', full:'Masculine stocky'}
+    {id:'mstd', label:'Masc standard', full:'Masculine standard'}, {id:'mbroad', label:'Masc broad', full:'Masculine broad'}, {id:'mstocky', label:'Masc stocky', full:'Masculine stocky'},
+    // Shop body types (own silhouettes; owned only)
+    {id:'s_compact', label:'Compact', full:'Compact and sturdy', shop:'bd_compact'}, {id:'s_athletic', label:'Athletic', full:'Athletic and broad', shop:'bd_athletic'}, {id:'s_lean', label:'Lean tall', full:'Lean and tall', shop:'bd_lean'},
+    {id:'s_mystic', label:'Mystic', full:'Mystic and slender', shop:'bd_mystic'}, {id:'s_heroic', label:'Heroic', full:'Heroic armored frame', shop:'bd_heroic'}
   ],
   build: [
     {id:'lean', label:'Lean'}, {id:'toned', label:'Toned'}, {id:'muscular', label:'Muscular'}, {id:'heavy', label:'Heavy'}
@@ -6567,7 +6573,13 @@ const CATALOG = {
     {id:'mod', label:'Mod cut', full:'Mod cut'}, {id:'pixie', label:'Pixie'}, {id:'wolfS', label:'Short wolf', full:'Short wolf cut'}, {id:'shag', label:'Messy shag', full:'Messy shag'},
     {id:'mohawk', label:'Mohawk'}, {id:'afro', label:'Afro'}, {id:'bald', label:'Bald'},
     {id:'long', label:'Long'}, {id:'wolfL', label:'Long wolf', full:'Long wolf cut'}, {id:'bob', label:'Bob'}, {id:'mullet', label:'Mullet'},
-    {id:'ponytail', label:'Ponytail'}, {id:'braid', label:'Braid'}, {id:'bun', label:'Top knot'}, {id:'buns', label:'Space buns'}, {id:'locs', label:'Locs', full:'Locs / dreads'}
+    {id:'ponytail', label:'Ponytail'}, {id:'braid', label:'Braid'}, {id:'bun', label:'Top knot'}, {id:'buns', label:'Space buns'}, {id:'locs', label:'Locs', full:'Locs / dreads'},
+    // Shop hairstyles (own artwork; the hair colour still applies; owned only)
+    {id:'s_undercut', label:'Undercut', full:'Spiked undercut', shop:'hr_undercut'}, {id:'s_fluffwolf', label:'Fluffy wolf', full:'Fluffy wolf cut', shop:'hr_fluffwolf'},
+    {id:'s_crownbraid', label:'Crown braid', full:'Braided crown', shop:'hr_crownbraid'}, {id:'s_hiponytail', label:'High pony', full:'Sleek high ponytail', shop:'hr_hiponytail'},
+    {id:'s_frohawk', label:'Fro hawk', full:'Curly fro hawk', shop:'hr_frohawk'}, {id:'s_crystallocs', label:'Crystal locs', full:'Crystal-tipped dreadlocks', shop:'hr_crystallocs'},
+    {id:'s_embermane', label:'Ember mane', full:'Ember-tipped mane', shop:'hr_embermane'}, {id:'s_zerog', label:'Zero-G waves', full:'Floating zero-G waves', shop:'hr_zerog'},
+    {id:'s_twintails', label:'Starlight tails', full:'Starlight twin tails', shop:'hr_twintails'}
   ],
   hairType: [
     {id:'straight', label:'Straight'}, {id:'wavy', label:'Wavy'}, {id:'curly', label:'Curly'}
@@ -6813,7 +6825,7 @@ const markPip = r => { const m = RARITY_MARKS[r]; return m ? `<i class="mk-pip" 
 const markFlag = t => { const f = COUNTRY_FLAGS[t]; return f ? `<i class="mk-flag" title="${f[0]}" aria-label="${f[0]}">${f[1]}</i>` : ''; };
 const markOwn = () => '<i class="mk-own" title="Owned" aria-label="Owned"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 6.4 5 9 9.7 3.2" fill="none" stroke="#7fe9a8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
 const shopMeta = {};   // Shop piece id -> {rarity, country}; filled by the meta module
-const SHOP_PARTS = ['outfit', 'headgear', 'eyewear', 'earrings', 'neckgear'], SHOP_FEATS = ['brows', 'facialDetail'];   // feature slots are gated like parts but have no fixed-colour note
+const SHOP_PARTS = ['outfit', 'headgear', 'eyewear', 'earrings', 'neckgear'], SHOP_FEATS = ['brows', 'facialDetail', 'hairStyle', 'headShape', 'bodyShape'];   // feature slots are gated like parts but have no fixed-colour note (hair, head and body shop types fall back to the starter option when not owned)
 const FIT_TO_TOP = {oversized:'baggy', regular:'classic', tight:'tight'}, TOP_TO_FIT = {baggy:'oversized', classic:'regular', tight:'tight'};
 
 /* =====================================================================
@@ -6910,7 +6922,7 @@ function renderCharacter(config, container, opts){
     '<polygon points="152,-10 158,60 148,130 158,200 150,250 210,250 210,-10" fill="#0d0705" opacity=".16"/>' +
     '<polygon points="-10,-10 66,-10 58,60 70,120 58,180 64,250 -10,250" fill="#fff" opacity=".07"/>';
 
-  const VIEWS = {portrait:'0 0 200 240', head:'34 4 132 134', bust:'0 78 200 188', eyes:'62 52 76 66', mouth:'70 90 60 52', nose:'66 70 68 60', spectator:'16 0 168 170', scene:'-6 0 232 240'};
+  const VIEWS = {portrait:'0 0 200 240', head:'34 4 132 134', bust:'0 78 200 188', eyes:'62 52 76 66', mouth:'70 90 60 52', nose:'66 70 68 60', spectator:'16 0 168 170', scene:'-6 0 232 240', hair:'8 2 184 176'};
 
   // one inked polygon: fill, optional clipped wash (+ o.inner shapes clipped to it), mitered outline on top
   function poly(c, pts, fill, o){
@@ -6938,7 +6950,14 @@ function renderCharacter(config, container, opts){
     round:   '64,52 100,44 136,52 142,86 134,114 114,132 100,134 86,132 66,114 58,86',
     blocky:  '62,52 100,44 138,52 144,96 142,122 128,134 72,134 58,122 56,96',
     chin:    '64,52 100,44 136,52 142,92 136,118 124,132 112,139 88,139 76,132 64,118 58,92',
-    heavy:   '62,50 100,42 138,50 144,92 138,122 118,136 100,138 82,136 62,122 56,92'
+    heavy:   '62,50 100,42 138,50 144,92 138,122 118,136 100,138 82,136 62,122 56,92',
+    // Shop head shapes: same cel-shaded outline language, each with its own cheek / jaw / chin structure
+    s_chubby:  '62,52 100,45 138,52 145,82 144,108 130,128 114,137 100,139 86,137 70,128 56,108 55,82',
+    s_softoval:'66,52 100,44 134,52 140,80 136,106 122,128 100,137 78,128 64,106 60,80',
+    s_sharp:   '64,52 100,44 136,52 143,84 129,112 109,132 100,139 91,132 71,112 57,84',
+    s_chisel:  '62,52 100,44 138,52 142,92 143,118 130,134 70,134 57,118 58,92',
+    s_heart:   '60,50 100,42 140,50 145,76 131,106 112,130 100,140 88,130 69,106 55,76',
+    s_regal:   '68,50 100,40 132,50 137,86 129,122 113,142 100,147 87,142 71,122 63,86'
   };
   // Body shape = silhouette: w is the torso width factor at shoulder / chest / waist / hip (y 150, 172, 205, 244), sl the shoulder slope (px the outer shoulder drops),
   // arm the base arm thickness, neck the neck width. Build = muscularity, added on top (same fields).
@@ -6948,7 +6967,13 @@ function renderCharacter(config, container, opts){
     fathletic:{w:[1.0, 1.04, .55, .54], sl:6, arm:.6, neck:.94},
     mstd:     {w:[1.06, 1.06, .60, .58], sl:1, arm:.5, neck:.96},
     mbroad:   {w:[1.16, 1.12, .64, .60], sl:-4, arm:.8, neck:1.02},
-    mstocky:  {w:[1.06, 1.08, .72, .66], sl:2, arm:.6, neck:1.02}
+    mstocky:  {w:[1.06, 1.08, .72, .66], sl:2, arm:.6, neck:1.02},
+    // Shop body types: clearly different silhouettes (shoulders, taper, limbs); every garment and arm follows these through the same width profile
+    s_compact: {w:[.9, .98, .8, .76], sl:3, arm:.2, neck:1.06},    // short and sturdy: narrow shoulders, no taper
+    s_athletic:{w:[1.28, 1.24, .58, .54], sl:-6, arm:1.1, neck:1.08},  // extreme V: huge shoulders, tight waist
+    s_lean:    {w:[.84, .82, .48, .45], sl:5, arm:-.9, neck:.86},       // slim and long-limbed
+    s_mystic:  {w:[.74, .72, .44, .48], sl:14, arm:-1.1, neck:.8},        // sloped, delicate shoulders
+    s_heroic:  {w:[1.3, 1.26, .74, .66], sl:-9, arm:1.5, neck:1.12}   // squared pauldron-ready frame
   };
   const BUILDS = {   // shoulder/chest width and arm thickness scale together
     lean:    {w:[-.05, -.05, -.03, -.02], arm:-.7, neck:-.04},
@@ -6962,7 +6987,7 @@ function renderCharacter(config, container, opts){
   const SWEPT = '56,76 56,44 80,22 124,20 148,46 142,78 136,58 112,48 86,52 70,66';
   const WOLF = '50,80 52,56 54,38 68,20 88,10 100,13 112,10 132,20 146,38 148,56 150,80 142,64 138,72 132,58 126,69 118,55 112,66 104,51 98,64 92,51 84,67 78,55 70,70 64,59 58,70';   // shaggy crown, choppy uneven fringe, side tips flicking out past the temples
   const FRAMES = {   // face-framing side layers that taper around the cheeks (default is the plain one below)
-    wolfS:'62,56 52,80 44,104 54,98 54,114 64,98 70,76 68,58', wolfL:'62,56 50,84 42,114 53,108 52,128 64,110 70,80 68,58'};
+    wolfS:'62,56 52,80 44,104 54,98 54,114 64,98 70,76 68,58', wolfL:'62,56 50,84 42,114 53,108 52,128 64,110 70,80 68,58', s_fluffwolf:'62,56 48,82 40,110 52,104 52,124 64,106 70,78 68,58'};
   const HAIR = {
     crop:    {F:CROP, tex:'fan'},
     spiky:   {tex:'spiky', F:'58,72 54,44 68,40 66,14 84,32 100,6 116,32 134,14 132,40 146,44 142,72 134,58 116,50 100,58 84,50 66,58', hat:'crop'},
@@ -6984,10 +7009,28 @@ function renderCharacter(config, container, opts){
     ponytail:{tex:'fan', F:CROP, B:['112,24 140,18 164,34 172,70 170,120 160,168 150,196 144,160 146,110 140,76 122,56']},
     braid:   {tex:'fan', F:SWEPT, hat:'crop'},
     bun:     {tex:'fan', F:'58,72 58,46 74,30 100,26 126,30 142,46 142,72 136,60 120,50 100,46 80,50 64,60'},   // pulled back tight: the knot is drawn on top in its own layer
-    buns:    {tex:'fan', F:CROP}
+    buns:    {tex:'fan', F:CROP},
+    // ---- Shop hairstyles: own silhouettes; extra art (braid ring, crystals, embers, tails) is added by hairExtras() in the renderer ----
+    s_undercut:  {tex:'spiky', F:'60,72 58,54 68,46 64,26 80,38 82,12 94,34 100,6 106,34 118,12 120,38 136,26 132,46 142,54 140,72 134,60 120,52 100,56 80,52 66,60', hat:'crop'},
+    s_fluffwolf: {tex:'wavy', hat:'crop', F:'46,86 46,58 52,36 68,16 90,6 100,10 110,6 132,16 148,36 154,58 154,86 146,68 140,78 134,60 128,72 120,55 112,70 104,52 98,68 92,52 84,70 78,56 70,74 64,60 56,74',
+              B:['48,62 42,88 36,114 48,108 50,126 62,108 64,82 62,64', '152,62 158,88 164,114 152,108 150,126 138,108 136,82 138,64', '58,96 62,122 76,134 88,126 100,136 112,126 124,134 138,122 142,96']},
+    s_crownbraid:{tex:'fan', hat:'crop', F:'58,70 56,46 72,28 100,22 128,28 144,46 142,70 134,58 118,48 100,46 82,48 66,58', B:['64,68 60,98 68,124 100,134 132,124 140,98 136,68']},
+    s_hiponytail:{tex:'fan', hat:'crop', F:'58,70 56,46 72,28 100,22 128,28 144,46 142,70 134,56 116,46 100,44 84,46 66,56',
+              B:['92,28 108,22 130,8 160,10 178,36 182,78 178,122 170,170 158,212 148,224 150,176 156,128 156,88 148,54 128,38 106,42']},
+    s_frohawk:   {tex:'curly', hat:'crop', F:'74,64 72,40 76,22 88,6 100,2 112,6 124,22 128,40 126,64 118,52 100,46 82,52'},
+    s_crystallocs:{tex:'fan', hat:'crop', F:'58,72 58,42 80,24 120,24 142,42 142,72 130,54 108,40 100,48 92,40 70,54'},
+    s_embermane: {tex:'fan', hat:'crop', F:'48,88 48,58 54,36 70,16 92,8 108,8 130,16 146,36 152,58 152,88 146,70 138,60 128,70 118,52 106,62 100,48 94,62 82,52 72,70 62,60 54,70',
+              B:['44,60 50,30 100,12 150,30 156,60 164,104 172,144 184,188 166,170 168,208 150,176 146,216 134,172 131,176 69,176 66,172 54,216 50,176 32,208 34,170 16,188 28,144 36,104']},
+    s_zerog:     {tex:'wavy', hat:'crop', F:'52,78 48,50 58,28 80,12 100,8 120,12 142,28 152,50 148,78 138,62 124,48 100,44 76,48 62,62',
+              B:['54,60 40,50 24,58 10,42 6,66 20,80 4,98 22,108 12,130 34,124 48,106 58,86', '146,60 160,50 176,58 190,42 194,66 180,80 196,98 178,108 188,130 166,124 152,106 142,86', '64,62 58,92 66,118 100,126 134,118 142,92 136,62']},
+    s_twintails: {tex:'fan', hat:'crop', F:'56,76 56,44 78,24 122,24 144,44 144,76 138,60 128,52 114,56 100,50 86,56 72,52 62,60'}
   };
+  const LOC_STYLES = new Set(['locs', 's_crystallocs']);   // rope-built styles (crystal-tipped dreads share the locs geometry)
+  const FORCE_TYPE = {afro:'curly', s_frohawk:'curly', s_zerog:'wavy'};   // styles that always draw one hair type
+  const STRAIGHT_ONLY = ['spiky', 'mohawk', 'bald', 'locs', 's_undercut', 's_crownbraid', 's_hiponytail', 's_crystallocs', 's_embermane', 's_twintails'];   // the Hair type picker does not change these
+  const NO_TUFTS = new Set(['locs', 's_crystallocs', 's_twintails']);   // under a hat these keep their own length instead of getting side tufts
   // where a hair accessory sits for each style (c = clip/pins/bow, t = tie), and the same spots when a hat covers the crown
-  const ANCHOR = {ponytail:{t:[128,32]}, bun:{t:[100,29]}, locs:{c:[114,28]}, braid:{t:[147,206]}, mohawk:{c:[100,26]}, afro:{c:[124,26]}, spiky:{c:[118,30]}};
+  const ANCHOR = {ponytail:{t:[128,32]}, s_hiponytail:{t:[112,27]}, s_crystallocs:{c:[114,28]}, s_twintails:{t:[66,36]}, s_crownbraid:{c:[100,26]}, bun:{t:[100,29]}, locs:{c:[114,28]}, braid:{t:[147,206]}, mohawk:{c:[100,26]}, afro:{c:[124,26]}, spiky:{c:[118,30]}};
   const ANCHOR_DEFAULT = {c:[116,34], hat:[142,76]};
 
   function eyeShape(kind){   // [white, iris, highlight]; local coords
@@ -7068,8 +7111,8 @@ function renderCharacter(config, container, opts){
     const dx = tx - rx, dy = ty - ry, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, at = (t, o) => [rx + dx * t + nx * o, ry + dy * t + ny * o];
     return [at(0, -w / 2), at(.35, -w * .62 + bend), at(.7, -w * .34 - bend), [tx, ty], at(.7, w * .3 - bend), at(.35, w * .55 + bend), at(0, w / 2)];
   }
-  const LOCKS = {bun:'pull', crop:'center', swept:'side', middle:'center', mod:'blunt', pixie:'side', wolfS:'center', shag:'center', long:'center', wolfL:'center', bob:'blunt', mullet:'center', ponytail:'side', braid:'side', buns:'center'};
-  const FRAME = new Set(['swept', 'middle', 'pixie', 'wolfS', 'shag', 'long', 'wolfL', 'ponytail', 'braid', 'buns']);
+  const LOCKS = {bun:'pull', crop:'center', swept:'side', middle:'center', mod:'blunt', pixie:'side', wolfS:'center', shag:'center', long:'center', wolfL:'center', bob:'blunt', mullet:'center', ponytail:'side', braid:'side', buns:'center', s_fluffwolf:'center', s_hiponytail:'side', s_zerog:'center', s_embermane:'center', s_twintails:'blunt'};
+  const FRAME = new Set(['swept', 'middle', 'pixie', 'wolfS', 'shag', 'long', 'wolfL', 'ponytail', 'braid', 'buns', 's_fluffwolf']);
   // overlapping front locks in alternating tones, drawn inside the front hair shape so the outline stays clean
   function lockSvg(kind, type, hc){
     const tones = [light(hc, .1), dark(hc, .16), hc, light(hc, .05), dark(hc, .1)];
@@ -7237,10 +7280,64 @@ function renderCharacter(config, container, opts){
     const P = (pts, fill, o) => poly(c, pts, fill, o);
     const hat = cfg.headgear !== 'none';
     const H = HAIR[cfg.hairStyle] || HAIR.crop;
-    const typed = !['spiky', 'mohawk', 'bald', 'locs'].includes(cfg.hairStyle), hType = cfg.hairStyle === 'afro' ? 'curly' : (typed ? cfg.hairType : 'straight');
+    const typed = !STRAIGHT_ONLY.includes(cfg.hairStyle), hType = FORCE_TYPE[cfg.hairStyle] || (typed ? cfg.hairType : 'straight');
     const frontPts = morph(H.F, hType);   // the chosen hairstyle always shows; a hat only clips its crown (see hatClip)
     const texKind = hType === 'straight' ? (H.tex === 'spiky' ? 'spiky' : 'fan') : hType;
     const bald = cfg.hairStyle === 'bald';
+    /* Shop hairstyle extras (the hair colour still drives the strands; gems, embers and stars keep their own fixed colours).
+       back: behind the head / shoulders - pre: under the front hair - inn: inside the front hair (clipped to it) - over: on top of it - body: in front of the shoulders, behind the face */
+    const hsx = {back: '', pre: '', inn: '', over: '', body: ''};
+    {
+      const sid = cfg.hairStyle, hsc = (cls, d) => fxa ? ` class="${cls}" style="animation-delay:-${d}s"` : '';
+      const star4 = (x, y, r, fill) => `<path d="M${x} ${y - r}L${x + r * .28} ${y - r * .28}L${x + r} ${y}L${x + r * .28} ${y + r * .28}L${x} ${y + r}L${x - r * .28} ${y + r * .28}L${x - r} ${y}L${x - r * .28} ${y - r * .28}Z" fill="${fill}"/>`;
+      const crystal = (x, y, k, i) => { const col = ['#6fe3ff', '#b48cff', '#7ff0c8'][i % 3];   // a faceted gem hanging from the lock tip
+        return `<g${i % 2 ? hsc('fx-shim', i * .7) : ''}><polygon points="${x - 3.4 * k},${y} ${x},${y - 5 * k} ${x + 3.4 * k},${y} ${x + 2.4 * k},${y + 7 * k} ${x},${y + 11 * k} ${x - 2.4 * k},${y + 7 * k}" fill="${col}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="miter"/>` +
+          `<polygon points="${x - 3.4 * k},${y} ${x},${y - 5 * k} ${x},${y + 11 * k} ${x - 2.4 * k},${y + 7 * k}" fill="#fff" opacity=".5"/><polygon points="${x + 3.4 * k},${y} ${x},${y + 11 * k} ${x + 2.4 * k},${y + 7 * k}" fill="#0d0705" opacity=".28"/></g>`; };
+      if(sid === 's_undercut'){
+        let st = ''; for(let y = 50; y <= 78; y += 3.4) st += `M${56 + (y % 2)} ${y.toFixed(1)}h11M${144 - (y % 2)} ${y.toFixed(1)}h-11`;
+        hsx.inn = `<polygon points="52,44 70,44 72,60 68,80 54,80" fill="#0d0705" opacity=".4"/><polygon points="148,44 130,44 128,60 132,80 146,80" fill="#0d0705" opacity=".4"/>` + stroke(st, hairL, .9, ' opacity=".35"') +
+          `<polygon points="82,12 88,30 80,38" fill="#fff" opacity=".22"/><polygon points="100,6 104,26 98,32" fill="#fff" opacity=".22"/><polygon points="118,12 124,32 120,38" fill="#0d0705" opacity=".2"/>` + stroke('M72 57 L78 44', hairD, 1.6, ' opacity=".5"');
+      }else if(sid === 's_fluffwolf'){
+        hsx.inn = `<polygon points="68,28 92,12 110,10 86,28" fill="#fff" opacity=".2"/><polygon points="124,22 142,36 148,54 134,40" fill="#fff" opacity=".12"/>`;
+      }else if(sid === 's_crownbraid'){
+        const arc = 'M57 72A43 41 0 0 1 143 72';
+        let lk = ''; for(let i = 0; i < 15; i++){   // overlapping chevron links along the arc, each turned to follow it
+          const a = Math.PI + (i + .5) / 15 * Math.PI, x = 100 + 43 * Math.cos(a), y = 72 + 41 * Math.sin(a), co = Math.cos(a), si = Math.sin(a);
+          const pts = [[-6.5, -3], [0, 1], [6.5, -3], [6.5, 2], [0, 6], [-6.5, 2]].map(q => (x + q[0] * co - q[1] * si).toFixed(1) + ',' + (y + q[0] * si + q[1] * co).toFixed(1)).join(' ');
+          lk += `<polygon points="${pts}" fill="${i % 2 ? dark(hair, .1) : light(hair, .08)}" stroke="${hairD}" stroke-width="1.3" stroke-opacity=".85"/>`;
+        }
+        hsx.inn = `<polygon points="64,46 84,32 112,28 92,38 72,50" fill="#fff" opacity=".22"/>`;
+        hsx.over = `<path d="${arc}" fill="none" stroke="${INK}" stroke-width="16.5"/><path d="${arc}" fill="none" stroke="${hairD}" stroke-width="13.5"/>` + lk + `<path d="${arc}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".2" transform="translate(0 -3.4)"/>`;
+      }else if(sid === 's_hiponytail'){
+        hsx.inn = `<polygon points="62,46 80,32 108,27 90,38 72,50" fill="#fff" opacity=".3"/><polygon points="116,30 134,38 142,52 128,44" fill="#fff" opacity=".16"/>` + stroke('M70 54Q86 40 112 34M96 46Q118 38 138 52', hairL, 1.2, ' opacity=".5"');
+        hsx.over = P('104,30 122,26 124,38 106,42', '#e0b13e', {wash:true, sw:3}) + `<polygon points="108,32 120,29 121,33 109,36" fill="#fff1b0" opacity=".8"/>`;
+      }else if(sid === 's_frohawk'){
+        let dt = ''; for(let y = 48, r = 0; y < 78; y += 4, r++) for(let x = 60 + (r % 2) * 2; x < 74; x += 4) dt += `M${x} ${y}h1.4v1.4h-1.4zM${200 - x - 1.4} ${y}h1.4v1.4h-1.4z`;
+        hsx.pre = `<polygon points="58,78 57,52 66,43 75,46 75,68 66,80" fill="${hair}" opacity=".3"/><polygon points="142,78 143,52 134,43 125,46 125,68 134,80" fill="${hair}" opacity=".3"/><path d="${dt}" fill="${hairD}" opacity=".7"/>`;
+      }else if(sid === 's_crystallocs'){
+        hsx.back = LOCS_BACK.map((r, i) => crystal(r[2], r[3] + 1, .9, i)).join('');
+        hsx.body = LOCS_FRONT.map((r, i) => crystal(r[2], r[3] + 1, 1, i + 1)).join('');
+        hsx.over = [0, 1, 2, 3, 5, 7].map((q, i) => { const r = LOCS_TOP[q]; return crystal(r[2], r[3] + 1, .55, i); }).join('');
+      }else if(sid === 's_embermane'){
+        const g1 = `em${c.id}`;
+        hsx.back = `<defs><linearGradient id="${g1}" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="218"><stop offset="0" stop-color="#ff5a00" stop-opacity="0"/><stop offset=".5" stop-color="#ff6a10" stop-opacity=".55"/><stop offset="1" stop-color="#ffd16a" stop-opacity=".98"/></linearGradient><clipPath id="${g1}c"><polygon points="${HAIR.s_embermane.B[0]}"/></clipPath></defs>` +
+          `<g clip-path="url(#${g1}c)"><rect${hsc('fx-shim', 0)} x="0" y="120" width="200" height="100" fill="url(#${g1})"/></g>`;
+        hsx.inn = `<defs><linearGradient id="${g1}f" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="78"><stop offset="0" stop-color="#ff6a10" stop-opacity="0"/><stop offset="1" stop-color="#ffd16a" stop-opacity=".95"/></linearGradient></defs><rect x="40" y="48" width="120" height="44" fill="url(#${g1}f)"/>`;
+        hsx.over = [[56, 40, 0], [146, 34, 1.1], [42, 96, 1.9], [160, 112, 2.5], [72, 16, .6]].map(v => `<rect${hsc('fx-rise', v[2])} x="${v[0]}" y="${v[1]}" width="2.6" height="2.6" fill="${v[2] > 1.5 ? '#ffe08a' : '#ff7a1a'}"/>`).join('');
+      }else if(sid === 's_zerog'){
+        const wisp = (rx, ry, tx, ty, w, bend, d) => `<g${hsc('fx-float', d)}>` + P(ptsStr(leaf(rx, ry, tx, ty, w, bend)), hair, {wash:true, sw:2.6}) + `</g>`;
+        hsx.back = wisp(36, 86, 10, 66, 8, -3, 0) + wisp(164, 86, 190, 66, 8, 3, 1.3) + wisp(30, 134, 8, 164, 8, 3, 2.1) + wisp(170, 136, 192, 166, 8, -3, .7) +
+          [[32, 72, .2], [170, 66, 1.4], [20, 100, 2.2], [184, 98, .9]].map(v => `<g${hsc('fx-shim', v[2])}>${star4(v[0], v[1], 3.4, '#e8fbff')}</g>`).join('');
+        hsx.inn = `<polygon points="70,30 94,14 116,12 92,28" fill="#fff" opacity=".22"/>`;
+      }else if(sid === 's_twintails'){
+        const TL = '72,30 60,34 46,52 36,84 31,122 30,164 34,206 40,236 48,216 54,240 60,208 66,226 66,176 62,134 58,100 62,66 76,44', gid = `tw${c.id}`;
+        const tail = pts => P(pts, hair, {wash:true, inner: strandSvg('straight', hair, true) + `<rect x="0" y="150" width="200" height="100" fill="url(#${gid})"/>`});
+        hsx.body = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="240"><stop offset="0" stop-color="#9a7bff" stop-opacity="0"/><stop offset="1" stop-color="#c9a2ff" stop-opacity=".75"/></linearGradient></defs>` +
+          tail(TL) + tail(mirrorPts(TL)) + P('44,56 64,52 66,62 46,66', '#e0b13e', {wash:true, sw:3}) + P('156,56 136,52 134,62 154,66', '#e0b13e', {wash:true, sw:3}) +
+          [[40, 100, 0], [46, 150, .8], [36, 196, 1.6], [160, 100, .4], [154, 150, 1.2], [164, 196, 2]].map(v => `<g${hsc('fx-shim', v[2])}>${star4(v[0], v[1], 4.2, '#fff6c8')}</g>`).join('');
+        hsx.over = [[58, 54], [142, 54]].map((v, i) => `<g${hsc('fx-shim', i * .9)}>` + P(`${v[0]},${v[1] - 8} ${v[0] + 2.4},${v[1] - 2.6} ${v[0] + 8},${v[1] - 2} ${v[0] + 3.6},${v[1] + 1.8} ${v[0] + 5},${v[1] + 7.6} ${v[0]},${v[1] + 4.4} ${v[0] - 5},${v[1] + 7.6} ${v[0] - 3.6},${v[1] + 1.8} ${v[0] - 8},${v[1] - 2} ${v[0] - 2.4},${v[1] - 2.6}`, '#ffd25a', {sw:1.8}) + `</g>`).join('');
+      }
+    }
     const T = '34,242 38,184 58,160 86,150 114,150 142,160 162,184 166,242';   // shoulders and torso silhouette
     /* body fit: torso width profile (shape + build), shoulder slope and neck width. WF() warps any outfit/neck-gear point string so clothes follow the body. */
     const SH = SHAPES[cfg.bodyShape] || SHAPES.mstd, BD = BUILDS[cfg.build] || BUILDS.toned;
@@ -7319,7 +7416,8 @@ function renderCharacter(config, container, opts){
 
     /* 3 hair behind the head and shoulders */
     if(!bald && H.B) L('hair-back', H.B.map(pts => P(morph(pts, hType), hair, {wash:true, round:hType === 'curly', inner:strandSvg(hType === 'straight' ? 'straight' : hType, hair, true)})).join(''));
-    if(cfg.hairStyle === 'locs') L('hair-back', ropesSvg(P, LOCS_BACK, hair, 5));
+    if(!bald && hsx.back && !LOC_STYLES.has(cfg.hairStyle)) L('hair-back-fx', hsx.back);
+    if(LOC_STYLES.has(cfg.hairStyle)) L('hair-back', ropesSvg(P, LOCS_BACK, hair, 5) + hsx.back);
     if(!hat && cfg.hairStyle === 'buns') L('hair-bun', P('60,24 66,10 80,10 86,24 80,38 66,38', hair, {wash:true}) + P('114,24 120,10 134,10 140,24 134,38 120,38', hair, {wash:true}));
 
     /* 4 hood behind the neck, neck */
@@ -8017,6 +8115,7 @@ function renderCharacter(config, container, opts){
         if(cfg.outfit === 's_plumexp') return P(M('28,196 32,166 62,150 88,164 84,182 60,190 40,208'), '#4a2a56', {wash:true, sw:3.5}) + stroke(MS('M30 198 L40 208 L60 190 L84 182'), '#cfc3a8', 1.6, ' opacity=".9"') + P(M('50,166 64,158 70,164 56,172'), '#8a58a0', {sw:0, op:.6});   // mantle drape over each upper arm
         if(cfg.outfit === 's_expedition') return P(M('32,192 38,164 64,152 82,164 70,186 44,198'), '#2c4454', {wash:true, sw:3.5}) + `<g${fxa ? ' class="fx-seam"' : ''}>` + stroke(MS('M38 170 L64 156 L80 164'), '#38e0ff', 4, ' opacity=".28"') + stroke(MS('M38 170 L64 156 L80 164'), '#b8f6ff', 1.4) + `</g>`;   // raised yoke plate with glowing piping
         if(cfg.outfit === 's_warden') return P(M('22,204 28,164 62,146 90,162 86,182 56,190 32,212'), '#5a44a0', {wash:true, sw:3.5}) + P(M('34,178 56,160 84,164 80,178 54,184'), '#3a2a66', {wash:true, sw:3}) + stroke(MS('M26 202 L32 212 L56 190 L86 182 M34 178 L56 160 L84 164'), '#e6b84c', 1.8) + `<g${fxa ? ' class="fx-seam"' : ''}>` + stroke(MS('M60 152 L40 190'), '#ff6ad5', 1.6) + `</g>`;   // two-tier gilded mantle
+        if(cfg.bodyShape === 's_heroic') return P(M('26,192 32,164 62,150 84,164 68,190 36,200'), '#7c879b', {wash:true}) + P(M('40,172 54,164 62,166 48,178'), '#dfe6f3', {sw:0, op:.55}) + stroke(MS('M30 195 L38 201 L68 191 L84 165'), '#e0b13e', 2) + P(M('44,184 50,184 50,190 44,190'), '#e0b13e', {sw:1.6});   // heroic frame: gilded steel pauldron caps
         return '';
       };
       L('shoulder-gear', `<g transform="translate(${(-ax).toFixed(1)} ${ay.toFixed(1)})">${shoulder(false)}</g>` + (fl ? '' : `<g transform="translate(${ax.toFixed(1)} ${ay.toFixed(1)})">${shoulder(true)}</g>`));
@@ -8182,7 +8281,8 @@ function renderCharacter(config, container, opts){
     }
 
     /* 6b locs drape over the shoulders in front of the body (a hat never covers them) */
-    if(cfg.hairStyle === 'locs') L('hair-locs-front', ropesSvg(P, LOCS_FRONT, hair, 11));
+    if(LOC_STYLES.has(cfg.hairStyle)) L('hair-locs-front', ropesSvg(P, LOCS_FRONT, hair, 11) + hsx.body);
+    else if(hsx.body) L('hair-body', hsx.body);   // shop tails fall in front of the shoulders, behind the face
 
     /* 6c braid hangs over the shoulder in front of the body */
     if(cfg.hairStyle === 'braid'){
@@ -8210,7 +8310,7 @@ function renderCharacter(config, container, opts){
     const fitT = ` transform="translate(100 0) scale(${kw.toFixed(3)} 1) translate(-100 0)"`;
     L('ears', P(`${60 - ex},84 ${48 - ex},90 ${52 - ex},102 ${61 - ex},104`, skin, {wash:true}) + P(`${140 + ex},84 ${152 + ex},90 ${148 + ex},102 ${139 + ex},104`, skin, {wash:true}));
     // masculine head shapes get hard jaw planes, a boxed chin or a shadowed brow ridge in the same angular cel shading
-    const jawInner = ['blocky', 'chin', 'heavy'].includes(cfg.headShape) ?
+    const jawInner = ['blocky', 'chin', 'heavy', 's_chisel'].includes(cfg.headShape) ?
       `<polygon points="52,102 78,122 100,128 122,122 148,102 148,146 52,146" fill="${skinD}" opacity=".16"/><polygon points="58,112 72,124 76,136 58,132" fill="${skinD}" opacity=".22"/><polygon points="142,112 128,124 124,136 142,132" fill="${skinD}" opacity=".22"/>` +
       (cfg.headShape === 'chin' ? `<polygon points="82,126 118,126 118,142 82,142" fill="${skinD}" opacity=".26"/><polygon points="88,130 94,130 92,138 88,138" fill="${light(skin, .35)}" opacity=".4"/>` : '') +
       (cfg.headShape === 'heavy' ? `<polygon points="60,66 100,62 140,66 140,74 100,70 60,74" fill="${light(skin, .3)}" opacity=".35"/><polygon points="60,74 100,70 140,74 140,84 100,80 60,84" fill="${skinD}" opacity=".34"/>` : '') : '';
@@ -8372,10 +8472,10 @@ function renderCharacter(config, container, opts){
     if(!bald){
       const hcid = `hc${c.id}`, hatClipY = ['bandana', 's_crimsonband', 's_circlet', 's_diadem', 's_mustardcap'].includes(cfg.headgear) ? 0 : 58 - (cfg.headgear === 'helm' ? 3 : 7), hatClip = hat ? `<clipPath id="${hcid}"><polygon points="0,${hatClipY} 200,${hatClipY} 200,260 0,260"/></clipPath>` : '', hcAttr = hat ? ` clip-path="url(#${hcid})"` : '';   // under a hat only the crown above the brim line is trimmed
       const locks = LOCKS[cfg.hairStyle] ? lockSvg(LOCKS[cfg.hairStyle], hType, hair) : '';
-      let h = cfg.hairStyle === 'locs' ? P(frontPts, hair, {wash:true, inner:`<polygon points="50,36 150,36 150,84 50,84" fill="#0d0705" opacity=".2"/>`}) + ropesSvg(P, LOCS_TOP, hair, 21)
-        : P(frontPts, hair, {wash:true, round:hType === 'curly', inner: locks + strandSvg(texKind, hair, false)});
+      let h = LOC_STYLES.has(cfg.hairStyle) ? P(frontPts, hair, {wash:true, inner:`<polygon points="50,36 150,36 150,84 50,84" fill="#0d0705" opacity=".2"/>`}) + ropesSvg(P, LOCS_TOP, hair, 21)
+        : P(frontPts, hair, {wash:true, round:hType === 'curly', inner: locks + strandSvg(texKind, hair, false) + hsx.inn});
       if(cfg.hairStyle === 'mohawk' && !hat) h = `<polygon points="62,64 64,46 100,38 136,46 138,64 128,52 100,46 72,52" fill="${hair}" opacity=".4"/>` + h;
-      L('hair-front', hatClip + `<g${hcAttr}>${h}</g>`);
+      L('hair-front', hatClip + `<g${hcAttr}>${hsx.pre}${h}${hsx.over}</g>`);
       // tapered locks that frame the face, mirrored left and right; they follow the hair type too
       if(FRAME.has(cfg.hairStyle)){
         const left = morph(FRAMES[cfg.hairStyle] || '64,56 54,78 56,100 65,122 68,94 70,70', hType);
@@ -8384,7 +8484,7 @@ function renderCharacter(config, container, opts){
     }else{
       L('scalp', P('74,50 96,46 88,54', '#ffffff', {sw:0, op:.25}));
     }
-    if(hat && !bald && !FRAME.has(cfg.hairStyle) && cfg.hairStyle !== 'locs') L('hair-tufts', P('58,64 52,86 63,80 64,66', hair, {wash:true, sw:3}) + P('142,64 148,86 137,80 136,66', hair, {wash:true, sw:3}));
+    if(hat && !bald && !FRAME.has(cfg.hairStyle) && !NO_TUFTS.has(cfg.hairStyle)) L('hair-tufts', P('58,64 52,86 63,80 64,66', hair, {wash:true, sw:3}) + P('142,64 148,86 137,80 136,66', hair, {wash:true, sw:3}));
 
     /* 9a top knot: a sculpted bun perched on the crown, bound with a hair tie */
     if(!hat && cfg.hairStyle === 'bun'){
@@ -8985,7 +9085,7 @@ function showTab(tabId){
         if(skey === 'outfit' && window.MineLegendaryBurst && window.MineLegendaryBurst.themeFor(opt.id)) b.insertAdjacentHTML('beforeend', '<i class="cz-ua" title="Unique combo burst animation">' + SPARK_SV + 'Combo burst</i>');
       }
       b.addEventListener('click', () => czTap(skey, opt));
-      const ref = {key:skey, id:opt.id, btn:b, thumb, img, view:s.view};
+      const ref = {key:skey, id:opt.id, btn:b, thumb, img, view:(skey === 'hairStyle' && opt.shop) ? 'hair' : s.view};   // Shop hairstyles are long or wide: use the wide crop
       ui.refs.push(ref);
       ref.on = czOn(ref); b.classList.toggle('on', ref.on); b.setAttribute('aria-checked', ref.on ? 'true' : 'false');   // a late-landing card is born with the right mark
       if(thumb && ui.io){ b.__r = ref; ui.io.observe(b); } else if(thumb) czQueue(ref);
@@ -11213,6 +11313,8 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .cl-fcard{width:min(640px,100%);margin-inline:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
 .cl-pg.cl-f{display:block;width:min(640px,100%)}
 .cl-fh{display:flex;align-items:center;gap:14px}.cl-fh small{display:block;margin-top:4px;font-size:.7rem;letter-spacing:.14em;color:#a6977a}
+.cl-err{display:none;margin:10px 0 0;padding:8px 10px;font-size:.74rem;line-height:1.4;color:#ffb4a8;background:rgba(168,35,43,.18);border:1px solid #a8232b;border-radius:8px}.cl-err.on{display:block}
+.cl-rcol{min-width:0;display:flex;flex-direction:column;gap:12px}.cl-legend{border:1px solid var(--th);border-radius:10px;padding:8px 12px;font-size:.72rem;color:#d8c9a4}.cl-legend summary{cursor:pointer;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.66rem}.cl-legend ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.cl-legend li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;line-height:1.4}
 .cl-fr{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;align-items:center}
 .cl-fr>div{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cl-fr .pf-in{flex:1 1 180px}.cl-fr textarea.pf-in{padding:8px 10px;resize:none;min-height:70px;line-height:1.4}
@@ -11266,7 +11368,7 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .cl-stats small{display:block;font-size:.5rem;letter-spacing:.2em;color:#8d8068}.cl-stats b{display:block;font-family:var(--td);font-size:1rem;color:#ffe3a6}.cl-stats em{display:block;font-style:normal;font-size:.6rem;color:#a6977a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-rb{flex:none;min-width:34px;padding:2px 4px;text-align:center;font-size:.55rem;font-weight:700;letter-spacing:.1em;color:#d8c9a4;border:1px solid var(--th);border-radius:2px}
 .cl-rb.r4{color:#1a1208;background:#e9c46a;border-color:#e9c46a}.cl-rb.r3{color:#e9c46a;border-color:#e9c46a}.cl-rb.r2{color:#d5dbe6;border-color:#d5dbe6}
-.cl-form{display:flex;flex-direction:column;gap:8px}.cl-pills{margin:2px 0}
+.cl-form{display:flex;flex-direction:column;gap:8px}.cl-pills{margin:2px 0}.cl-hint{margin:5px 0 0;font-size:.72rem;line-height:1.3;color:#b79a68;opacity:.85}
 .pf-in:focus{outline:none;border-color:var(--tg)}
 .pf-addr{display:flex;gap:8px}.pf-addr button{flex:none;min-height:40px;padding:0 14px;font-size:.7rem;letter-spacing:.1em;color:#1a1208;background:linear-gradient(180deg,#f2d28b,#c8922e);border:0}.pf-addr button:disabled{opacity:.45}
 .pf-empty{padding:18px 4px;text-align:center}
@@ -11745,6 +11847,7 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .cs-rf{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 0 6px;padding:2px 1px 4px;-webkit-overflow-scrolling:touch}
 .cs-rf::-webkit-scrollbar{display:none}
 .cs-rf button{flex:none;padding:6px 11px;background:rgba(255,255,255,.035);color:var(--rt,#cdbb95);border:1px solid color-mix(in srgb,var(--rc,#d6aa60) 55%,transparent);border-radius:999px;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.cs-sf{margin-top:-1px}.cs-sf button{padding:5px 10px;font-size:.62rem}
 .cs-rf button.on{background:color-mix(in srgb,var(--rc,#d6aa60) 24%,transparent);color:#fff6dc;border-color:var(--rc,#d6aa60);box-shadow:0 0 0 1px var(--rc,#d6aa60)}
 .cs-rh{display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:0 2px 3px;border-bottom:1px solid color-mix(in srgb,var(--rc,#d6aa60) 45%,transparent);color:var(--rt,#cdbb95);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
 .cs-rh:first-child{margin-top:2px}
@@ -11802,6 +11905,8 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .fx-rise{animation:fxRise 2.8s linear infinite}
 .fx-halo{transform-box:fill-box;transform-origin:50% 50%;animation:fxHalo 3.4s ease-in-out infinite}
 .fx-flame{transform-box:fill-box;transform-origin:50% 0;animation:fxFlame .32s ease-in-out infinite alternate}
+.fx-float{transform-box:fill-box;transform-origin:50% 50%;animation:fxFloat 4.4s ease-in-out infinite}
+@keyframes fxFloat{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(1.6px,-4.5px) rotate(3deg)}}
 @keyframes fxPulse{0%,100%{opacity:.62}50%{opacity:1}}
 @keyframes fxEq{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.15)}}
 @keyframes fxRip{0%{transform:scale(.86);opacity:.75}100%{transform:scale(1.22);opacity:0}}
@@ -11811,7 +11916,7 @@ button.pf-mt.on{border-color:var(--tg);background:rgba(233,196,106,.12)}
 .mpip{position:fixed;left:0;top:0;z-index:99999;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;opacity:0;animation:mpipUp 1.5s ease-out forwards;will-change:transform,opacity}
 .mpip svg{display:block;width:100%;height:100%}
 @keyframes mpipUp{0%{opacity:0;transform:translate(var(--x0),var(--y0)) scale(.5)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--x1),var(--y1)) scale(1.05)}}
-@media (prefers-reduced-motion:reduce){.fx-seam,.fx-glow,.fx-shim,.fx-eq,.fx-ripple,.fx-rise,.fx-halo,.fx-flame{animation:none}.fx-rise{opacity:.8}.mpip{display:none}}
+@media (prefers-reduced-motion:reduce){.fx-seam,.fx-glow,.fx-shim,.fx-eq,.fx-ripple,.fx-rise,.fx-halo,.fx-flame,.fx-float{animation:none}.fx-rise{opacity:.8}.mpip{display:none}}
 .cs-mn .cs-ua{margin:0 0 0 8px;align-self:center}
 @keyframes uaPulse{0%,100%{opacity:.82}50%{opacity:1}}
 #cs-modal .cs-pvb{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:#2a1708;background:linear-gradient(100deg,#ffeb9a,#ffb52e);border-color:#fff3b8;font-weight:800}
@@ -12546,12 +12651,12 @@ const COSMETIC_SETS = [
   {id: 'oc', name: 'Obsidian Silk Chokha', countryTag: 'GE', rarity: 'Legendary', bundle: OUTFIT_PRICING.oc.glimmers, pieces: ['oc_top', 'oc_acc']},
   // standalone (solo) groups: sold one piece at a time, never part of an Outfit
   {id: 'bsr', name: 'Everyday Basics', rarity: 'Rare', solo: true, bundle: 0, pieces: ['sa_cobalthood', 'sa_plumexp', 'sa_crimsonvisor', 'sa_circlet', 'sa_lantern', 'sa_layerchain']},
-  {id: 'ftc', name: 'Face Features', rarity: 'Common', solo: true, bundle: 0, pieces: ['ft_dimples', 'ft_blush', 'ft_cheekpaint', 'ft_pickscar', 'ft_notch']},
-  {id: 'ftu', name: 'Face Features', rarity: 'Uncommon', solo: true, bundle: 0, pieces: ['ft_beauty', 'ft_sleek', 'ft_battlescar', 'ft_runes', 'ft_lashflare', 'ft_feather', 'ft_vinyl', 'ft_tuning', 'ft_contour_m', 'ft_contour_f', 'ft_contour_a']},
-{id: 'ftr', name: 'Face Features', rarity: 'Rare', solo: true, bundle: 0, pieces: ['ft_wing', 'ft_goldfreck', 'ft_sculpt', 'ft_constel', 'ft_irisglow', 'ft_synth', 'ft_cavern']},
-{id: 'fte', name: 'Face Features', rarity: 'Epic', solo: true, bundle: 0, pieces: ['ft_brass', 'ft_prism', 'ft_magma']},
-{id: 'ftm', name: 'Face Features', rarity: 'Mythic', solo: true, bundle: 0, pieces: ['ft_aether', 'ft_encore']},
-{id: 'ftl', name: 'Face Features', rarity: 'Legendary', solo: true, bundle: 0, pieces: ['ft_void']},
+  {id: 'ftc', name: 'Face Features', rarity: 'Common', solo: true, bundle: 0, pieces: ['ft_dimples', 'ft_blush', 'ft_cheekpaint', 'ft_pickscar', 'ft_notch', 'hd_chubby']},
+  {id: 'ftu', name: 'Face Features', rarity: 'Uncommon', solo: true, bundle: 0, pieces: ['ft_beauty', 'ft_sleek', 'ft_battlescar', 'ft_runes', 'ft_lashflare', 'ft_feather', 'ft_vinyl', 'ft_tuning', 'ft_contour_m', 'ft_contour_f', 'ft_contour_a', 'hr_undercut', 'hr_fluffwolf', 'bd_compact', 'hd_softoval', 'hd_sharp']},
+{id: 'ftr', name: 'Face Features', rarity: 'Rare', solo: true, bundle: 0, pieces: ['ft_wing', 'ft_goldfreck', 'ft_sculpt', 'ft_constel', 'ft_irisglow', 'ft_synth', 'ft_cavern', 'hr_crownbraid', 'hr_hiponytail', 'hr_frohawk', 'bd_athletic', 'bd_lean', 'hd_chisel', 'hd_heart']},
+{id: 'fte', name: 'Face Features', rarity: 'Epic', solo: true, bundle: 0, pieces: ['ft_brass', 'ft_prism', 'ft_magma', 'hr_crystallocs', 'hr_embermane', 'bd_mystic', 'bd_heroic', 'hd_regal']},
+{id: 'ftm', name: 'Face Features', rarity: 'Mythic', solo: true, bundle: 0, pieces: ['ft_aether', 'ft_encore', 'hr_zerog']},
+{id: 'ftl', name: 'Face Features', rarity: 'Legendary', solo: true, bundle: 0, pieces: ['ft_void', 'hr_twintails']},
 {id: 'bse', name: 'Expedition Gear', rarity: 'Epic', solo: true, bundle: 0, pieces: ['sa_expedcoat', 'sa_diadem', 'sa_drillpack', 'sa_jetpack']},
 {id: 'bsm', name: 'Aether Regalia', rarity: 'Mythic', solo: true, bundle: 0, pieces: ['sa_aetherwarden', 'sa_cape']}
 ];
@@ -12682,6 +12787,27 @@ ft_prism: {set: 'fte', kind: 'feat', price: 440, name: 'Prismatic Rim', note: 'S
 ft_magma: {set: 'fte', kind: 'feat', price: 480, name: 'Magma Embers', note: 'Glowing cracks, rising embers', view: 'head', fx: 'epic', apply: {facialDetail: 's_magma'}},
 ft_aether: {set: 'ftm', kind: 'feat', price: 660, name: 'Aether Ripple', note: 'Rippling rings and forehead glyph', view: 'head', fx: 'epic', apply: {facialDetail: 's_aether'}},
 ft_encore: {set: 'ftm', kind: 'feat', price: 720, name: 'Encore Spotlight', note: 'Stage spotlight and sparkles. Fanfare on equip', view: 'head', fx: 'music', apply: {facialDetail: 's_encore'}},
+// ---- Shop Hair, Body Types and Head Shapes (Features tab). sub = Features sub-category; apply sets the character-config key, which the Avatar lists once owned ----
+hr_undercut: {set: 'ftu', kind: 'feat', sub: 'hair', price: 140, name: 'Spiked Undercut', note: 'Sharp spiked crown over faded sides', view: 'hair', apply: {hairStyle: 's_undercut'}},
+hr_fluffwolf: {set: 'ftu', kind: 'feat', sub: 'hair', price: 160, name: 'Fluffy Wolf Cut', note: 'Layered, shaggy and full of volume', view: 'hair', apply: {hairStyle: 's_fluffwolf'}},
+hr_crownbraid: {set: 'ftr', kind: 'feat', sub: 'hair', price: 240, name: 'Braided Crown', note: 'A plaited braid circling the crown', view: 'hair', apply: {hairStyle: 's_crownbraid'}},
+hr_hiponytail: {set: 'ftr', kind: 'feat', sub: 'hair', price: 220, name: 'Sleek High Ponytail', note: 'Slicked back, gold-tied, long swing', view: 'hair', apply: {hairStyle: 's_hiponytail'}},
+hr_frohawk: {set: 'ftr', kind: 'feat', sub: 'hair', price: 260, name: 'Curly Fro Hawk', note: 'A tall curly ridge with faded sides', view: 'hair', apply: {hairStyle: 's_frohawk'}},
+hr_crystallocs: {set: 'fte', kind: 'feat', sub: 'hair', price: 460, name: 'Crystal-Tipped Dreadlocks', note: 'Long locs ending in glowing gems', view: 'hair', apply: {hairStyle: 's_crystallocs'}},
+hr_embermane: {set: 'fte', kind: 'feat', sub: 'hair', price: 520, name: 'Ember-Tipped Mane', note: 'Long mane glowing to flame at the ends', view: 'hair', apply: {hairStyle: 's_embermane'}},
+hr_zerog: {set: 'ftm', kind: 'feat', sub: 'hair', price: 700, name: 'Floating Zero-G Waves', note: 'Weightless waves drifting with star motes', view: 'hair', apply: {hairStyle: 's_zerog'}},
+hr_twintails: {set: 'ftl', kind: 'feat', sub: 'hair', price: 1150, name: 'Starlight Twin Tails', note: 'Gold-tied tails sparkling to violet tips', view: 'hair', apply: {hairStyle: 's_twintails'}},
+bd_compact: {set: 'ftu', kind: 'feat', sub: 'body', price: 150, name: 'Compact / Sturdy', note: 'Narrow shoulders, straight and sturdy waist', view: 'bust', apply: {bodyShape: 's_compact'}},
+bd_athletic: {set: 'ftr', kind: 'feat', sub: 'body', price: 230, name: 'Athletic / Broad', note: 'Wide shoulders, strong V taper', view: 'bust', apply: {bodyShape: 's_athletic'}},
+bd_lean: {set: 'ftr', kind: 'feat', sub: 'body', price: 220, name: 'Lean / Tall', note: 'Slim frame, narrow torso, long limbs', view: 'bust', apply: {bodyShape: 's_lean'}},
+bd_mystic: {set: 'fte', kind: 'feat', sub: 'body', price: 420, name: 'Mystic / Slender', note: 'Sloped shoulders, delicate silhouette', view: 'bust', apply: {bodyShape: 's_mystic'}},
+bd_heroic: {set: 'fte', kind: 'feat', sub: 'body', price: 480, name: 'Heroic / Armored Frame', note: 'Squared shoulders with gilded pauldrons', view: 'bust', apply: {bodyShape: 's_heroic'}},
+hd_chubby: {set: 'ftc', kind: 'feat', sub: 'head', price: 90, name: 'Rounded / Chubby', note: 'Full cheeks and a soft round jaw', view: 'head', apply: {headShape: 's_chubby'}},
+hd_softoval: {set: 'ftu', kind: 'feat', sub: 'head', price: 120, name: 'Soft Oval', note: 'Gentle cheeks, narrow rounded chin', view: 'head', apply: {headShape: 's_softoval'}},
+hd_sharp: {set: 'ftu', kind: 'feat', sub: 'head', price: 140, name: 'Sharp / Sculpted', note: 'High cheekbones, tapered chin', view: 'head', apply: {headShape: 's_sharp'}},
+hd_chisel: {set: 'ftr', kind: 'feat', sub: 'head', price: 200, name: 'Square / Chiselled', note: 'Flat jaw planes and a strong chin', view: 'head', apply: {headShape: 's_chisel'}},
+hd_heart: {set: 'ftr', kind: 'feat', sub: 'head', price: 210, name: 'Heart-Shaped', note: 'Wide brow narrowing to a point', view: 'head', apply: {headShape: 's_heart'}},
+hd_regal: {set: 'fte', kind: 'feat', sub: 'head', price: 400, name: 'Long / Regal', note: 'Tall, elegant face and jawline', view: 'head', apply: {headShape: 's_regal'}},
 ft_void: {set: 'ftl', kind: 'feat', price: 1100, name: 'Void Halo', note: 'Pulsing dark halo above the head', view: 'head', fx: 'epic', apply: {facialDetail: 's_void'}},
   oc_acc: {set: 'oc', kind: 'acc', price: 600, name: 'Turquoise Heirloom Brooch', note: 'Blue silk head-wrap, gold bloom brooch, silk trim', view: 'portrait', apply: {headgear: 's_chikhti', earrings: 's_heirloom', neckgear: 's_silkscarf'}}
 };
@@ -13963,7 +14089,7 @@ function ulEquip(ids){
     CHR.updateConfig(cfg); toast('Equipped'); chime(659, 2); try{ renderLoadoutUI(); }catch(_){} saveLook();
   }catch(_){}
 }
-function ulCosFor(ids, name){ const p = COSMETIC_PIECES[ids[0]], set = p && SET_OF[p.set]; unlockReveal({type: 'cos', ids, name, rarity: set ? set.rarity : 'Common', noun: ids.length > 1 ? 'Outfit' : ({top: 'Top', hat: 'Accessory', acc: 'Accessory', feat: 'Feature'}[p && p.kind] || 'Item')}); }
+function ulCosFor(ids, name){ const p = COSMETIC_PIECES[ids[0]], set = p && SET_OF[p.set]; unlockReveal({type: 'cos', ids, name, rarity: set ? set.rarity : 'Common', noun: ids.length > 1 ? 'Outfit' : itemNoun(p)}); }
 function ulMaxRank(id){ const t = TAL(id); if(t) unlockReveal({type: 'tal', rank: 1, max: 1, lvl: MAX_LVL, name: t.name, icon: t.icon, stars: t.stars}); }
 function openBox(kind, free, resume){
   kind = BOX_ALIAS[kind] || 'crate';
@@ -14086,7 +14212,7 @@ function openBox(kind, free, resume){
     if(r.type === 'talent' || r.type === 'cosmetic'){   // full-screen unlock reveal above the chest; closing it returns here
       if(layer){ layer.remove(); layer = null; }
       if(r.type === 'talent') unlockReveal({type: 'tal', name: r.name, icon: TAL(r.id).icon, stars: r.stars || 1});
-      else unlockReveal({type: 'cos', ids: [r.id], name: r.name, rarity: r.rarity, noun: ({top: 'Top', hat: 'Accessory', acc: 'Accessory', feat: 'Feature'})[COSMETIC_PIECES[r.id].kind] || 'Item'});
+      else unlockReveal({type: 'cos', ids: [r.id], name: r.name, rarity: r.rarity, noun: itemNoun(COSMETIC_PIECES[r.id])});
       return;
     }
     const v = look(r);
@@ -14235,6 +14361,12 @@ const RAR_ORDER = ['Common', 'Uncommon', 'Rare', 'Epic', 'Mythic', 'Legendary'],
 const rarHead = r => `<div class="cs-rh" style="--rc:${RAR_COL[r]};--rt:${RAR_TXT[r]}">${MK.pip(r)}<span>${r}</span></div>`;
 const rarPills = cur => '<div class="cs-rf" role="radiogroup" aria-label="Filter by rarity">' + ['All'].concat(RAR_ORDER).map(r => `<button type="button" role="radio" class="${cur === r ? 'on' : ''}" aria-checked="${cur === r}" data-cs="rfilt" data-id="${r}" style="${r === 'All' ? '' : `--rc:${RAR_COL[r]};--rt:${RAR_TXT[r]}`}">${r}</button>`).join('') + '</div>';
 const csOwn = pid => S.ownedCosmetics.includes(pid), cap = t => t[0].toUpperCase() + t.slice(1);
+// Features sub-categories: every kind 'feat' piece belongs to one (explicit sub, else music / effect pieces are 'fx', the rest are face marks)
+const FEAT_SUBS = [['all', 'All'], ['face', 'Face'], ['hair', 'Hair'], ['body', 'Body'], ['head', 'Head'], ['fx', 'Effect & Music']];
+const featSub = p => p.sub || (p.fx ? 'fx' : 'face');
+const featLabel = p => { const k = featSub(p); return k === 'fx' ? (p.fx === 'music' ? 'Music' : 'Effect') : ({face: 'Face Feature', hair: 'Hair', body: 'Body Type', head: 'Head Shape'})[k] || 'Feature'; };
+const itemNoun = p => p && p.kind === 'feat' ? featLabel(p) : ({top: 'Top', hat: 'Accessory', acc: 'Accessory'})[p && p.kind] || 'Item';
+const subPills = cur => '<div class="cs-rf cs-sf" role="radiogroup" aria-label="Filter features by type">' + FEAT_SUBS.map(([k, n]) => `<button type="button" role="radio" class="${cur === k ? 'on' : ''}" aria-checked="${cur === k}" data-cs="sfilt" data-id="${k}">${n}</button>`).join('') + '</div>';
 const SPARK_SV = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg>';
 const csBurst = ids => { const L = window.MineLegendaryBurst; if(L) for(const id of ids){ const t = L.themeFor(COSMETIC_PIECES[id].apply.outfit); if(t) return t; } return null; };   // Legendary outfit with its own combo burst
 const UA_BADGE = '<em class="cs-ua">' + SPARK_SV + 'Unique animation</em>';
@@ -14291,13 +14423,21 @@ function featSfx(kind){
 function featFxPlay(id, host){ const f = FX_STYLE[id]; if(!f) return; featPips(host, id); featSfx(f.s); }
 const fxBadge = p => p && p.fx ? `<em class="cs-fxb ${p.fx === 'music' ? 'mus' : ''}">${p.fx === 'music' ? FX_NOTE : SPARK_SV}${p.fx === 'music' ? 'Music' : 'Effect'}</em>` : '';
 const csThumbCache = new Map();
-function csThumb(pid, el){   // memoized thumbnail: an unchanged piece is drawn once, then reused as markup on every re-render (tab switch, rarity filter)
-  const p = COSMETIC_PIECES[pid], feat = p.kind === 'feat', key = pid + '|' + CHR.config.chainStyle + '|' + (feat ? JSON.stringify(CHR.config) : '');
+// Which parts of the player's look a feature thumbnail really shows: an edit to anything else never redraws it
+const FACE_KEYS = ['skin', 'headShape', 'nose', 'eyes', 'eyeColor', 'lashes', 'brows', 'mouth', 'facialHair', 'facialHairColor', 'facialDetail'], HAIR_KEYS = ['hairStyle', 'hairType', 'hairColor'];
+const THUMB_KEYS = {face: FACE_KEYS.concat(HAIR_KEYS), fx: FACE_KEYS.concat(HAIR_KEYS), hair: FACE_KEYS.concat(HAIR_KEYS), head: FACE_KEYS, body: []};
+function csThumb(pid, el){   // memoized thumbnail: an unchanged piece is drawn once, then reused as markup on every re-render (tab switch, rarity / type filter)
+  const p = COSMETIC_PIECES[pid], feat = p.kind === 'feat', sub = feat ? featSub(p) : '', cfg = CHR.config;
+  const key = pid + '|' + cfg.chainStyle + '|' + (feat ? (THUMB_KEYS[sub] || []).map(k => cfg[k]).join(',') : '');
   let svg = csThumbCache.get(key);
   if(svg === undefined){
-    svg = feat ? CHR.renderCharacter(Object.assign({}, CHR.config, {headgear: 'none', eyewear: 'none', earrings: 'none', hairAcc: 'none'}, p.apply), null, {view: 'head', thumb: true})   // face features show on the player's own face
-      : CHR.renderCharacter(mannCfg([pid], 'classic'), null, {view: p.view || (p.kind === 'top' ? 'bust' : 'head'), thumb: true, mannequin: true});
-    if(csThumbCache.size > 200) csThumbCache.clear(); csThumbCache.set(key, svg);
+    if(sub === 'body') svg = CHR.renderCharacter(Object.assign(mannCfg([pid], 'classic'), {outfitColor: 'bone', outfitTrim: 'bone', outfitAccent: 'bone'}), null, {view: p.view || 'bust', thumb: true, mannequin: true});   // a faceless mannequin in a plain light tank: only the silhouette differs
+    else if(feat){   // hair, head and face features show on the player's own face (head shapes on a bare head, so the structure reads)
+      const over = Object.assign({}, MANN_BASE, {hairAcc: 'none'}, sub === 'head' ? {hairStyle: 'bald'} : null, p.apply);
+      svg = CHR.renderCharacter(Object.assign({}, cfg, over), null, {view: p.view || 'head', thumb: true});
+    }
+    else svg = CHR.renderCharacter(mannCfg([pid], 'classic'), null, {view: p.view || (p.kind === 'top' ? 'bust' : 'head'), thumb: true, mannequin: true});
+    if(csThumbCache.size > 240) csThumbCache.clear(); csThumbCache.set(key, svg);
   }
   el.innerHTML = svg;
 }
@@ -14309,7 +14449,7 @@ document.addEventListener('character:change', e => {   // Avatar flow: picking a
 function csCard(pid, o){
   const p = COSMETIC_PIECES[pid], st = SET_OF[p.set], own = csOwn(pid);
   return `<div class="cs-card rar-${st.rarity.toLowerCase()} ${own ? 'own' : ''}" role="button" tabindex="0" data-cs="open" data-id="${pid}" style="${rarVars(st)}"><div class="cs-thw"><div class="cs-th" data-th="${pid}"></div>${setMarks(st)}</div>` +
-    `<div class="cs-txt"><b>${p.name}</b><small>${st.name} · <span class="cs-rar">${st.rarity}</span></small><small>${p.note}</small>${p.kind === 'top' ? '<em class="cs-tag">Fit-adjustable</em>' : ''}${csBurst([pid]) ? UA_BADGE : ''}${fxBadge(p)}</div>` +
+    `<div class="cs-txt"><b>${p.name}</b><small>${p.kind === 'feat' ? featLabel(p) : st.name} · <span class="cs-rar">${st.rarity}</span></small><small>${p.note}</small>${p.kind === 'top' ? '<em class="cs-tag">Fit-adjustable</em>' : ''}${csBurst([pid]) ? UA_BADGE : ''}${fxBadge(p)}</div>` +
     `<div class="cs-act">${own ? '' : `<span class="cs-price">${glimSvg}${p.price}</span>`}</div>${own ? MK.own() : ''}</div>`;
 }
 function csSetCard(st, o){
@@ -14320,24 +14460,28 @@ function csSetCard(st, o){
     `<div class="cs-act">${own ? '' : `<span class="cs-price">${glimSvg}${cost}</span>` + (OUTFIT_PRICING[st.id] ? `<span class="cs-usd">${usdFmt(OUTFIT_PRICING[st.id].usd)}</span>` : '')}</div>${own ? MK.own() : ''}</div>`;
 }
 function csPaint(o){   // shop cards: every piece on a faceless mannequin
-  o.body.querySelectorAll('[data-th]').forEach(el => csThumb(el.dataset.th, el));   // memoized, see csThumb
+  // memoized (see csThumb) and time-sliced: the first screenful lands at once, the rest in small frame-budgeted batches so a long Features list never blocks a frame on a phone
+  if(o.paintRaf) cancelAnimationFrame(o.paintRaf); o.paintRaf = 0;
+  const th = [...o.body.querySelectorAll('[data-th]')]; let ti = 0;
+  const run = () => { o.paintRaf = 0; const t0 = performance.now(); while(ti < th.length){ const el = th[ti++]; if(el.isConnected){ try{ csThumb(el.dataset.th, el); }catch(_){} } if(ti > 8 && performance.now() - t0 > 7) break; } if(ti < th.length) o.paintRaf = requestAnimationFrame(run); };
+  run();
   o.body.querySelectorAll('[data-ths]').forEach(el => CHR.renderCharacter(mannCfg(SET_OF[el.dataset.ths].pieces, 'classic'), el, {view: 'portrait', thumb: true, mannequin: true}));
 }
 function renderWardrobe(o, rail){
   const prevScroll = o.body.querySelector('.mt-scroll'), keep = prevScroll && !o.resetScroll ? prevScroll.scrollTop : 0; o.resetScroll = false;
-  const ct = COS_TABS.some(t => t[0] === o.ctab) ? o.ctab : 'outfits', rf = o.rfilt === undefined || o.rfilt === 'All' || RAR_ORDER.includes(o.rfilt) ? (o.rfilt || 'All') : 'All';
+  const ct = COS_TABS.some(t => t[0] === o.ctab) ? o.ctab : 'outfits', rf = o.rfilt === undefined || o.rfilt === 'All' || RAR_ORDER.includes(o.rfilt) ? (o.rfilt || 'All') : 'All', fs = FEAT_SUBS.some(t => t[0] === o.fsub) ? o.fsub : 'all';
   if(!o.prevFit) o.prevFit = CHR.FIT_TO_TOP[CHR.config.fit] || 'classic';
   const sub = '<div class="mt-tabs cs-sub" role="tablist">' + COS_TABS.map(([k, n]) => `<button type="button" role="tab" class="${ct === k ? 'sel' : ''}" aria-selected="${ct === k}" data-cs="ctab" data-id="${k}">${n}</button>`).join('') + '</div>';
   // Outfits = exclusive full sets only. The other tabs hold standalone (solo) pieces only; outfit pieces an older save owns stay wearable in Avatar.
   const items = (ct === 'outfits' ? COSMETIC_SETS.filter(x => !x.solo).map(x => ({r: x.rarity, price: setCost(x.id) || x.bundle, name: x.name, html: csSetCard(x, o)}))
-    : Object.keys(COSMETIC_PIECES).filter(id => KIND_TAB[COSMETIC_PIECES[id].kind] === ct && SET_OF[COSMETIC_PIECES[id].set].solo).map(id => ({r: SET_OF[COSMETIC_PIECES[id].set].rarity, price: COSMETIC_PIECES[id].price, name: COSMETIC_PIECES[id].name, html: csCard(id, o)})))
+    : Object.keys(COSMETIC_PIECES).filter(id => KIND_TAB[COSMETIC_PIECES[id].kind] === ct && SET_OF[COSMETIC_PIECES[id].set].solo && (ct !== 'feat' || fs === 'all' || featSub(COSMETIC_PIECES[id]) === fs)).map(id => ({r: SET_OF[COSMETIC_PIECES[id].set].rarity, price: COSMETIC_PIECES[id].price, name: COSMETIC_PIECES[id].name, html: csCard(id, o)})))
     .filter(x => rf === 'All' || x.r === rf).sort((x, y) => rarIx(x.r) - rarIx(y.r) || x.price - y.price || x.name.localeCompare(y.name));
   let list = '', last = '';
   items.forEach(x => { if(rf === 'All' && x.r !== last){ list += rarHead(x.r); last = x.r; } list += x.html; });
-  if(!items.length) list = `<div class="ex-sub cs-empty">${rf === 'All' ? 'Nothing here yet.' : 'No ' + rf + ' items in this tab.'}</div>`;
+  if(!items.length) list = `<div class="ex-sub cs-empty">${rf === 'All' && fs === 'all' ? 'Nothing here yet.' : 'No ' + (rf === 'All' ? '' : rf + ' ') + (ct === 'feat' && fs !== 'all' ? FEAT_SUBS.find(t => t[0] === fs)[1] + ' ' : '') + 'items here yet.'}</div>`;
   const sepNote = ct === 'outfits' ? 'Outfits are exclusive full sets. Epic, Mythic and Legendary outfits are sold whole.' : 'Standalone pieces: mix and match with any loadout.';
   const lo = `<div class="cs-lo">${ENABLE_LOADOUTS ? `<div class="lo-chips" data-lo-shop>${loChips(false)}</div>` : ''}<button type="button" class="mt-btn" data-cs="avatar">Avatar</button></div>`;
-  o.body.innerHTML = head('Shop', glimChip()) + '<div class="mt-wrap">' + rail + '<div class="mt-fixed">' + lo + sub + rarPills(rf) + '</div><div class="mt-scroll">' + `<div class="cs-list">${list}</div>` +
+  o.body.innerHTML = head('Shop', glimChip()) + '<div class="mt-wrap">' + rail + '<div class="mt-fixed">' + lo + sub + rarPills(rf) + (ct === 'feat' ? subPills(fs) : '') + '</div><div class="mt-scroll">' + `<div class="cs-list">${list}</div>` +
     `<div class="ex-sub cs-note">${sepNote}</div>` + '<div class="ex-sub cs-note">Glimmers drop from Supply Crates, Prospector\'s Chests and Vault Reliquaries. Shop Originals keep fixed colours.</div></div></div>';
   csPaint(o); const sc = o.body.querySelector('.mt-scroll'); if(sc) sc.scrollTop = keep;
 }
@@ -14368,7 +14512,7 @@ function csModalRender(o, focusSel){
   const price = own ? '<span class="cs-own">Owned</span>' : `<span class="cs-price">${glimSvg}${cost}</span>` + (isSet && sum > cost && !st.locked ? `<small class="cs-save">Outfit saves ${sum - cost} Glimmers vs buying separately</small>` : '') + (ok ? '' : `<small>Need ${cost - S.glimmers} more Glimmers</small>`);
   dlg.style.setProperty('--rc', RAR_COL[st.rarity]); dlg.style.setProperty('--rt', RAR_TXT[st.rarity]);
   dlg.innerHTML = `<div class="cs-mt"><div class="cs-mn">${MK.flag(st.countryTag)}<b>${name}</b><span class="cs-rb">${MK.pip(st.rarity)}${st.rarity}</span>${bth ? UA_BADGE : ''}${one ? fxBadge(one) : ''}</div><button type="button" class="cs-x" data-cs="closemodal" aria-label="Close">${xIc}</button></div>` +
-    `<div class="cs-body"><small class="cs-fixed">Shop Original — Fixed Colors</small><div class="cs-big" id="cs-big" aria-label="${o.tryOn ? 'Your miner wearing ' : 'Mannequin wearing '}${name}"></div>` +
+    `<div class="cs-body"><small class="cs-fixed">${one && one.kind === 'feat' && featSub(one) === 'hair' ? 'Uses your hair colour. Gems, glows and ties keep fixed colours' : one && one.kind === 'feat' && (featSub(one) === 'body' || featSub(one) === 'head') ? 'Follows your skin tone and gear' : 'Shop Original — Fixed Colors'}</small><div class="cs-big" id="cs-big" aria-label="${o.tryOn ? 'Your miner wearing ' : 'Mannequin wearing '}${name}"></div>` +
     `<div class="cs-viewlbl">${o.tryOn ? 'On your miner' : 'On mannequin'}</div>` +
     `<button type="button" class="mt-btn cs-try ${o.tryOn ? 'on' : ''}" data-cs="try" aria-pressed="${!!o.tryOn}">${o.tryOn ? 'Show Mannequin' : 'Try It On'}</button>${fit}${chainSeg}${pvBtn}${fxBtn}` +
     (isSet ? `<ul class="cs-list2">${ids.map(p => `<li>${csOwn(p) ? 'Owned: ' : ''}${COSMETIC_PIECES[p].name}</li>`).join('')}</ul>` : `<small class="cs-note2">${one.note}</small>`) +
@@ -14416,6 +14560,7 @@ function cosTap(e){
   if(a === 'stab'){ o.stab = id; o.confirm = null; o.resetScroll = true; renderShop(); }
   else if(a === 'ctab'){ o.ctab = id; o.confirm = null; o.resetScroll = true; renderShop(); }
   else if(a === 'rfilt'){ o.rfilt = id; o.resetScroll = true; renderShop(); }
+  else if(a === 'sfilt'){ o.fsub = id; o.resetScroll = true; renderShop(); }
   else if(a === 'open') csOpenModal(o, 'piece', id);
   else if(a === 'openset') csOpenModal(o, 'set', id);
   else if(a === 'closemodal') csCloseModal();
@@ -14462,6 +14607,7 @@ function loApply(id){
   const l = S.loadouts.find(x => x.id === id); if(!l) return;
   const part = (k, v) => { const op = CHR.CATALOG[k].find(x => x.id === v); return op && (!op.shop || S.ownedCosmetics.includes(op.shop)) ? v : CHR.DEFAULT_CONFIG[k]; };
   const cfg = Object.assign({}, l.avatarBase); delete cfg.voice; delete cfg.disposition;
+  ['hairStyle', 'headShape', 'bodyShape'].forEach(k => { if(cfg[k] !== undefined) cfg[k] = part(k, cfg[k]); });   // a Shop hair / head / body type that is not owned falls back to the starter option
   S.activeLoadout = id; loRenaming = null;
   CHR.updateConfig(Object.assign(cfg, {outfit: part('outfit', l.equippedTop), fit: CHR.TOP_TO_FIT[l.topFit] || 'regular', headgear: part('headgear', l.equippedHat), eyewear: part('eyewear', l.equippedAccessory), earrings: part('earrings', l.equippedEars), neckgear: part('neckgear', l.equippedNeck)}));
   dirty(); renderLoadoutUI();
@@ -15495,8 +15641,9 @@ window.MBFilter = {check: mbfCheck, clean: mbfClean, message: MBF_MSG};
 //   clan_invites/{uid}/{cid} {cn, by, at}    invitations      player_clan/{uid} = cid
 // Clan Score = sum of every member's best score. Top Combo / Top Taps = the single best member (never summed). A "tap" is one block placed; the stat is the most blocks placed in a single run.
 // Local cache (own key, so mineblast:meta:v1 is untouched): {mine, taps, list}. Every network call is guarded: offline or signed-out shows the cached board read-only.
-const CLAN_CFG = {MAX: 50, CREATE_COST: 250, NAME_MIN: 3, NAME_MAX: 20, TAG_MIN: 3, TAG_MAX: 5, BOARD: 100, DESC: 120, REQ_STEPS: [0, 10000, 20000, 50000, 100000], REGION: 'GE', COOLDOWN: 3600000};   // COOLDOWN = ms between clans created by one player (also enforced by the clan_rate rule). CREATE_COST is Glimmers; 0 = free
-const CL_KEY = 'mineblast:clan:v1', CL_ROLES = {4: 'President', 3: 'Vice President', 2: 'Senior', 1: 'Member'}, CL_BADGE = {4: 'PRES', 3: 'VP', 2: 'SR', 1: 'MBR'}, CL_JOIN = {o: 'Open', i: 'Invite-only', c: 'Closed'};
+const CLAN_CREATE_COST_GEMS = 250;   // price of creating a clan, in Gems (0 = free)
+const CLAN_CFG = {MAX: 50, CREATE_COST: CLAN_CREATE_COST_GEMS, NAME_MIN: 3, NAME_MAX: 20, TAG_MIN: 3, TAG_MAX: 5, BOARD: 100, DESC: 120, REQ_STEPS: [0, 10000, 20000, 50000, 100000], REGION: 'GE', COOLDOWN: 3600000};   // COOLDOWN = ms between clans created by one player (also enforced by the clan_rate rule). CREATE_COST is Gems; 0 = free
+const CL_KEY = 'mineblast:clan:v1', CL_ROLES = {4: 'President', 3: 'Vice President', 2: 'Senior', 1: 'Member'}, CL_BADGE = {4: 'PRES', 3: 'VP', 2: 'SR', 1: 'MBR'}, CL_JHINT = {o: 'Anyone meeting the required score can join immediately.', i: 'Players send a join request; President, Vice President, or Senior can accept or decline.', c: 'No one can join or send requests.'}, CL_JOIN = {o: 'Open', i: 'Request only', c: 'Closed'};
 const CL_SORTS = [['sc', 'Score'], ['cb', 'Combo'], ['tp', 'Taps']];
 let clc = {mine: null, taps: 0, list: [], at: 0};
 try{ const v = JSON.parse(localStorage.getItem(CL_KEY)); if(v && typeof v === 'object' && !Array.isArray(v)) clc = Object.assign(clc, v); }catch(_){}
@@ -15507,7 +15654,8 @@ const clNk = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^
 const clNameOk = n => n.length >= CLAN_CFG.NAME_MIN && n.length <= CLAN_CFG.NAME_MAX && /^[A-Za-z0-9][A-Za-z0-9 _-]*[A-Za-z0-9]$/.test(n) && clNk(n).length >= CLAN_CFG.NAME_MIN;
 const clTagOk = t => t.length >= CLAN_CFG.TAG_MIN && t.length <= CLAN_CFG.TAG_MAX && /^[A-Z0-9]+$/.test(t);
 const clId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const clCan = {invite: r => r >= 2, kick: (a, t) => a === 4 ? t < 4 : a === 3 && t <= 2, edit: r => r >= 3, boss: r => r === 4};
+const clCan = {invite: r => r >= 2, kick: (a, t) => a === 4 ? t < 4 : a === 3 && t <= 2, edit: r => r >= 3, boss: r => r === 4,
+  promote: (a, t) => a === 4 ? t < 3 : a === 3 && t < 2, demote: (a, t) => a === 4 ? t > 1 && t < 4 : a === 3 && t === 2, disband: r => r === 4};   // President: all. Vice President: edit, invite, requests, promote/demote Senior (never to VP), kick Senior/Member. Senior: invite + requests only. Member: none.
 const clDv = () => { try{ const d = T().div; return Number.isFinite(d) ? Math.max(-1, Math.min(4, Math.floor(d))) : -1; }catch(_){ return -1; } };   // ranked tier shown in the clan roster
 const clMe = () => ({n: getName().slice(0, 24), sc: nz(best.score), cb: nz(best.combo), tp: nz(clc.taps), dv: clDv()});
 function clNorm(id, v){
@@ -15523,12 +15671,12 @@ const clDevId = () => { try{ let v = localStorage.getItem('mineblast:clandev:v1'
 const clGoogle = () => { try{ return window.MBCloud.state().uid || ''; }catch(_){ return ''; } };
 const clUid = () => clGoogle() || clc.gu || clDevId();
 const clGuest = () => !clGoogle();
-async function clAuth(){   // makes sure this player has a Firebase identity for writes; never asks for Google
-  if(clGoogle() || navigator.onLine === false || Date.now() - clAnonFail < 600000) return;
+async function clAuth(force){   // makes sure this player has a Firebase identity for writes; never asks for Google. force: retry even after a recent failure (Create Clan)
+  if(clGoogle() || navigator.onLine === false || (!force && Date.now() - clAnonFail < 600000)) return;
   let u = ''; try{ u = await window.MBCloud.guest(); }catch(_){}
   if(u){ if(clc.gu !== u){ clc.gu = u; clSave(); } } else clAnonFail = Date.now();
 }
-async function clDb(){ if(navigator.onLine === false || !playerId) return null; await clAuth(); return await fb(); }   // writes: online only; guests use Anonymous Auth
+async function clDb(force){ if(navigator.onLine === false || !playerId) return null; await clAuth(force); return await fb(); }   // writes: online only; guests use Anonymous Auth
 const clBad = e => /permission[_ ]denied/i.test(String((e && (e.code || e.message)) || ''));
 const cl = {el: null, page: 'search', stack: [], cid: '', home: false, rs: 'sc', sort: 'sc', q: '', rq: '', tab: 'members', rqf: null, chat: {cid: '', rows: [], loc: [], pin: null, mode: 'wait', un: null, unp: null, draft: ''}, list: clc.list.slice(), busy: false, off: false, det: null, sel: '', confirm: '', msg: '', inv: [], fm: null, lastKey: '', from: null};
 async function clRecalc(f, cid){   // re-derives the clan summary from its roster (<= 50 rows); any member's client may run it
@@ -15621,36 +15769,60 @@ async function clLoadDetail(id){
   clDraw();
 }
 function clSay(t){ cl.msg = t; const e = cl.el && cl.el.querySelector('#cl-msg'); if(e) e.textContent = t; else if(t) toast(t); }
-function clWarn(t){ cl.msg = t; const e = cl.el && cl.el.querySelector('#cl-msg'); if(e) e.textContent = t; if(t) toast(t); }   // a refusal is always said out loud, never skipped silently
+function clWarn(t){ cl.msg = t; const e = cl.el && cl.el.querySelector('#cl-msg'); if(e) e.textContent = t; const r = cl.el && cl.el.querySelector('#cl-err'); if(r){ r.textContent = t || ''; r.classList.toggle('on', !!t); } if(t) toast(t); }   // a refusal is always said out loud, never skipped silently
 const clMy = () => (cl.det && cl.det.me) || 0;
 async function clRun(fn, ok){   // one guarded write: needs sign-in + a connection. Resolves true only if the write went through
-  const f = await clDb(); if(!f) return clWarn('You are offline. Try again when you reconnect.'), false;
+  let f = null; try{ f = await clDb(); }catch(e){ console.error('[clan] database unavailable', e); }
+  if(!f) return console.warn('[clan] write skipped: offline, blocked (file://) or no player id'), clWarn('You are offline. Try again when you reconnect.'), false;
   cl.busy = true;
   try{ await fn(f); if(ok) clSay(ok); cl.busy = false; return true; }
-  catch(e){ clWarn(e && e.message && e.message.startsWith('!') ? e.message.slice(1) : clBad(e) ? 'The server refused that. Guest clans may not be switched on yet.' : 'That did not go through. Check your connection and try again.'); cl.busy = false; return false; }
+  catch(e){ if(!(e && e.message && e.message.startsWith('!'))) console.error('[clan] write failed', e); else console.warn('[clan] refused:', e.message.slice(1)); clWarn(e && e.message && e.message.startsWith('!') ? e.message.slice(1) : clBad(e) ? 'The server refused that. Guest clans may not be switched on yet.' : 'That did not go through. Check your connection and try again.'); cl.busy = false; return false; }
 }
 const clFail = t => { throw new Error('!' + t); };
 async function clCreate(){
-  const F = cl.fm, name = F.n.trim().replace(/\s+/g, ' '), tag = F.t.trim().toUpperCase(), cost = CLAN_CFG.CREATE_COST;
-  if(clc.mine) return clWarn('Leave your current clan first.');
-  if(!clNameOk(name)) return clWarn('Name: ' + CLAN_CFG.NAME_MIN + '-' + CLAN_CFG.NAME_MAX + ' letters, numbers, spaces, - or _.');
-  if(!clTagOk(tag)) return clWarn('Tag: ' + CLAN_CFG.TAG_MIN + '-' + CLAN_CFG.TAG_MAX + ' letters or numbers.');
-  if(cl.list.some(x => clNk(x.n) === clNk(name))) return clWarn('That clan name is taken.');   // quick local check; the server claim below is the real, case-insensitive one
-  if(S.glimmers < cost) return clWarn('Creating a clan costs ' + cost + ' Glimmers.');
-  const wait = nz(clc.lastMake) + CLAN_CFG.COOLDOWN - Date.now(); if(wait > 0) return clWarn('You can create another clan in ' + Math.ceil(wait / 60000) + ' min.');   // client side of the rate limit; the clan_rate rule is the real one
-  const ok = await clRun(async f => {
-    const uid = clUid(), guest = clGuest();
-    const {m, db} = f, id = clId(), nref = m.ref(db, 'clan_names/' + clNk(name)), tx = await withTimeout(m.runTransaction(nref, cur => cur === null || cur === undefined ? id : undefined), 12000);
-    if(!tx.committed) clFail('That clan name is taken.');
-    const me = clMe(), now = Date.now(), up = {}, row = {n: name, nl: name.toLowerCase(), t: tag, m: F.m.trim().slice(0, CLAN_CFG.DESC), j: F.j, mr: nz(F.mr), ff: !!F.ff, fl: /^[A-Z]{2}$/.test(F.fl) ? F.fl : CLAN_CFG.REGION, bd: /^[0-5][0-7][0-7]$/.test(F.bd) ? F.bd : '000', by: uid, at: now, mc: 1, sc: me.sc, cb: me.cb, cbn: me.n, tp: me.tp, tpn: me.n};
+  if(cl.creating) return;
+  const btn = cl.el && cl.el.querySelector('[data-cl="create"]'), F = cl.fm;
+  const bad = t => { console.warn('[clan] create blocked:', t); clWarn(t); };
+  cl.creating = true; if(btn){ btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+  clWarn('');
+  try{
+    if(!F) return bad('Something went wrong. Close this page and open Create a Clan again.');
+    const name = String(F.n || '').trim().replace(/\s+/g, ' '), tag = String(F.t || '').trim().toUpperCase(), cost = CLAN_CREATE_COST_GEMS;
+    if(clc.mine) return bad('Leave your current clan first.');
+    if(!clNameOk(name)) return bad('Name: ' + CLAN_CFG.NAME_MIN + '-' + CLAN_CFG.NAME_MAX + ' letters, numbers, spaces, - or _.');
+    if(!clTagOk(tag)) return bad('Tag: ' + CLAN_CFG.TAG_MIN + '-' + CLAN_CFG.TAG_MAX + ' letters or numbers.');
+    if(cl.list.some(x => clNk(x.n) === clNk(name))) return bad('That clan name is taken.');   // quick local check; the server claim below is the real, case-insensitive one
+    if(nz(S.gems) < cost) return bad('Not enough Gems. Creating a clan costs ' + cost + ' Gems (you have ' + nz(S.gems) + ').');
+    const wait = nz(clc.lastMake) + CLAN_CFG.COOLDOWN - Date.now(); if(wait > 0) return bad('You can create another clan in ' + Math.ceil(wait / 60000) + ' min.');   // client side of the rate limit; the clan_rate rule is the real one
+    let uid = clUid(); const guest = clGuest(), id = clId(), me = clMe(), now = Date.now();
+    const row = {n: name, nl: name.toLowerCase(), t: tag, m: String(F.m || '').trim().slice(0, CLAN_CFG.DESC), j: F.j, mr: nz(F.mr), ff: !!F.ff, fl: /^[A-Z]{2}$/.test(F.fl) ? F.fl : CLAN_CFG.REGION, bd: /^[0-5][0-7][0-7]$/.test(F.bd) ? F.bd : '000', by: uid, at: now, mc: 1, sc: me.sc, cb: me.cb, cbn: me.n, tp: me.tp, tpn: me.n};
     if(guest){ row.og = true; row.oid = clDevId(); }   // ownerIsGuest + deviceOwnerId
-    up['clans/' + id] = row; up['clan_rate/' + uid] = now;
-    up['clan_members/' + id + '/' + uid] = Object.assign({r: 4, at: now}, me); up['player_clan/' + uid] = id;
-    try{ await withTimeout(m.update(m.ref(db, '/'), up), 12000); }catch(e){ m.remove(nref).catch(() => {}); throw e; }
-    if(cost){ S.glimmers = Math.max(0, S.glimmers - cost); dirty(); document.querySelectorAll('[data-glim] .v').forEach(e => { e.textContent = S.glimmers; }); }
-    clc.lastMake = now; clc.mine = {id, n: name, t: tag, r: 4, c: clNorm(id, row)}; clSave(); cl.stack = []; cl.page = 'clan'; cl.cid = id; cl.home = true; cl.fm = clFormNew(); cl.msg = '';
-  });
-  if(ok){ toast('Clan created'); if(clc.mine) clLoadDetail(clc.mine.id); else clDraw(true); }
+    const finish = local => {
+      S.gems = Math.max(0, nz(S.gems) - cost); dirty(); try{ refreshPills(); }catch(_){}
+      clc.lastMake = now; clc.mine = {id, n: name, t: tag, r: 4, c: clNorm(id, row)}; if(local) clc.mine.local = true; clSave(); cl.stack = []; cl.page = 'clan'; cl.cid = id; cl.home = true; cl.fm = clFormNew(); cl.msg = '';
+    };
+    let f = null; try{ f = await clDb(true); }catch(e){ console.error('[clan] database unavailable', e); }
+    if(f){ uid = clUid(); row.by = uid; }   // re-read: the guest sign-in above may have just produced the real auth.uid, which the rules require in 'by'
+    if(guest && f && !clc.gu) return bad('Guest sign-in is off. Enable Anonymous in Firebase Authentication > Sign-in method, then try again.');   // no auth.uid: the rules would refuse the write
+    if(!f){   // offline, file:// or no Firebase: keep the clan on this device so it can still be tested; nothing is sent
+      console.warn('[clan] Firebase unavailable (offline / blocked / file://). Created a local-only clan.');
+      finish(true); toast('Clan created on this device only (offline)'); clDraw(true); return;
+    }
+    const ok = await clRun(async fx => {
+      const {m, db} = fx, nref = m.ref(db, 'clan_names/' + clNk(name)), tx = await withTimeout(m.runTransaction(nref, cur => cur === null || cur === undefined ? id : undefined), 12000);
+      if(!tx.committed) clFail('That clan name is taken.');
+      const up = {}; up['clans/' + id] = row; up['clan_rate/' + uid] = now;
+      up['clan_members/' + id + '/' + uid] = Object.assign({r: 4, at: now}, me); up['player_clan/' + uid] = id;
+      try{ await withTimeout(m.update(m.ref(db, '/'), up), 12000); }catch(e){ m.remove(nref).catch(() => {}); throw e; }
+      finish(false);
+    });
+    if(ok){ toast('Clan created'); if(clc.mine) clLoadDetail(clc.mine.id); else clDraw(true); }
+  }catch(e){
+    console.error('[clan] create failed', e); clWarn('Could not create the clan: ' + String((e && e.message) || 'unknown error').slice(0, 80));
+  }finally{
+    cl.creating = false; cl.busy = false;
+    const b2 = cl.el && cl.el.querySelector('[data-cl="create"]'); if(b2){ b2.disabled = false; b2.removeAttribute('aria-busy'); }
+  }
 }
 function clNoteBad(t){ const e = cl.el && cl.el.querySelector('#cl-ntm'); if(e){ e.textContent = t; e.classList.toggle('on', !!t); } else clWarn(t); return false; }
 async function clSys(f, cid, text){   // one line in the clan chat log (join / leave / kick / pin). Best effort: a failure never blocks the action it describes.
@@ -15710,9 +15882,9 @@ async function clMember(uid, act){   // promote | demote | kick | boss (transfer
   const ok = await clRun(async f => {
     const up = {}, base = 'clan_members/' + d.id + '/';
     if(act === 'kick'){ if(!clCan.kick(d.me, t.r)) clFail('You cannot remove that member.'); up[base + uid] = null; up['player_clan/' + uid] = null; }
+    else if(act === 'promote'){ if(!clCan.promote(d.me, t.r)) clFail(d.me === 3 ? 'Vice Presidents can only promote Members to Senior.' : 'You cannot promote that member.'); up[base + uid + '/r'] = t.r + 1; }
+    else if(act === 'demote'){ if(!clCan.demote(d.me, t.r)) clFail(d.me === 3 ? 'Vice Presidents can only demote Seniors.' : 'You cannot demote that member.'); up[base + uid + '/r'] = t.r - 1; }
     else if(d.me !== 4) clFail('Only the President can do that.');
-    else if(act === 'promote' && t.r < 3) up[base + uid + '/r'] = t.r + 1;
-    else if(act === 'demote' && t.r > 1) up[base + uid + '/r'] = t.r - 1;
     else if(act === 'boss'){ up[base + uid + '/r'] = 4; up[base + clUid() + '/r'] = 3; up['clans/' + d.id + '/by'] = uid; }
     else return;
     await withTimeout(f.m.update(f.m.ref(f.db, '/'), up), 10000); if(act === 'kick'){ clRecalc(f, d.id).catch(() => {}); clSys(f, d.id, t.n + ' was kicked by ' + getName().slice(0, 24) + '.'); }
@@ -15808,9 +15980,12 @@ const CL_FSPEC = {
   TZ: 'h:1eb53a poly:00a3dd,0,16,24,16,24,0 poly:000,0,13,21,0,24,0,24,3,3,16,0,16', UA: 'h:0057b7,ffd700', UG: 'h:000,fcdc04,d90000,000,fcdc04,d90000 disc:fff,3.2', US: '', UY: 'h:fff,0038a8,fff,0038a8,fff,0038a8,fff,0038a8,fff rect:fff,0,0,9.6,8.9 disc:fcd116,2.2,4.8,4.4', UZ: 'h:0099b5*5,ce1126*.3,fff*4.4,ce1126*.3,1eb53a*5 cres:fff,0099b5,3.5',
   VA: 'v:ffe000,fff', VC: 'v:002674,f4aa00*2,009e60', VE: 'h:ffcc00,00247d,cf142b', VN: 'h:da251d star:ffff00,5', VU: 'h:d21034,009543 tri2:000', WS: 'h:ce1126 rect:002b7f,0,0,12,8 star:fff,1.4,4,4', XK: 'h:244aa5 star:fff,1.2,12,12.5 poly:d0a650,6,3,18,3,18,5,12,9,6,5', YE: 'h:ce1126,fff,000', ZA: 'h:de3831,002395 tri2:007749', ZM: 'h:198a00 rect:de2010,16,8,2.7,8 rect:000,18.7,8,2.7,8 rect:ef7d00,21.4,8,2.6,8', ZW: 'h:319208,ffd200,d40000,000,d40000,ffd200,319208 tri:fff star:d40000,1.8,3,8'
 };
-const clRegName = c => (CL_REG.find(r => r[0] === c) || [c, c])[1];
+const CL_GLOBAL = 'ZZ';   // neutral Global location: stored as the 2-letter code ZZ so saves and the Firebase length === 2 rule stay compatible
+const clRegName = c => c === CL_GLOBAL ? 'Global' : (CL_REG.find(r => r[0] === c) || [c, c])[1];
+const clRegCode = c => c === CL_GLOBAL ? 'GLOBAL' : c;
 const clStarPts = (cx, cy, R) => Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .4 : R; return (cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2); }).join(' ');
 function clFlagArt(code){   // inner SVG of one 24 x 16 flag, or '' when the code has no drawing (the caller then draws a code tile)
+  if(code === CL_GLOBAL) return '<rect width="24" height="16" fill="#17324f"/><g fill="none" stroke="#9fd0f5" stroke-width="1" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><ellipse cx="12" cy="8" rx="2.700" ry="6"/><path d="M6 8h12M7 5h10M7 11h10"/></g>';
   if(code === 'GE') return '<rect width="24" height="16" fill="#fff"/><path fill="#e8112d" d="M10.500 0h3v16h-3zM0 6.500h24v3H0z' + [[5.500, 3.500], [18.500, 3.500], [5.500, 12.500], [18.500, 12.500]].map(([x, y]) => `M${x - 1.500} ${y - .5}h3v1h-3zM${x - .5} ${y - 1.500}h1v3h-1z`).join('') + '"/>';
   if(code === 'US') return Array.from({length: 7}, (_, i) => `<rect y="${i * 16 / 7}" width="24" height="${16 / 7 + .05}" fill="${i % 2 ? '#fff' : '#b22234'}"/>`).join('') + '<rect width="10" height="8.600" fill="#3c3b6e"/>' + [[2, 1.6], [5, 1.6], [8, 1.6], [3.500, 3.600], [6.500, 3.600], [2, 5.600], [5, 5.600], [8, 5.600]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".5" fill="#fff"/>`).join('');
   const sp = CL_FSPEC[code]; if(!sp) return '';
@@ -16020,11 +16195,11 @@ function clClanHtml(){
     const tier = x.dv >= 0 && TN_DIVS[x.dv] ? `<span class="pf-div" data-d="${x.dv}">${TN_DIVS[x.dv]}</span>` : '<span class="pf-div off">Unranked</span>';
     const inner = `<span class="cl-mk">${i + 1}</span><span class="cl-pn"><b>${csEsc(x.n)}${x.id === clUid() ? ' (you)' : ''}</b><em class="cl-role r${x.r}">${CL_ROLES[x.r]}</em></span><span class="cl-meta"><span class="cl-sts">${st}</span>${tier}</span><span class="cl-pv">${rs === 'cb' ? 'x' : ''}${fmtN(x[rs])}</span>`;
     return `<div class="cl-mw${sel ? ' sel' : ''}">` + (canSel ? `<button type="button" class="cl-mr${x.id === clUid() ? ' me' : ''}" data-cl="msel" data-uid="${csEsc(x.id)}" aria-expanded="${sel}">${inner}</button>` : `<div class="cl-mr${x.id === clUid() ? ' me' : ''}">${inner}</div>`) +
-      (sel ? `<div class="pf-fc"><div class="pf-acts">${me === 4 && x.r < 3 ? `<button type="button" data-cl="promote" data-uid="${csEsc(x.id)}">Promote</button>` : ''}${me === 4 && x.r > 1 ? `<button type="button" data-cl="demote" data-uid="${csEsc(x.id)}">Demote</button>` : ''}${me === 4 ? `<button type="button" data-cl="boss" data-uid="${csEsc(x.id)}" class="${cl.confirm === 'boss:' + x.id ? 'warn' : ''}">${cl.confirm === 'boss:' + x.id ? 'Confirm transfer' : 'Make President'}</button>` : ''}${can ? `<button type="button" data-cl="kick" data-uid="${csEsc(x.id)}" class="${cl.confirm === 'kick:' + x.id ? 'warn' : ''}">${cl.confirm === 'kick:' + x.id ? 'Confirm kick' : 'Kick'}</button>` : ''}</div></div>` : '') + '</div>';
+      (sel ? `<div class="pf-fc"><div class="pf-acts">${clCan.promote(me, x.r) ? `<button type="button" data-cl="promote" data-uid="${csEsc(x.id)}">Promote</button>` : ''}${clCan.demote(me, x.r) ? `<button type="button" data-cl="demote" data-uid="${csEsc(x.id)}">Demote</button>` : ''}${me === 4 ? `<button type="button" data-cl="boss" data-uid="${csEsc(x.id)}" class="${cl.confirm === 'boss:' + x.id ? 'warn' : ''}">${cl.confirm === 'boss:' + x.id ? 'Confirm transfer' : 'Make President'}</button>` : ''}${can ? `<button type="button" data-cl="kick" data-uid="${csEsc(x.id)}" class="${cl.confirm === 'kick:' + x.id ? 'warn' : ''}">${cl.confirm === 'kick:' + x.id ? 'Confirm kick' : 'Kick'}</button>` : ''}</div></div>` : '') + '</div>';
   }).join('') || '<p class="pf-fine pf-empty">Roster unavailable offline.</p>';
   const reqN = d.reqs.length, tabs = [['members', 'MEMBERS']].concat(me >= 2 ? [['requests', 'REQUESTS']] : [], me >= 1 ? [['chat', 'CHAT']] : []);
   if(!tabs.some(x => x[0] === cl.tab)) cl.tab = 'members';
-  const main = tabs.length > 1 ? `<div class="cl-tabs cl-main" role="tablist" aria-label="Clan sections">${tabs.map(([k, t]) => `<button type="button" role="tab" class="cl-tab${cl.tab === k ? ' on' : ''}" aria-selected="${cl.tab === k}" data-cl="tab:${k}">${t}${k === 'requests' && reqN ? `<i class="cl-cnt" aria-label="${reqN} pending">${reqN}</i>` : ''}</button>`).join('')}</div>` : '';
+  const main = tabs.length > 1 ? `<div class="cl-tabs cl-main" role="tablist" aria-label="Clan sections">${tabs.map(([k, t]) => `<button type="button" role="tab" class="cl-tab${cl.tab === k ? ' on' : ''}" aria-selected="${cl.tab === k}" data-cl="tab:${k}">${t}${k === 'requests' && (reqN || c.j === 'i') ? `<i class="cl-cnt" aria-label="${reqN} pending">${reqN}</i>` : ''}</button>`).join('')}</div>` : '';
   let ros;
   if(cl.tab === 'requests') ros = `<section class="cl-ros" aria-label="Join requests"><div class="cl-rh"><b>JOIN REQUESTS${reqN ? ' - ' + reqN + ' PENDING' : ''}</b><span class="cl-cap">${n} / ${CLAN_CFG.MAX} MEMBERS</span></div>${main}${clReqsHtml(d, c, n)}</section>`;
   else if(cl.tab === 'chat') ros = `<section class="cl-ros" aria-label="Clan chat"><div class="cl-rh"><b>CLAN CHAT</b></div>${main}${clChatHtml(d)}</section>`;
@@ -16034,25 +16209,34 @@ function clClanHtml(){
       (d.err === 'offline' ? '<div class="pf-note">Offline - showing what is saved on this device</div>' : '') +
       `<div class="cl-mh" aria-hidden="true"><span>#</span><span>PLAYER</span><span>STATUS</span><span>TIER</span><span>${lbl}</span></div>${roster}${manage}</section>`;
   }
-  return `<div class="cl-pg">${sum}${ros}</div>`;
+  return `<div class="cl-pg">${sum}<div class="cl-rcol">${ros}${clRoleLegend()}</div></div>`;
+}
+function clRoleLegend(){
+  const li = (r, t) => `<li><em class="cl-pill r${r}">${CL_ROLES[r]}</em><span>${t}</span></li>`;
+  return `<details class="cl-legend"><summary>? Role Powers</summary><ul>` +
+    li(4, '1 leader, full power: edit all settings, invite, accept or decline requests, promote or demote Vice President and Senior, kick any member, transfer Presidency, disband the clan.') +
+    li(3, 'Edit settings (description, tag, type, required score, family friendly, region), invite, accept or decline requests, promote or demote Senior, kick Senior and Member. Cannot promote to Vice President, cannot demote, kick or replace the President, cannot disband or kick another Vice President.') +
+    li(2, 'Invite players and accept or decline join requests. Cannot edit settings, promote, demote or kick.') +
+    li(1, 'View the roster, chat, and add stats to the clan leaderboard.') + `</ul></details>`;
 }
 function clFormHtml(mode){
   const F = cl.fm, d = cl.det, me = mode === 'edit' ? (d ? d.me : 0) : 4, pres = me === 4, net = frNet(), cost = CLAN_CFG.CREATE_COST, i = Math.max(0, CLAN_CFG.REQ_STEPS.findIndex(v => v >= F.mr));
   const row = (l, inner) => `<div class="cl-fr"><span class="cl-lb">${l}</span><div>${inner}</div></div>`;
-  const pills = '<div class="cl-pills" role="radiogroup" aria-label="Clan type">' + Object.keys(CL_JOIN).map(k => `<button type="button" role="radio" aria-checked="${F.j === k}" class="pf-tab${F.j === k ? ' on' : ''}" data-cl="fj:${k}">${CL_JOIN[k]}</button>`).join('') + '</div>';
+  const pills = '<div class="cl-pills" role="radiogroup" aria-label="Clan type">' + Object.keys(CL_JOIN).map(k => `<button type="button" role="radio" aria-checked="${F.j === k}" class="pf-tab${F.j === k ? ' on' : ''}" data-cl="fj:${k}">${CL_JOIN[k]}</button>`).join('') + '</div><p class="cl-hint" id="cl-jhint">' + csEsc(CL_JHINT[F.j] || '') + '</p>';
   const chev = (p) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
   const step = `<div class="cl-step"><button type="button" data-cl="mr:-1" aria-label="Lower required score"${i <= 0 ? ' disabled' : ''}>${chev('M15 5l-7 7 7 7')}</button><b>${F.mr ? fmtN(F.mr) : 'NONE'}</b><button type="button" data-cl="mr:1" aria-label="Raise required score"${i >= CLAN_CFG.REQ_STEPS.length - 1 ? ' disabled' : ''}>${chev('M9 5l7 7-7 7')}</button></div>`;
-  const ff = '<div class="cl-pills" role="radiogroup" aria-label="Family friendly">' + [[0, 'OFF'], [1, 'ON']].map(([v, t]) => `<button type="button" role="radio" aria-checked="${!!F.ff === !!v}" class="pf-tab${!!F.ff === !!v ? ' on' : ''}" data-cl="ff:${v}">${t}</button>`).join('') + '</div>';
-  const msg = mode === 'create' ? 'Up to ' + CLAN_CFG.MAX + ' members. Names are unique, ignoring capitals. No sign-in needed.' : me === 3 ? 'Vice Presidents can change everything except the badge, name and disband.' : '';
+  const ff = '<div class="cl-pills" role="radiogroup" aria-label="Family friendly">' + [[0, 'OFF'], [1, 'ON']].map(([v, t]) => `<button type="button" role="radio" aria-checked="${!!F.ff === !!v}" class="pf-tab${!!F.ff === !!v ? ' on' : ''}" data-cl="ff:${v}">${t}</button>`).join('') + '</div><p class="cl-hint">When ON, enforces stricter chat &amp; request-note filtering for younger players.</p>';
+  const msg = mode === 'create' ? 'Up to ' + CLAN_CFG.MAX + ' members. Names are unique, ignoring capitals. No sign-in needed.' : me === 3 ? 'Vice Presidents can edit settings but not the badge or name, and cannot disband.' : '';
   const link = mode === 'edit' && pres && d && d.c && d.c.og && clGuest() ? '<div class="cl-link" role="note"><span><b>Link Google to protect ownership</b><small>This clan belongs to this device. Linking keeps it safe if you lose it.</small></span><button type="button" class="cl-btn sm" data-cl="link">LINK</button></div>' : '';
   return `<div class="cl-pg cl-f"><div class="cl-fcard">${link}<div class="cl-fh">${clBadge(F.bd, 88)}<div><b class="cl-nm">${csEsc(F.n || 'New Clan')}</b><small>#${csEsc(F.t || '---')}</small></div></div>` +
-    row('BADGE', `<button type="button" class="cl-btn sm" data-cl="pick:badge"${pres ? '' : ' disabled'}>BROWSE</button>${pres ? '' : '<small>President only.</small>'}`) +
+    row('BADGE', `<button type="button" class="cl-btn sm" data-cl="pick:badge"${pres ? '' : ' disabled'}>EDIT</button>${pres ? '' : '<small>President only.</small>'}`) +
     row('NAME', mode === 'create' ? `<input class="pf-in" id="cl-n" maxlength="${CLAN_CFG.NAME_MAX}" placeholder="Clan name (unique)" value="${csEsc(F.n)}" autocomplete="off">` : `<span class="cl-ro">${csEsc(F.n)}</span><small>The name is fixed after creation so it stays unique.</small>`) +
     row('TAG', `<input class="pf-in" id="cl-t" maxlength="${CLAN_CFG.TAG_MAX}" placeholder="${CLAN_CFG.TAG_MIN}-${CLAN_CFG.TAG_MAX} characters" value="${csEsc(F.t)}" autocomplete="off" autocapitalize="characters">`) +
     row('DESCRIPTION', `<textarea class="pf-in" id="cl-m" maxlength="${CLAN_CFG.DESC}" rows="3" placeholder="What is your clan about?">${csEsc(F.m)}</textarea>`) +
     row('TYPE', pills) + row('REQUIRED SCORE', step) + row('FAMILY FRIENDLY', ff) +
-    row('LOCATION', `<span class="cl-rg">${clFlag(F.fl)}<i>${csEsc(clRegName(F.fl))}</i></span><button type="button" class="cl-btn sm" data-cl="pick:flag">BROWSE</button>`) +
-    `<div class="pf-acts"><button type="button" class="cl-btn hot" data-cl="${mode === 'create' ? 'create' : 'savecfg'}">${mode === 'create' ? 'CREATE' + (cost ? ' - ' + cost + ' GLIMMERS' : '') : 'SAVE'}</button></div>` +
+    row('LOCATION', `<span class="cl-rg">${clFlag(F.fl)}<i>${csEsc(clRegName(F.fl))}</i></span><button type="button" class="cl-btn sm" data-cl="pick:flag">CHANGE</button>`) +
+    `<p class="cl-err${cl.msg && mode === 'create' && cl.msg !== msg ? ' on' : ''}" id="cl-err" role="alert">${mode === 'create' && cl.msg !== msg ? csEsc(cl.msg || '') : ''}</p>` +
+    `<div class="pf-acts"><button type="button" class="cl-btn hot" data-cl="${mode === 'create' ? 'create' : 'savecfg'}">${mode === 'create' ? 'CREATE' + (cost ? ' — ' + cost + ' GEMS' : '') : 'SAVE'}</button></div>` +
     (mode === 'edit' && pres ? `<div class="pf-acts"><button type="button" class="cl-btn${cl.confirm === 'disband' ? ' warn' : ''}" data-cl="disband">${cl.confirm === 'disband' ? 'CONFIRM DISBAND' : 'DISBAND CLAN'}</button></div>` : '') +
     `<p class="pf-fine" id="cl-msg" role="status">${csEsc(cl.msg || msg)}</p></div></div>`;
 }
@@ -16064,16 +16248,19 @@ function clBadgeHtml(){
 function clRegRows(q){   // the picker list: Georgia first, then A-Z; a search ranks exact code, then name prefix, then anywhere in the name
   q = String(q || '').trim().toLowerCase();
   const all = CL_REG.slice().sort((a, b) => a[0] === 'GE' ? -1 : b[0] === 'GE' ? 1 : a[1].localeCompare(b[1]));
-  if(!q) return all;
+  const gl = ['ZZ', 'Global'];   // pinned first; also matches international / world / neutral / intl
+  if(!q) return [gl].concat(all);
+  const glHit = ['global', 'international', 'intl', 'world', 'neutral', 'zz'].some(k => k.startsWith(q) || (q.length > 2 && k.includes(q)));
   const rk = r => { const n = r[1].toLowerCase(), c = r[0].toLowerCase(); return c === q ? 0 : n.startsWith(q) ? 1 : n.split(/[\s-]+/).some(w => w.startsWith(q)) ? 2 : c.startsWith(q) ? 3 : n.includes(q) ? 4 : 9; };
-  return all.map(r => [rk(r), r]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const hits = all.map(r => [rk(r), r]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return glHit ? [gl].concat(hits) : hits;
 }
 function clRegListHtml(){
   const rows = clRegRows(cl.rq);
-  return rows.length ? rows.map(([c, n]) => `<button type="button" class="cl-rgo${cl.fm.fl === c ? ' on' : ''}" data-cl="fl:${c}" aria-pressed="${cl.fm.fl === c}">${clFlag(c)}<span>${csEsc(n)}</span><em>${c}</em></button>`).join('') : '<p class="pf-fine pf-empty">No country matches that search.</p>';
+  return rows.length ? rows.map(([c, n]) => `<button type="button" class="cl-rgo${cl.fm.fl === c ? ' on' : ''}" data-cl="fl:${c}" aria-pressed="${cl.fm.fl === c}">${clFlag(c)}<span>${csEsc(n)}</span><em>${clRegCode(c)}</em></button>`).join('') : '<p class="pf-fine pf-empty">No country matches that search.</p>';
 }
 function clFlagHtml(){
-  return `<div class="cl-pg cl-f"><div class="cl-fcard"><div class="cl-rgq"><label class="cl-lb" for="cl-rq">SEARCH BY COUNTRY NAME OR CODE</label><input class="pf-in" id="cl-rq" type="search" maxlength="30" placeholder="Georgia, GE, Japan..." autocomplete="off" spellcheck="false" value="${csEsc(cl.rq)}"></div><div class="cl-rgs" id="cl-rgs">${clRegListHtml()}</div></div></div>`;
+  return `<div class="cl-pg cl-f"><div class="cl-fcard"><div class="cl-rgq"><label class="cl-lb" for="cl-rq">SEARCH BY COUNTRY NAME OR CODE</label><input class="pf-in" id="cl-rq" type="search" maxlength="30" placeholder="Global, Georgia, GE, Japan..." autocomplete="off" spellcheck="false" value="${csEsc(cl.rq)}"></div><div class="cl-rgs" id="cl-rgs">${clRegListHtml()}</div></div></div>`;
 }
 function clTitle(){ const d = cl.det; return cl.page === 'clan' ? (d && d.id === cl.cid && d.c ? d.c.n : 'Clan') : CL_PG_TTL[cl.page] || 'Clans'; }
 function clDraw(force){
@@ -16710,18 +16897,33 @@ async function signIn(){
   const prov = new f.a.GoogleAuthProvider(); prov.setCustomParameters({prompt: 'select_account'});
   const anon = f.auth.currentUser && f.auth.currentUser.isAnonymous ? f.auth.currentUser : null;   // a guest clan owner: link Google to the same uid so the clan keeps its owner
   const redirect = async () => { cs.redirecting = true; saveCs(); await (anon ? f.a.linkWithRedirect(anon, prov) : f.a.signInWithRedirect(f.auth, prov)); };
+  // Watchdog: a popup stuck on a Firebase handler error page (or closed in a way the SDK misses) must never leave the button on "Signing in...".
+  let wdTimer = 0, focTimer = 0, onFocus = null, handedOff = false;
+  const watchdog = new Promise((_, rej) => {
+    const fail = () => rej({code: 'auth/popup-timeout', message: 'Sign-in popup did not finish'});
+    wdTimer = setTimeout(fail, 30000);
+    onFocus = () => { clearTimeout(focTimer); focTimer = setTimeout(fail, 8000); };   // window regained focus: popup was probably closed
+    window.addEventListener('focus', onFocus);
+  });
+  const guard = p => Promise.race([p, watchdog]);
   try{
-    if(inAppView()) return await redirect();
+    if(inAppView()){ handedOff = true; return await redirect(); }
     if(anon){
-      try{ await f.a.linkWithPopup(anon, prov); await onUser(f.auth.currentUser); return; }   // linking does not fire onAuthStateChanged
+      try{ await guard(f.a.linkWithPopup(anon, prov)); await onUser(f.auth.currentUser); return; }   // linking does not fire onAuthStateChanged
       catch(e){ if(!/credential-already-in-use|email-already-in-use/.test(String((e && e.code) || ''))) throw e; toast('That Google account already exists. Signing in to it.'); }
     }
-    await f.a.signInWithPopup(f.auth, prov);   // onAuthStateChanged takes it from here
+    await guard(f.a.signInWithPopup(f.auth, prov));   // onAuthStateChanged takes it from here
   }catch(e){
     const c = String((e && e.code) || '');
-    if(/popup-blocked|operation-not-supported-in-this-environment/.test(c)){ try{ return await redirect(); }catch(e2){ cs.redirecting = false; saveCs(); showErr(e2, 'Redirect'); toast(authMsg(e2)); setPhase(cs.uid ? 'syncing' : 'guest'); return; } }
-    if(!/popup-closed|cancelled-popup|user-cancelled/.test(c)){ showErr(e, 'Popup'); toast(authMsg(e)); }
+    console.error('[auth] signIn', c, e && e.message);
+    if(/popup-blocked|operation-not-supported-in-this-environment/.test(c)){ try{ handedOff = true; return await redirect(); }catch(e2){ handedOff = false; cs.redirecting = false; saveCs(); showErr(e2, 'Redirect'); toast(authMsg(e2)); setPhase(cs.uid ? 'syncing' : 'guest'); return; } }
+    showErr(e, 'Sign-in');   // always surface code + message in the Settings banner
+    if(!/popup-closed|cancelled-popup|user-cancelled/.test(c)) toast(authMsg(e));
     setPhase(cs.uid ? 'syncing' : 'guest');
+  }finally{
+    clearTimeout(wdTimer); clearTimeout(focTimer); if(onFocus) window.removeEventListener('focus', onFocus);
+    watchdog.catch(() => {});   // the timer is cleared, but never leave a rejection unhandled
+    if(!handedOff && st.phase === 'signing' && !st.user && !f.auth.currentUser) setPhase(cs.uid ? 'syncing' : 'guest');
   }
 }
 async function signOut(){
